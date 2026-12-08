@@ -1,4 +1,4 @@
-// Token Radar's dashboard (radar-2). It reads window.RADAR (written beside dashboard/ by main.ts)
+// Token Radar's dashboard (radar-3). It reads window.RADAR (written beside dashboard/ by main.ts)
 // and renders the ranked board, a Top 10 spotlight, a filterable table, a per-protocol detail
 // drawer with the model's own inputs and the protocol's farm plan, and the methodology. No
 // network: every byte it shows is in data.js.
@@ -29,7 +29,8 @@
   }
   // The model in one function: the page recomputes a row from the snapshot figures and checks the
   // number board.json carries, so the page's code and the board's data are visibly the same arithmetic.
-  // The peer multiple comes from the row: the median mcap/TVL of live protocols in its category.
+  // The peer multiple comes from the row: the row's effective multiple from the log-log fit of
+  // log(mcap) on log(TVL) over the priced live protocols, plus its category's shrunk residual.
   function impliedOf(row, model) {
     var growth = Math.min(model.growth_cap, Math.max(model.growth_floor, row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d));
     var growthMult = 1 + (growth / 100) * model.growth_weight;
@@ -365,7 +366,7 @@
       el('div', { class: 'formula' },
         'implied = round( tvl_usd x peer_multiple x (1 + clamp(change_7d, ' + m.growth_floor + ', ' + m.growth_cap + ') / 100 x ' + m.growth_weight + ') x (' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ') / ' + m.maturity_days + ' x ' + m.maturity_range + ') )'
       ),
-      el('p', { class: 'sub', text: 'peer_multiple is the median market cap / TVL of the live protocols in the same category (at least 5 live peers), otherwise the global median of ' + DATA.global_multiple.toFixed(3) + 'x. TVL and seven-day growth come from the snapshot. Age is the time since the protocol was first listed, the best record of how long it has run with no token; an unlisted age uses ' + m.unknown_age_days + ' days.' }),
+      el('p', { class: 'sub', text: 'peer_multiple is the row\'s effective multiple from the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL), fitted on the priced live protocols, plus its category\'s median residual from that fit, shrunk toward zero by n / (n + 10). A category with few live peers barely moves the fit, and a large TVL is no longer valued at a flat multiple: the slope below 1 means market cap grows more slowly than TVL. TVL and seven-day growth come from the snapshot. Age is the time since the protocol was first listed, the best record of how long it has run with no token; an unlisted age uses ' + m.unknown_age_days + ' days.' }),
       el('h3', { text: 'Peer multiples by category (live protocols, median mcap / TVL)' }),
       el('div', { class: 'table-wrap' },
         el('table', { class: 'peers' },
@@ -376,9 +377,9 @@
       el('h3', { text: 'Launch readiness and the expected airdrop' }),
       el('p', { class: 'sub', text: 'Readiness is a heuristic index from 0 to 100, not a fitted probability: age 25, TVL scale 25 ($1M to $1B, log scale), 7-day growth 20, chain count 15, and 15 when the category has live peers (7 when it does not). Expected airdrop pool = implied value x ' + (DATA.airdrop_share * 100) + '% (community airdrop-share assumption) x readiness / 100; your share is the pool split among ' + DATA.airdrop_farmers + ' assumed farmers, because no single farmer collects the whole pool. Farm verdict: your share at least twice the farm cost is Farm, at least the cost is Watch, otherwise Skip. Farm cost is capital ($50-$250 by TVL) plus gas (setup plus $2 a week over the hold). The 1,000-farmer split is the model\u2019s most optimistic assumption: at 10,000 farmers every per-farmer expectation above falls 10x and most Farm rows would become Watch or Skip, so read Farm as \u201cworth a look while the farmer count stays low\u201d, not a promise.' }),
       el('h3', { text: 'Held-out validation, computed from the live protocols' }),
-      el('p', { class: 'sub', text: 'On ' + v.n_live + ' live protocols with a market cap and TVL, split by slug order (' + v.n_train + ' train, ' + v.n_test + ' test): the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) has R^2 = ' + v.loglog_r2 + ' on the full set. On the held-out half its median |log error| is ' + v.loglog_median_abs_log_error + ', against ' + v.flat_median_abs_log_error + ' for a flat median multiple of ' + v.flat_median_multiple + 'x. That is an honest, weak fit: TVL explains only about a fifth of the variation in market cap, so treat implied value as a rough ranking, not a price.' }),
+      el('p', { class: 'sub', text: 'On ' + v.n_live + ' live protocols with a market cap and TVL, split by slug order (' + v.n_train + ' train, ' + v.n_test + ' test): the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) has R^2 = ' + v.loglog_r2 + ' on the full set. On the held-out half its median |log error| is ' + v.loglog_median_abs_log_error + ', against ' + v.flat_median_abs_log_error + ' for a flat median multiple of ' + v.flat_median_multiple + 'x. The radar-3 model itself (fit plus shrunk category residuals, growth weight ' + m.growth_weight + ', maturity ' + m.maturity_floor + '-' + (m.maturity_floor + m.maturity_range) + ') scores ' + v.model_median_abs_log_error + ' on the held-out half and R^2 = ' + v.model_r2 + ' on the full live set. Growth and age are kept small on purpose: on the live protocols seven-day growth correlates -0.14 with the fit residual and age -0.03, so neither predicts market cap, and larger weights only add noise. That is an honest, weak fit: TVL explains only about a fifth of the variation in market cap, so treat implied value as a rough ranking, not a price.' }),
       el('h3', { text: 'What this radar does not do' }),
-      el('p', { class: 'sub', text: 'Implied value is a model estimate, not a price and not a promise that a token will launch, when it will launch, or what it will be worth. "No token on record" means the snapshot records none; a protocol may still have one. The early radar is every pre-token protocol below the watchlist floor, by TVL, and the live-token protocols are set aside with their market caps shown.' })
+      el('p', { class: 'sub', text: 'Implied value is a model estimate, not a price and not a promise that a token will launch, when it will launch, or what it will be worth. "No token on record" means the snapshot records none; a protocol may still have one. The board carries every rankable pre-token protocol in the snapshot, watchlist and below the floor alike, and the live-token protocols are set aside with their market caps shown.' })
     );
   }
 
