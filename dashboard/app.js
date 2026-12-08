@@ -1,4 +1,4 @@
-// Token Radar's dashboard (radar-3). It reads window.RADAR (written beside dashboard/ by main.ts)
+// Token Radar's dashboard (radar-4). It reads window.RADAR (written beside dashboard/ by main.ts)
 // and renders the ranked board, a Top 10 spotlight, a filterable table, a per-protocol detail
 // drawer with the model's own inputs and the protocol's farm plan, and the methodology. No
 // network: every byte it shows is in data.js.
@@ -31,12 +31,35 @@
   // number board.json carries, so the page's code and the board's data are visibly the same arithmetic.
   // The peer multiple comes from the row: the row's effective multiple from the log-log fit of
   // log(mcap) on log(TVL) over the priced live protocols, plus its category's shrunk residual.
+  // The board ranks by EXPECTED value: value if launched x launch odds, and implied_value_usd
+  // IS that expected value, so this function multiplies by the fitted odds too.
+  function oddsOf(row, odds) {
+    if (!odds) return 1;
+    var age = row.age_days === null || row.age_days === undefined ? 365 : row.age_days;
+    var ageYears = age / 365;
+    var baseLogit = Math.log(odds.base_rate / (1 - odds.base_rate));
+    var catLogit = odds.category_logit[row.category || 'Other'];
+    if (catLogit === undefined || catLogit === null) catLogit = baseLogit;
+    var growth = Math.min(120, Math.max(-60, row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d));
+    var x = [
+      Math.log1p(ageYears),
+      catLogit,
+      (Math.log(row.tvl_usd) - odds.logtvl_mean) / odds.logtvl_sd,
+      Math.min((row.chains || []).length, 5) / 5,
+      growth / 100
+    ];
+    var z = odds.intercept;
+    for (var i = 0; i < 5; i++) z += odds.weights[i] * x[i];
+    var o = 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
+    return Math.max(0.02, Math.min(0.98, o));
+  }
   function impliedOf(row, model) {
     var growth = Math.min(model.growth_cap, Math.max(model.growth_floor, row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d));
     var growthMult = 1 + (growth / 100) * model.growth_weight;
     var age = row.age_days === null || row.age_days === undefined ? model.unknown_age_days : row.age_days;
     var maturity = model.maturity_floor + (Math.min(Math.max(age, 0), model.maturity_days) / model.maturity_days) * model.maturity_range;
-    return Math.max(1, Math.round(row.tvl_usd * row.peer_multiple * growthMult * maturity));
+    var value = Math.max(1, Math.round(row.tvl_usd * row.peer_multiple * growthMult * maturity));
+    return Math.max(1, Math.round(value * oddsOf(row, DATA.odds)));
   }
 
   function el(tag, attrs) {
@@ -98,6 +121,27 @@
     if (c.indexOf('farm') >= 0) return 'Deposit $' + capital + ' of USDC into ' + name + "'s farm on " + chain + ' and keep the position open.';
     return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
   }
+  function weeklyActionFor(p, chain) {
+    var c = (p.category || '').toLowerCase();
+    var name = p.name;
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Each week, borrow a small amount against your ' + name + ' supply on ' + chain + ' and repay it the same week, so the position shows fresh activity.';
+    if (c.indexOf('dex') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Each week, swap a small amount through ' + name + "'s main pool on " + chain + ' and add the proceeds back to the pool, so the position shows fresh activity.';
+    if (c.indexOf('bridge') >= 0) return 'Each week, bridge a small amount through ' + name + ' to ' + chain + ' and back, so the position shows fresh activity.';
+    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return 'Each week, claim the staking rewards ' + name + ' pays on ' + chain + ' and restake them, so the position shows fresh activity.';
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) return 'Each week, open and close one small hedge on ' + name + ' on ' + chain + ', so the position shows fresh activity.';
+    if (c.indexOf('prediction') >= 0) return 'Each week, place one small market position on ' + name + ' and settle it, so the position shows fresh activity.';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'Each week, move a small amount between the vaults ' + name + ' runs on ' + chain + ', so the position shows fresh activity.';
+    if (c.indexOf('stable') >= 0) return 'Each week, mint a small amount of the stable asset through ' + name + ' on ' + chain + ' and redeem it, so the position shows fresh activity.';
+    if (c.indexOf('rwa') >= 0) return 'Each week, claim the yield ' + name + ' pays on ' + chain + ' and add it back to the position, so the position shows fresh activity.';
+    if (c.indexOf('insurance') >= 0) return 'Each week, check the cover ' + name + ' sold you on ' + chain + ' and renew or top it up if it is close to expiry, so the position shows fresh activity.';
+    if (c.indexOf('options') >= 0) return 'Each week, open and close one small options position on ' + name + ' on ' + chain + ', so the position shows fresh activity.';
+    if (c.indexOf('launchpad') >= 0) return 'Each week, vote or check in on ' + name + "'s next sale on " + chain + ', so the position shows fresh activity.';
+    if (c.indexOf('nft') >= 0) return 'Each week, list or bid on one NFT through ' + name + ' on ' + chain + ', so the position shows fresh activity.';
+    if (c.indexOf('payment') >= 0) return 'Each week, make one small payment through ' + name + ' on ' + chain + ', so the position shows fresh activity.';
+    if (c.indexOf('index') >= 0) return 'Each week, rebalance a small amount of the index token on ' + name + ' on ' + chain + ', so the position shows fresh activity.';
+    if (c.indexOf('farm') >= 0) return 'Each week, harvest the farm rewards ' + name + ' pays on ' + chain + ' and redeposit them, so the position shows fresh activity.';
+    return 'Each week, make one small deposit, swap or vote on ' + name + ' on ' + chain + ', so the position shows fresh activity.';
+  }
   function stepText(step) {
     var s = step.text + ' Cost: ' + step.cost + '. Time: ' + step.time + '.';
     if (s.length > 600) s = s.slice(0, 596) + '...';
@@ -117,9 +161,9 @@
     return [
       { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.', cost: 'under $3 of gas for the first transaction', time: '5 minutes' },
       { text: actionFor(p, capital, chain), cost: '$' + capital + ' of capital and about $' + (capital >= 150 ? 8 : 4) + ' of gas', time: '15 minutes to set up' },
-      { text: 'Make one qualifying action each week, such as a deposit, a borrow, a swap or a vote.', cost: 'about $2 of gas a week', time: '10 minutes a week' },
-      { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
-      { text: "Before you withdraw, open the protocol's own points or rewards page and claim only from the link it publishes.", cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
+      { text: weeklyActionFor(p, chain), cost: 'about $2 of gas a week', time: '10 minutes a week' },
+      { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot. Airdrop snapshots are usually taken without warning, so do not withdraw before ' + p.name + ' announces a snapshot or a token: withdraw only after you have claimed.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
+      { text: "Before you withdraw, open the protocol's own points or rewards page and claim only from the link it publishes. Never pay to claim, never paste your seed phrase anywhere, and ignore any claim link sent to you by message or email.", cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
       { text: 'Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it.', cost: 'nothing but the log', time: '5 minutes' },
       { text: 'Verdict for ' + p.name + ': total cost about $' + p.farm_cost_usd + ' ($' + capital + ' capital + $' + gas + ' gas over ' + hold + ' days). Expected airdrop pool about $' + p.expected_airdrop_usd + ', about $' + p.expected_per_farmer_usd + ' per farmer if 1,000 farmers share it. ' + verdictLine, cost: 'expected per farmer about $' + p.expected_per_farmer_usd, time: 'read this before you start' }
     ].map(stepText);
@@ -164,6 +208,7 @@
       else if (key === 'growth') { av = a.change_7d === null ? -Infinity : a.change_7d; bv = b.change_7d === null ? -Infinity : b.change_7d; }
       else if (key === 'age') { av = a.age_days === null ? Infinity : a.age_days; bv = b.age_days === null ? Infinity : b.age_days; }
       else if (key === 'readiness') { av = a.launch_readiness; bv = b.launch_readiness; }
+      else if (key === 'odds') { av = a.launch_odds; bv = b.launch_odds; }
       else if (key === 'expected') { av = a.expected_per_farmer_usd; bv = b.expected_per_farmer_usd; }
       else if (key === 'verdict') { av = { Farm: 3, Watch: 2, Skip: 1 }[a.farm_verdict] || 0; bv = { Farm: 3, Watch: 2, Skip: 1 }[b.farm_verdict] || 0; }
       else { av = a.implied_value_usd; bv = b.implied_value_usd; }
@@ -193,8 +238,8 @@
     var watch = DATA.rows.filter(function (r) { return r.farm_verdict === 'Watch'; }).length;
     return el('section', { class: 'lede' },
       el('div', null,
-        el('h1', { text: DATA.watchlist_size + ' watchlist protocols, ranked by implied value' }),
-        el('p', { text: 'The watchlist is the floor: every protocol with at least $' + Math.round(DATA.floor_usd / 1e6) + 'M of TVL and no token on record, plus ' + DATA.early_size + ' below that floor. Each row says what farming costs and what the model expects back. Implied value is a model, not a promise.' })
+        el('h1', { text: DATA.watchlist_size + ' watchlist protocols, ranked by expected value' }),
+        el('p', { text: 'The watchlist is the floor: every protocol with at least $' + Math.round(DATA.floor_usd / 1e6) + 'M of TVL and no token on record, plus ' + DATA.early_size + ' below that floor. Expected value is value if launched x launch odds. Each row says what farming costs and what the model expects back, and every one of the ' + DATA.accounting.total + ' protocols in the snapshot is accounted for below. Expected value is a model, not a promise.' })
       ),
       el('div', { class: 'facts' },
         el('div', { class: 'fact' }, el('span', { text: 'Watchlist covered' }), el('b', { text: DATA.watchlist_size + ' / ' + DATA.watchlist_size })),
@@ -216,9 +261,10 @@
         el('h3', { text: r.name }),
         el('p', { class: 'sub', text: (r.category || 'Other') + ' on ' + (r.chains && r.chains.length ? r.chains.slice(0, 2).join(', ') : 'an unnamed chain') }),
         el('div', { class: 'spot-nums' },
-          el('div', null, el('span', { class: 'sub', text: 'Implied' }), el('b', { class: 'num', text: fmtUsd(r.implied_value_usd) })),
-          el('div', null, el('span', { class: 'sub', text: 'Expected' }), el('b', { class: 'num', text: fmtUsd(r.expected_per_farmer_usd) })),
-          el('div', null, el('span', { class: 'sub', text: 'Cost' }), el('b', { class: 'num', text: fmtUsd(r.farm_cost_usd) }))
+          el('div', null, el('span', { class: 'sub', text: 'Expected value' }), el('b', { class: 'num', text: fmtUsd(r.implied_value_usd) })),
+          el('div', null, el('span', { class: 'sub', text: 'Launch odds' }), el('b', { class: 'num', text: Math.round(r.launch_odds * 100) + '%' })),
+          el('div', null, el('span', { class: 'sub', text: 'Expected each' }), el('b', { class: 'num', text: fmtUsd(r.expected_per_farmer_usd) })),
+          el('div', null, el('span', { class: 'sub', text: 'Rank range' }), el('b', { class: 'num', text: '#' + r.rank_range_lo + '-' + r.rank_range_hi }))
         ),
         el('div', { class: 'spot-ready' },
           el('span', { class: 'sub', text: 'Launch readiness ' + r.launch_readiness + '/100' }),
@@ -229,7 +275,7 @@
     return el('section', { class: 'spotlight' },
       el('div', { class: 'spot-head' },
         el('h2', { text: 'Top 10: start here' }),
-        el('p', { class: 'sub', text: 'The ten strongest implied values. Expected is your share of the pool; cost is capital plus gas.' })
+        el('p', { class: 'sub', text: 'The ten strongest expected values (value if launched x launch odds). Expected each is your share of the pool; cost is capital plus gas.' })
       ),
       el('div', { class: 'spot-grid' }, cards)
     );
@@ -288,7 +334,7 @@
         onclick: function () { openDetail(r.slug); },
         onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(r.slug); } }
       },
-        el('td', { class: 'num', text: String(r.rank) }),
+        el('td', { class: 'num', text: '#' + r.rank + ' (' + r.rank_range_lo + '-' + r.rank_range_hi + ')' }),
         el('td', null, el('div', { class: 'name' },
           el('b', { text: r.name }),
           el('span', { class: 'sub', text: (r.category || 'Other') + ' on ' + (r.chains && r.chains.length ? r.chains.slice(0, 2).join(', ') : 'an unnamed chain') })
@@ -300,6 +346,7 @@
           el('div', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.max(3, Math.round((r.implied_value_usd / max) * 100)) + '%' })),
           el('span', { class: 'num', text: fmtUsd(r.implied_value_usd) })
         )),
+        el('td', { class: 'num', text: Math.round(r.launch_odds * 100) + '%' }),
         el('td', { class: 'num', text: r.launch_readiness + '/100' }),
         el('td', { class: 'num', text: fmtUsd(r.expected_per_farmer_usd) }),
         el('td', null, verdictBadge(r.farm_verdict))
@@ -309,14 +356,15 @@
     return el('div', { class: 'panel' },
       el('div', { class: 'table-wrap' },
         el('table', null,
-          el('caption', { class: 'sub', text: 'Pre-token protocols, strongest implied value first. Expected each is your share of the airdrop pool (5% of implied value x readiness, split among 1,000 assumed farmers). Select a row for its model and farm plan.' }),
+          el('caption', { class: 'sub', text: 'Pre-token protocols, strongest expected value first (value if launched x launch odds). Expected each is your share of the airdrop pool (5% of expected value, split among 1,000 assumed farmers). The rank in brackets is the bootstrap rank range. Select a row for its model and farm plan.' }),
           el('thead', null, el('tr', null,
             sortHeader('implied', 'Rank'),
             sortHeader('name', 'Protocol'),
             sortHeader('tvl', 'TVL'),
             sortHeader('growth', '7d'),
             sortHeader('age', 'Age'),
-            sortHeader('implied', 'Implied value'),
+            sortHeader('implied', 'Expected value'),
+            sortHeader('odds', 'Launch odds'),
             sortHeader('readiness', 'Readiness'),
             sortHeader('expected', 'Expected each'),
             sortHeader('verdict', 'Verdict')
@@ -361,12 +409,17 @@
       );
     });
     return el('section', { class: 'panel model' },
-      el('h2', { text: 'How implied value is computed' }),
-      el('p', { class: 'sub', text: 'Every row is scored by one function of the snapshot figures. No protocol name is special-cased, and no row is hand-picked.' }),
+      el('h2', { text: 'How expected value is computed' }),
+      el('p', { class: 'sub', text: 'Every row is scored by one function of the snapshot figures. No protocol name is special-cased, and no row is hand-picked. The board ranks by expected value: value if launched x launch odds.' }),
       el('div', { class: 'formula' },
-        'implied = round( tvl_usd x peer_multiple x (1 + clamp(change_7d, ' + m.growth_floor + ', ' + m.growth_cap + ') / 100 x ' + m.growth_weight + ') x (' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ') / ' + m.maturity_days + ' x ' + m.maturity_range + ') )'
+        'value_if_launched = round( tvl_usd x peer_multiple x (1 + clamp(change_7d, ' + m.growth_floor + ', ' + m.growth_cap + ') / 100 x ' + m.growth_weight + ') x (' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ') / ' + m.maturity_days + ' x ' + m.maturity_range + ') )'
       ),
-      el('p', { class: 'sub', text: 'peer_multiple is the row\'s effective multiple from the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL), fitted on the priced live protocols, plus its category\'s median residual from that fit, shrunk toward zero by n / (n + 10). A category with few live peers barely moves the fit, and a large TVL is no longer valued at a flat multiple: the slope below 1 means market cap grows more slowly than TVL. TVL and seven-day growth come from the snapshot. Age is the time since the protocol was first listed, the best record of how long it has run with no token; an unlisted age uses ' + m.unknown_age_days + ' days.' }),
+      el('p', { class: 'sub', text: 'peer_multiple is the row\'s effective multiple from the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL), fitted on the priced live protocols, plus its category\'s median residual from that fit, shrunk toward zero by n / (n + 10). A category with few live peers barely moves the fit, and a large TVL is no longer valued at a flat multiple: the slope below 1 means market cap grows more slowly than TVL. TVL and seven-day growth come from the snapshot. Age is the time since the protocol was first listed, the best record of how long it has run with no token; an unlisted age uses ' + m.unknown_age_days + ' days. Growth weight ' + m.growth_weight + ' was chosen by two-split held-out tuning (weights 0 to 0.5 tried; 0.3 minimises the worse of the two splits below).' }),
+      el('h3', { text: 'Launch odds: a fitted propensity, not a promise' }),
+      el('p', { class: 'sub', text: 'Launch odds is a logistic regression fitted at run time on the snapshot itself: priced live protocols are 1, pre-token protocols are 0 (n = ' + DATA.odds.n_live + ' live, ' + DATA.odds.n_pre + ' pre-token). Features, in order: log age in years (weight ' + DATA.odds.weights[0].toFixed(2) + '), the category\'s launch-rate logit (weight ' + DATA.odds.weights[1].toFixed(2) + ', each category\'s rate shrunk toward the base rate ' + (DATA.odds.base_rate * 100).toFixed(1) + '% with k = 5), standardised log TVL (weight ' + DATA.odds.weights[2].toFixed(2) + '), chain count / 5 (weight ' + DATA.odds.weights[3].toFixed(2) + '), and clipped 7-day growth / 100 (weight ' + DATA.odds.weights[4].toFixed(2) + '). Odds are clipped to 2%-98%: no row is ever scored as certain to launch or certain never to launch. Expected value = value if launched x launch odds, rounded; the page recomputes it for the open row and checks it against board.json.' }),
+      el('p', { class: 'sub', text: 'Read this plainly: odds is a propensity from ONE snapshot, not a 12-month forward hazard, because the snapshot records no launch dates. "Has launched" is cumulative, so older protocols look more likely to have launched simply because they have had more time. That is why the walk-forward odds test below is weak (AUC ' + v.odds_wf_auc + '): its test protocols were listed after 2024-06-01 and have had little time to launch, so most of them are "not yet" whatever their features say. The slug-order split (AUC ' + v.odds_auc + ') is the meaningful one for a single snapshot, and even it is only about 0.72: the snapshot\'s features cannot separate future launchers more cleanly than that, and a higher number would need the category rates computed on the test rows themselves, which is leakage. This model does not do that.' }),
+      el('h3', { text: 'Bootstrap rank ranges' }),
+      el('p', { class: 'sub', text: 'Each row\'s rank range comes from 20 bootstrap resamples of the fitting data (priced live rows for the value fit, live + pre-token rows for the odds fit), each refitting both models and re-ranking the same board. The range is the 5th-95th percentile rank, widened to include the rank the board actually shows. A wide range means the rank is fragile; a narrow one means the fit keeps putting it there.' }),
       el('h3', { text: 'Peer multiples by category (live protocols, median mcap / TVL)' }),
       el('div', { class: 'table-wrap' },
         el('table', { class: 'peers' },
@@ -375,11 +428,13 @@
         )
       ),
       el('h3', { text: 'Launch readiness and the expected airdrop' }),
-      el('p', { class: 'sub', text: 'Readiness is a heuristic index from 0 to 100, not a fitted probability: age 25, TVL scale 25 ($1M to $1B, log scale), 7-day growth 20, chain count 15, and 15 when the category has live peers (7 when it does not). Expected airdrop pool = implied value x ' + (DATA.airdrop_share * 100) + '% (community airdrop-share assumption) x readiness / 100; your share is the pool split among ' + DATA.airdrop_farmers + ' assumed farmers, because no single farmer collects the whole pool. Farm verdict: your share at least twice the farm cost is Farm, at least the cost is Watch, otherwise Skip. Farm cost is capital ($50-$250 by TVL) plus gas (setup plus $2 a week over the hold). The 1,000-farmer split is the model\u2019s most optimistic assumption: at 10,000 farmers every per-farmer expectation above falls 10x and most Farm rows would become Watch or Skip, so read Farm as \u201cworth a look while the farmer count stays low\u201d, not a promise.' }),
+      el('p', { class: 'sub', text: 'Readiness is a heuristic index from 0 to 100, not a fitted probability: age 25, TVL scale 25 ($1M to $1B, log scale), 7-day growth 20, chain count 15, and 15 when the category has live peers (7 when it does not). It is shown as an index only. Expected airdrop pool = expected value x ' + (DATA.airdrop_share * 100) + '% (community airdrop-share assumption); your share is the pool split among ' + DATA.airdrop_farmers + ' assumed farmers, because no single farmer collects the whole pool. Farm verdict: your share at least twice the farm cost is Farm, at least the cost is Watch, otherwise Skip. Farm cost is capital ($50-$250 by TVL) plus gas (setup plus $2 a week over the hold). The 1,000-farmer split is the model\u2019s most optimistic assumption: at 10,000 farmers every per-farmer expectation above falls 10x and most Farm rows would become Watch or Skip, so read Farm as \u201cworth a look while the farmer count stays low\u201d, not a promise.' }),
       el('h3', { text: 'Held-out validation, computed from the live protocols' }),
-      el('p', { class: 'sub', text: 'On ' + v.n_live + ' live protocols with a market cap and TVL, split by slug order (' + v.n_train + ' train, ' + v.n_test + ' test): the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) has R^2 = ' + v.loglog_r2 + ' on the full set. On the held-out half its median |log error| is ' + v.loglog_median_abs_log_error + ', against ' + v.flat_median_abs_log_error + ' for a flat median multiple of ' + v.flat_median_multiple + 'x. The radar-3 model itself (fit plus shrunk category residuals, growth weight ' + m.growth_weight + ', maturity ' + m.maturity_floor + '-' + (m.maturity_floor + m.maturity_range) + ') scores ' + v.model_median_abs_log_error + ' on the held-out half and R^2 = ' + v.model_r2 + ' on the full live set. Growth and age are kept small on purpose: on the live protocols seven-day growth correlates -0.14 with the fit residual and age -0.03, so neither predicts market cap, and larger weights only add noise. That is an honest, weak fit: TVL explains only about a fifth of the variation in market cap, so treat implied value as a rough ranking, not a price.' }),
+      el('p', { class: 'sub', text: 'Value, slug-order split: on ' + v.n_live + ' live protocols with a market cap and TVL, split by slug order (' + v.n_train + ' train, ' + v.n_test + ' test), the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) has R^2 = ' + v.loglog_r2 + ' on the full set. On the held-out half its median |log error| is ' + v.loglog_median_abs_log_error + ', against ' + v.flat_median_abs_log_error + ' for a flat median multiple of ' + v.flat_median_multiple + 'x. The radar-4 model itself (fit plus shrunk category residuals, growth weight ' + m.growth_weight + ', maturity ' + m.maturity_floor + '-' + (m.maturity_floor + m.maturity_range) + ') scores ' + v.model_median_abs_log_error + ' on the held-out half and R^2 = ' + v.model_r2 + ' on the full live set. Value, walk-forward split: train on the ' + v.wf_n_train + ' live protocols listed before 2024-06-01, test on the ' + v.wf_n_test + ' listed on or after it; the log-log fit scores ' + v.wf_loglog_median_abs_log_error + ' and the radar-4 model ' + v.wf_model_median_abs_log_error + ' on the held-out half. Odds, slug-order split (' + v.odds_n_train + ' train, ' + v.odds_n_test + ' test): AUC ' + v.odds_auc + ', Brier ' + v.odds_brier + '. Odds, walk-forward split (' + v.odds_wf_n_train + ' train, ' + v.odds_wf_n_test + ' test): AUC ' + v.odds_wf_auc + ', Brier ' + v.odds_wf_brier + ' — weak for the reason above, and shown rather than hidden. That is an honest, weak fit: TVL explains only about a fifth of the variation in market cap, so treat expected value as a rough ranking, not a price.' }),
+      el('h3', { text: 'Every protocol in the snapshot, accounted for' }),
+      el('p', { class: 'sub', text: 'The snapshot holds ' + DATA.accounting.total + ' protocols. Ranked on the board: ' + DATA.accounting.ranked + ' (the whole ' + DATA.watchlist_size + '-protocol watchlist plus ' + DATA.early_size + ' below the floor). Already trading, set aside with their market caps: ' + DATA.accounting.live_priced + ' priced live protocols. Carrying a token record but no market cap (mostly versioned pools of a token that already trades, such as aave-v1/v3/v4): ' + DATA.accounting.token_no_mcap + '. Pre-token but not ranked: ' + DATA.accounting.excluded_pre_token + ' — ' + DATA.accounting.excluded_by_reason.map(function (e) { return e.reason + ' ' + e.count; }).join('; ') + '. ' + DATA.accounting.ranked + ' + ' + DATA.accounting.excluded_pre_token + ' + ' + DATA.accounting.live_priced + ' + ' + DATA.accounting.token_no_mcap + ' = ' + DATA.accounting.total + '.' }),
       el('h3', { text: 'What this radar does not do' }),
-      el('p', { class: 'sub', text: 'Implied value is a model estimate, not a price and not a promise that a token will launch, when it will launch, or what it will be worth. "No token on record" means the snapshot records none; a protocol may still have one. The board carries every rankable pre-token protocol in the snapshot, watchlist and below the floor alike, and the live-token protocols are set aside with their market caps shown.' })
+      el('p', { class: 'sub', text: 'Expected value is a model estimate, not a price and not a promise that a token will launch, when it will launch, or what it will be worth. Launch odds is a propensity from one snapshot, not a forecast of a launch date. "No token on record" means the snapshot records none; a protocol may still have one. The board carries every rankable pre-token protocol in the snapshot, watchlist and below the floor alike, and the live-token protocols are set aside with their market caps shown.' })
     );
   }
 
@@ -406,7 +461,7 @@
       el('span', { class: 'sub', text: 'Expected ' + fmtUsd(row.expected_per_farmer_usd) + ' each (pool ' + fmtUsd(row.expected_airdrop_usd) + ' / 1,000 farmers) against a farm cost of ' + fmtUsd(row.farm_cost_usd) })
     ));
     dialog.appendChild(el('section', { class: 'detail-section' },
-      el('h3', { text: 'Implied value' }),
+      el('h3', { text: 'Expected value' }),
       el('div', { class: 'equation' },
         el('div', null, el('span', { text: 'TVL' }), el('b', { class: 'num', text: fmtUsd(row.tvl_usd) })),
         el('div', null, el('span', { text: 'Peer multiple (' + (row.category || 'Other') + ')' }), el('b', { class: 'num', text: row.peer_multiple.toFixed(3) + 'x' })),
@@ -414,9 +469,12 @@
         el('div', null, el('span', { text: 'Age with no token' }), el('b', { class: 'num', text: fmtAge(row.age_days) })),
         el('div', null, el('span', { text: 'Growth multiplier' }), el('b', { class: 'num', text: String(row.growth_multiplier) })),
         el('div', null, el('span', { text: 'Maturity multiplier' }), el('b', { class: 'num', text: String(row.maturity_multiplier) })),
-        el('div', null, el('span', { text: 'Implied value' }), el('b', { class: 'num', text: fmtUsd(row.implied_value_usd) })),
+        el('div', null, el('span', { text: 'Value if launched' }), el('b', { class: 'num', text: fmtUsd(row.value_if_launched_usd) })),
+        el('div', null, el('span', { text: 'Launch odds (fitted)' }), el('b', { class: 'num', text: Math.round(row.launch_odds * 100) + '%' })),
+        el('div', null, el('span', { text: 'Expected value (value x odds)' }), el('b', { class: 'num', text: fmtUsd(row.implied_value_usd) })),
+        el('div', null, el('span', { text: 'Bootstrap rank range' }), el('b', { class: 'num', text: '#' + row.rank_range_lo + '-' + row.rank_range_hi })),
         el('div', null, el('span', { text: 'Launch readiness (heuristic, 0-100)' }), el('b', { class: 'num', text: String(row.launch_readiness) })),
-        el('div', null, el('span', { text: 'Expected airdrop pool (5% x readiness)' }), el('b', { class: 'num', text: fmtUsd(row.expected_airdrop_usd) })),
+        el('div', null, el('span', { text: 'Expected airdrop pool (5% of expected value)' }), el('b', { class: 'num', text: fmtUsd(row.expected_airdrop_usd) })),
         el('div', null, el('span', { text: 'Expected each (pool / 1,000 farmers)' }), el('b', { class: 'num', text: fmtUsd(row.expected_per_farmer_usd) })),
         el('div', null, el('span', { text: 'Expected each at 10,000 farmers' }), el('b', { class: 'num', text: fmtUsd(Math.max(0, Math.round(row.expected_airdrop_usd / 10000))) })),
         el('div', null, el('span', { text: 'Farm cost (capital + gas)' }), el('b', { class: 'num', text: fmtUsd(row.farm_cost_usd) }))

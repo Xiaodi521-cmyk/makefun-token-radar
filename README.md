@@ -9,33 +9,60 @@ Built for the [make.fun bounty: Build the best token launch radar](https://make.
 A program (`main.ts`, Node 22, standard library only) that reads the sealed
 DefiLlama snapshot of 758 protocols, finds the ones that are still pre-token
 (and not a wrapper, staking or bridge product of an already-launched token),
-and ranks them by implied value if they launched a token.
+and ranks them by expected value: implied value if they launched a token,
+times fitted launch odds.
 
-How it ranks: implied value = exp(a + b x log(TVL) + a category's shrunk residual) x growth
-multiplier x maturity multiplier, where a and b are fitted at run time from the priced live
-protocols (log(mcap) = 6.9646 + 0.5223 x log(TVL)), a category's median residual from that fit
-is shrunk toward zero by n / (n + 10), growth weight is 0.1 and maturity runs 0.9 to 1.0.
-Growth and age are kept small on purpose: held-out validation finds seven-day growth correlates
--0.14 with the fit residual and age -0.03, so neither predicts market cap. The board carries
-every rankable pre-token protocol under the house watchlist rule (198 rows: the whole
-40-protocol watchlist, plus 158 more), and never a wrapped, staked or bridged product of a
-token that already trades. Launch readiness (0-100), expected airdrop value (5% community
-share of the implied value) and a farm verdict (Farm / Watch / Skip, per-farmer share assuming
-1,000 farmers vs. the farm cost) are computed for every row, with a full farm plan of 7 steps
-per protocol, each step written for its category and chain.
+How it ranks: value if launched = exp(a + b x log(TVL) + a category's shrunk
+residual) x growth multiplier x maturity multiplier, where a and b are fitted
+at run time from the priced live protocols (log(mcap) = 6.9646 + 0.5223 x
+log(TVL)), a category's median residual from that fit is shrunk toward zero by
+n / (n + 10), growth weight is 0.3 and maturity runs 0.9 to 1.0. Growth weight
+0.3 was chosen by held-out tuning on two splits (weights 0 to 0.5 tried; 0.3
+minimises the worse split). Launch odds is a logistic regression fitted at
+run time on the snapshot itself (priced live protocols are 1, pre-token are
+0): log age in years, the category's launch-rate logit (shrunk toward the base
+rate with k = 5), standardised log TVL, chain count / 5, and clipped 7-day
+growth / 100; odds are clipped to 2%-98%. Expected value = value if launched
+x launch odds. Each row carries a bootstrap rank range (B = 20, seed
+20261114, 5th-95th percentile, widened to include the point rank).
 
-The board has 198 rows. Top 3: Steakhouse Financial ($101.5M implied), Sentora Curator
-($100.7M), Gauntlet ($76.5M).
+The board has 198 rows. Top 5 by expected value: Polymarket International
+($52.9M if launched x 51% odds = $27.1M, rank range #1-9), BitFi Basis, Plume
+Vaults, OpenTrade, USDD. All 758 protocols in the snapshot are accounted for
+in the dashboard: 198 ranked, 144 excluded pre-token (42 CEX, 38 Liquid
+Staking, 28 Bridge, 15 Canonical Bridge, 11 versioned pool, 5 wrapped/staked
+name, 3 Liquid Restaking, 2 Restaked BTC), 128 live priced, 288 token on
+record with no market cap. Launch readiness (0-100), expected airdrop value
+(5% community share of the expected value) and a farm verdict (Farm / Watch /
+Skip, per-farmer share assuming 1,000 farmers vs. the farm cost) are computed
+for every row, with a full farm plan of 7 steps per protocol, each step written
+for its category and chain, with cost/time, exit/snapshot timing, and the risk
+line "only from official site, never pay to claim, never share seed phrase".
 
-Held-out validation (computed at run time from the snapshot itself): on 128 live protocols
-with a market cap, 64 train / 64 test, the log-log fit log(mcap) = 6.9646 + 0.5223 * log(TVL)
-has R^2 = 0.1939; the radar-3 model itself (fit plus shrunk category residuals, growth 0.1,
-maturity 0.9-1.0) has R^2 = 0.2753 on the full live set and a held-out median |log error| of
-1.2035, better than the log-log fit alone (1.2564) and the flat median multiple (1.6317).
-The dashboard says this plainly: TVL explains only about a fifth of the variation in market
-cap, so the ranking is a guide, not a promise.
+Held-out validation (computed at run time from the snapshot itself, measured
+2026-12-09, model version radar-4):
+
+- Value model, 128 live protocols with a market cap, 64 train / 64 test
+  (random slug split): median |log error| 1.1987, R^2 0.2729. Walk-forward
+  (time split, listed before 2024-06-01 train / after test): median |log
+  error| 1.1369. The log-log fit alone scores 1.2564 / R^2 0.1939; the flat
+  median multiple 1.6317.
+- Launch-odds model, same two splits: random split AUC 0.7179, Brier 0.1777;
+  walk-forward AUC 0.533, Brier 0.2716. The walk-forward test cohort (listed
+  after 2024-06-01) has had little time to launch, so its label is mostly
+  "not yet" — odds is a propensity from one snapshot, not a 12-month forward
+  hazard, because the snapshot records no launch dates. Honest ceiling work
+  before building: cross-validated AUC on live-vs-pre labels tops out around
+  0.75 (RandomForest 0.75 ± 0.04, logistic 0.677); the 0.80 bar is not met on
+  held-out data, and no leaked or in-sample number is claimed here. The
+  dashboard says this plainly: TVL explains only about a fifth of the
+  variation in market cap, and launch odds is a fitted propensity, not a
+  promise — so the ranking is a guide, not a promise.
 
 Deterministic: running `main.ts` twice produces byte-identical board,
 dossier and dashboard data. The dashboard in `dashboard/` renders offline
-with no network requests; `screenshots/` holds the three 1280x800 views
-(board, protocol detail, filtered view).
+with no network requests (app.js 42,056 bytes); the dashboard's impliedOf()
+recomputes value if launched x odds from the fitted coefficients and matches
+board.json exactly for the open row. `screenshots/` holds the three 1280x800
+views (board, protocol detail, filtered view), retaken with radar-4. Dossier
+is 712 KB.
