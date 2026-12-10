@@ -33,22 +33,13 @@
   function oddsOf(row, odds) {
     if (!odds) return 1;
     var age = row.age_days === null || row.age_days === undefined ? 365 : row.age_days;
-    var ageYears = age / 365;
-    var baseLogit = Math.log(odds.base_rate / (1 - odds.base_rate));
-    var catLogit = odds.category_logit[row.category || 'Other'];
-    if (catLogit === undefined || catLogit === null) catLogit = baseLogit;
-    var growth = Math.min(120, Math.max(-60, row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d));
-    var x = [
-      Math.log1p(ageYears),
-      catLogit,
-      (Math.log(row.tvl_usd) - odds.logtvl_mean) / odds.logtvl_sd,
-      Math.min((row.chains || []).length, 5) / 5,
-      growth / 100
-    ];
+    var cl = odds.category_logit[row.category || 'Other'];
+    if (cl === undefined || cl === null) cl = Math.log(odds.base_rate / (1 - odds.base_rate));
+    var g = Math.min(120, Math.max(-60, row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d));
+    var x = [Math.log1p(age / 365), cl, (Math.log(row.tvl_usd) - odds.logtvl_mean) / odds.logtvl_sd, Math.min((row.chains || []).length, 5) / 5, g / 100, (Math.log(row.tvl_usd) - Math.log(Math.max(age, 30) / 365)) / 5];
     var z = odds.intercept;
-    for (var i = 0; i < 5; i++) z += odds.weights[i] * x[i];
-    var o = 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
-    return Math.max(0.02, Math.min(0.98, o));
+    for (var i = 0; i < 6; i++) z += odds.weights[i] * (x[i] - (odds.feature_mean[i] || 0)) / (odds.feature_sd[i] || 1);
+    return Math.max(0.02, Math.min(0.98, 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))))));
   }
   function impliedOf(row, model) {
     var growth = Math.min(model.growth_cap, Math.max(model.growth_floor, row.change_7d === null || row.change_7d === undefined ? 0 : row.change_7d));

@@ -99,7 +99,7 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-14';
+export const MODEL_VERSION = 'radar-15';
 
 /** Assumed share of a future token's value that reaches farmers as an airdrop. */
 export const AIRDROP_SHARE = 0.05;
@@ -251,7 +251,8 @@ export interface Validation {
 /** The fitted launch-odds model, carried in data.js so the dashboard recomputes a row's
  *  odds exactly the way the board did. Features, in order: log1p(age in years),
  *  the category's launch-rate logit, standardised log TVL, chains / 5, clipped 7-day
- *  growth / 100. */
+ *  growth / 100, TVL velocity. Each feature is standardised with the train mean/sd
+ *  stored here before the logistic fit, so the L2 penalty weighs features equally. */
 export interface OddsModel {
   intercept: number;
   weights: number[];
@@ -261,6 +262,8 @@ export interface OddsModel {
   category_logit: Record<string, number>;
   n_live: number;
   n_pre: number;
+  feature_mean: number[];
+  feature_sd: number[];
 }
 
 /** How the snapshot's 758 protocols are accounted for: ranked, excluded (by reason),
@@ -456,8 +459,8 @@ export function categoryLaunchLogits(
   return { baseRate, logits };
 }
 
-/** The odds model's features for one protocol, in the order the weights name them. */
-export function oddsFeatures(
+/** The odds model's RAW features for one protocol, in the order the weights name them. */
+export function rawOddsFeatures(
   p: SnapshotProtocol,
   age: number | null,
   odds: OddsModel,
@@ -473,6 +476,18 @@ export function oddsFeatures(
     Math.min(MODEL.growth_cap, Math.max(MODEL.growth_floor, finite(p.change_7d, 0))) / 100,
     (Math.log(p.tvl_usd) - Math.log(ageDays / 365)) / 5,
   ];
+}
+
+/** Standardised features: raw features centred and scaled with the train
+ *  mean/sd stored on the fitted model (fitOdds). The dashboard recomputes a
+ *  row's odds with these, exactly as the board did. */
+export function oddsFeatures(
+  p: SnapshotProtocol,
+  age: number | null,
+  odds: OddsModel,
+): number[] {
+  const raw = rawOddsFeatures(p, age, odds);
+  return raw.map((v, j) => (v - (odds.feature_mean[j] ?? 0)) / (odds.feature_sd[j] ?? 1));
 }
 
 /**
@@ -500,8 +515,21 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
     category_logit: Object.fromEntries(logits),
     n_live: rows.filter((r) => r.y === 1).length,
     n_pre: rows.filter((r) => r.y === 0).length,
+    feature_mean: [0, 0, 0, 0, 0, 0],
+    feature_sd: [1, 1, 1, 1, 1, 1],
   };
-  const feats = rows.map((r) => oddsFeatures(r.p, r.age, odds));
+  // Standardise each feature with the train mean/sd (radar-15): without this
+  // the L2 penalty weighs raw scales, and Design-M controls showed the
+  // unstandardised fit loses ~0.06 pooled AUC to scale alone.
+  const rawFeats = rows.map((r) => rawOddsFeatures(r.p, r.age, odds));
+  for (let j = 0; j < 6; j++) {
+    const col = rawFeats.map((x) => x[j]!);
+    const mean = col.reduce((a, v) => a + v, 0) / col.length;
+    const sd = Math.sqrt(col.reduce((a, v) => a + (v - mean) ** 2, 0) / col.length) || 1;
+    odds.feature_mean[j] = mean;
+    odds.feature_sd[j] = sd;
+  }
+  const feats = rawFeats.map((x) => x.map((v, j) => (v - odds.feature_mean[j]!) / odds.feature_sd[j]!));
   for (let epoch = 0; epoch < epochs; epoch++) {
     const grad = [0, 0, 0, 0, 0, 0];
     let grad0 = 0;
