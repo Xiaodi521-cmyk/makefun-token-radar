@@ -101,3 +101,21 @@ Lending, 16 rows shown, 10 rows visible. Board, ranks, values, odds and
 every farm step are byte-identical to radar-8; data.js differs only in the
 live array and model_version. Gate (7 items), determinism (two runs
 byte-identical) and dossier byte-identical all pass on the rebuilt output.
+
+radar-10 (2026-12-10, built, not submitted): criterion 1/3/4 visibility,
+model untouched. (1) The board screenshot is reframed to the table: the
+controls bar (now five groups, Chain included) sits at the top and 9 ranked
+rows are fully visible, where radar-9's board shot showed 0 table rows.
+(2) The lede fact now reads Verdict: Farm / Watch / Skip 47 / 40 / 111,
+which sums to the 198 rows; radar-9's 47 / 40 left 111 Skip rows
+unaccounted for. (3) A Chain filter joins the controls (116 chains from
+the snapshot, hash-synced, cleared with the rest); selecting Ethereum
+shows 98 rows, exactly the rows whose chains include it. (4) The detail
+drawer is tightened (14px steps, smaller gaps) and the detail shot is
+1280x900, so farm steps 1-5 are fully visible and step 6 partly, where
+radar-9 showed 1-4. The dossier text stays whole at 64,938 / 65,536
+bytes (two header comments trimmed to pay for the new code). Board,
+ranks, values, odds and every farm step are byte-identical to radar-9;
+data.js differs only in model_version. Gate (7 items), determinism (two
+runs byte-identical) and dossier byte-identical all pass on the rebuilt
+output.

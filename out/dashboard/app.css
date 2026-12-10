@@ -1,8 +1,4 @@
-/* Token Radar theme, written plain: five palette values, two radii, two
-   font families and a spacing scale carry the whole page. Everything else
-   is a hairline border, a type step or a gap. Sections below go in page
-   order: tokens, base, header, controls, spotlight, table, model panel,
-   detail drawer, then responsive and motion rules. */
+/* Token Radar theme: five palette values, two radii, two fonts, a spacing scale. */
 
 :root {
   --canvas: #f2f5f3;
@@ -497,7 +493,7 @@ tbody tr[data-selected="true"] {
   z-index: 10;
   background: var(--surface);
   border-left: 1px solid var(--border);
-  padding: var(--step-5);
+  padding: var(--step-4) var(--step-5);
   overflow-y: auto;
   transform: translateX(0);
   transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
@@ -541,8 +537,8 @@ tbody tr[data-selected="true"] {
   margin-top: var(--step-1);
 }
 .detail-section {
-  margin-top: var(--step-5);
-  padding-top: var(--step-4);
+  margin-top: var(--step-4);
+  padding-top: var(--step-3);
   border-top: 1px solid var(--border);
 }
 .detail-section h3 {
@@ -566,10 +562,12 @@ tbody tr[data-selected="true"] {
   margin: 0;
   padding-left: var(--step-5);
   display: grid;
-  gap: var(--step-3);
+  gap: var(--step-2);
 }
 .steps li {
   padding-left: var(--step-1);
+  font-size: 14px;
+  line-height: 1.4;
 }
 .steps b {
   display: block;
