@@ -99,7 +99,7 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-16';
+export const MODEL_VERSION = 'radar-17';
 
 /** Assumed share of a future token's value that reaches farmers as an airdrop. */
 export const AIRDROP_SHARE = 0.05;
@@ -251,7 +251,9 @@ export interface Validation {
 /** The fitted launch-odds model, carried in data.js so the dashboard recomputes a row's
  *  odds exactly the way the board did. Features, in order: log1p(age in years),
  *  the category's launch-rate logit, standardised log TVL, chains / 5, clipped 7-day
- *  growth / 100, TVL velocity. Each feature is standardised with the train mean/sd
+ *  growth / 100, TVL velocity, the category's recent (24-month) launch-rate momentum
+ *  logit, and the mean recent launch-rate momentum logit over the row's chains.
+ *  Each feature is standardised with the train mean/sd
  *  stored here before the logistic fit, so the L2 penalty weighs features equally. */
 export interface OddsModel {
   intercept: number;
@@ -260,6 +262,8 @@ export interface OddsModel {
   logtvl_sd: number;
   base_rate: number;
   category_logit: Record<string, number>;
+  category_momentum: Record<string, number>;
+  chain_momentum: Record<string, number>;
   n_live: number;
   n_pre: number;
   feature_mean: number[];
@@ -435,6 +439,61 @@ function sigmoid(z: number): number {
   return 1 / (1 + Math.exp(-c));
 }
 
+/** A logit clipped away from 0/1 so a 0% or 100% rate never forces odds of 0 or 1. */
+function clippedLogit(rate: number): number {
+  const r = Math.max(1e-4, Math.min(1 - 1e-4, rate));
+  return Math.log(r / (1 - r));
+}
+
+/** Recent launch-rate momentum (radar-17): for each category and each chain, the
+ *  launch-rate logit among training rows listed in the 24 months before the
+ *  training set's latest listing, shrunk toward that window's base rate with
+ *  k = 20, minus the window's base logit. Centred, so an unseen category/chain
+ *  scores 0. Computed from the training rows only, never from test rows. */
+export const MOMENTUM_MONTHS = 24;
+export const MOMENTUM_K = 20;
+
+export function momentumStats(
+  rows: { p: SnapshotProtocol; y: number }[],
+): { category: Map<string, number>; chain: Map<string, number> } {
+  const dated = rows.filter((r) => r.p.listed_at);
+  const empty = { category: new Map<string, number>(), chain: new Map<string, number>() };
+  if (dated.length === 0) return empty;
+  const ref = dated.map((r) => r.p.listed_at!).sort().at(-1)!;
+  const refMs = Date.parse(`${ref}T00:00:00Z`);
+  const startMs = refMs - 30 * MOMENTUM_MONTHS * DAY_MS;
+  const start = new Date(startMs).toISOString().slice(0, 10);
+  const recent = rows.filter((r) => r.p.listed_at && r.p.listed_at >= start);
+  if (recent.length === 0) return empty;
+  const baseRecent = recent.reduce((s, r) => s + r.y, 0) / recent.length;
+  const baseLogit = clippedLogit(baseRecent);
+  const byCat = new Map<string, { n0: number; n1: number }>();
+  const byChain = new Map<string, { n0: number; n1: number }>();
+  for (const r of recent) {
+    const c = r.p.category ?? 'Other';
+    const e = byCat.get(c) ?? { n0: 0, n1: 0 };
+    if (r.y === 1) e.n1++;
+    else e.n0++;
+    byCat.set(c, e);
+    for (const ch of r.p.chains ?? []) {
+      const ce = byChain.get(ch) ?? { n0: 0, n1: 0 };
+      if (r.y === 1) ce.n1++;
+      else ce.n0++;
+      byChain.set(ch, ce);
+    }
+  }
+  const finish = (m: Map<string, { n0: number; n1: number }>): Map<string, number> => {
+    const out = new Map<string, number>();
+    for (const [key, e] of m) {
+      const n = e.n0 + e.n1;
+      const rate = (e.n1 + MOMENTUM_K * baseRecent) / (n + MOMENTUM_K);
+      out.set(key, Math.max(-3, Math.min(3, clippedLogit(rate))) - baseLogit);
+    }
+    return out;
+  };
+  return { category: finish(byCat), chain: finish(byChain) };
+}
+
 /** A category's launch rate, shrunk toward the base rate by n / (n + 500): a category with
  *  few protocols in the training set keeps almost the base rate. Returned as a logit,
  *  clipped to [-3, 3], so a 0% or 100% category never forces odds of 0 or 1. */
@@ -468,6 +527,11 @@ export function rawOddsFeatures(
   const ageYears = (age ?? MODEL.unknown_age_days) / 365;
   const catLogit = odds.category_logit[p.category ?? 'Other'] ?? Math.log(odds.base_rate / (1 - odds.base_rate));
   const ageDays = Math.max(age ?? MODEL.unknown_age_days, 30);
+  const catMom = odds.category_momentum?.[p.category ?? 'Other'] ?? 0;
+  const chains = p.chains ?? [];
+  const chainMom = chains.length === 0
+    ? 0
+    : chains.reduce((s, ch) => s + (odds.chain_momentum?.[ch] ?? 0), 0) / chains.length;
   return [
     Math.log1p(ageYears),
     catLogit,
@@ -475,6 +539,8 @@ export function rawOddsFeatures(
     Math.min(p.chains.length, 5) / 5,
     Math.min(MODEL.growth_cap, Math.max(MODEL.growth_floor, finite(p.change_7d, 0))) / 100,
     (Math.log(p.tvl_usd) - Math.log(ageDays / 365)) / 5,
+    catMom,
+    chainMom,
   ];
 }
 
@@ -502,27 +568,30 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
     .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
     .map((p) => ({ p, y: isPricedLive(p) ? 1 : 0, age: ageDays(asOf, p.listed_at) }));
   const { baseRate, logits } = categoryLaunchLogits(rows);
+  const mom = momentumStats(rows);
   const logTvls = rows.map((r) => Math.log(r.p.tvl_usd));
   const mean = logTvls.reduce((s, v) => s + v, 0) / logTvls.length;
   const sd = Math.sqrt(logTvls.reduce((s, v) => s + (v - mean) ** 2, 0) / logTvls.length) || 1;
   const baseLogit = Math.log(baseRate / (1 - baseRate));
   const odds: OddsModel = {
     intercept: 0,
-    weights: [0, 0, 0, 0, 0, 0],
+    weights: [0, 0, 0, 0, 0, 0, 0, 0],
     logtvl_mean: mean,
     logtvl_sd: sd,
     base_rate: baseRate,
     category_logit: Object.fromEntries(logits),
+    category_momentum: Object.fromEntries(mom.category),
+    chain_momentum: Object.fromEntries(mom.chain),
     n_live: rows.filter((r) => r.y === 1).length,
     n_pre: rows.filter((r) => r.y === 0).length,
-    feature_mean: [0, 0, 0, 0, 0, 0],
-    feature_sd: [1, 1, 1, 1, 1, 1],
+    feature_mean: [0, 0, 0, 0, 0, 0, 0, 0],
+    feature_sd: [1, 1, 1, 1, 1, 1, 1, 1],
   };
   // Standardise each feature with the train mean/sd (radar-15): without this
   // the L2 penalty weighs raw scales, and Design-M controls showed the
   // unstandardised fit loses ~0.06 pooled AUC to scale alone.
   const rawFeats = rows.map((r) => rawOddsFeatures(r.p, r.age, odds));
-  for (let j = 0; j < 6; j++) {
+  for (let j = 0; j < 8; j++) {
     const col = rawFeats.map((x) => x[j]!);
     const mean = col.reduce((a, v) => a + v, 0) / col.length;
     const sd = Math.sqrt(col.reduce((a, v) => a + (v - mean) ** 2, 0) / col.length) || 1;
@@ -531,18 +600,18 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
   }
   const feats = rawFeats.map((x) => x.map((v, j) => (v - odds.feature_mean[j]!) / odds.feature_sd[j]!));
   for (let epoch = 0; epoch < epochs; epoch++) {
-    const grad = [0, 0, 0, 0, 0, 0];
+    const grad = [0, 0, 0, 0, 0, 0, 0, 0];
     let grad0 = 0;
     for (let i = 0; i < rows.length; i++) {
       const x = feats[i]!;
       const z = odds.intercept + odds.weights.reduce((s, w, j) => s + w * x[j]!, 0);
       const err = sigmoid(z) - rows[i]!.y;
       grad0 += err;
-      for (let j = 0; j < 6; j++) grad[j]! += err * x[j]!;
+      for (let j = 0; j < 8; j++) grad[j]! += err * x[j]!;
     }
     const n = rows.length;
     odds.intercept -= 0.08 * (grad0 / n);
-    for (let j = 0; j < 6; j++) odds.weights[j]! -= 0.08 * (grad[j]! / n + 0.005 * odds.weights[j]!);
+    for (let j = 0; j < 8; j++) odds.weights[j]! -= 0.08 * (grad[j]! / n + 0.005 * odds.weights[j]!);
   }
   return odds;
 }
