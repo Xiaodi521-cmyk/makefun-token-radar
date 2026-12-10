@@ -99,7 +99,7 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-17';
+export const MODEL_VERSION = 'radar-20';
 
 /** Assumed share of a future token's value that reaches farmers as an airdrop. */
 export const AIRDROP_SHARE = 0.05;
@@ -252,7 +252,12 @@ export interface Validation {
  *  odds exactly the way the board did. Features, in order: log1p(age in years),
  *  the category's launch-rate logit, standardised log TVL, chains / 5, clipped 7-day
  *  growth / 100, TVL velocity, the category's recent (24-month) launch-rate momentum
- *  logit, and the mean recent launch-rate momentum logit over the row's chains.
+ *  logit, the mean recent launch-rate momentum logit over the row's chains, and
+ *  (radar-20) the slug length, winsorised to the training rows' 5th/95th percentiles
+ *  before standardisation: a short slug is a weak naming-brevity proxy, shrunk at
+ *  both tails so a 33-character slug cannot dominate the fit. The winsor bounds are
+ *  train-only statistics, recomputed on every fit (each validation split, each
+ *  bootstrap resample), never from the test rows.
  *  Each feature is standardised with the train mean/sd
  *  stored here before the logistic fit, so the L2 penalty weighs features equally. */
 export interface OddsModel {
@@ -264,6 +269,9 @@ export interface OddsModel {
   category_logit: Record<string, number>;
   category_momentum: Record<string, number>;
   chain_momentum: Record<string, number>;
+  /** Train 5th/95th percentiles of len(slug), for the winsorised 9th feature. */
+  slug_winsor_lo: number;
+  slug_winsor_hi: number;
   n_live: number;
   n_pre: number;
   feature_mean: number[];
@@ -324,6 +332,22 @@ export function median(values: number[]): number {
   const n = v.length;
   if (n === 0) return NaN;
   return n % 2 === 1 ? v[(n - 1) / 2]! : (v[n / 2 - 1]! + v[n / 2]!) / 2;
+}
+
+/** A percentile by numpy's default linear interpolation: pos = q/100 x (n-1),
+ *  interpolated between the two neighbouring sorted values. Used for the
+ *  slug-length winsor bounds, so the TypeScript fit clips at exactly the
+ *  percentiles the Python harness computes. */
+export function percentile(values: number[], q: number): number {
+  const v = [...values].sort((a, b) => a - b);
+  const n = v.length;
+  if (n === 0) return NaN;
+  if (n === 1) return v[0]!;
+  const pos = (q / 100) * (n - 1);
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  if (lo === hi) return v[lo]!;
+  return v[lo]! + (pos - lo) * (v[hi]! - v[lo]!);
 }
 
 /** A whole day count from `from` to `to`, clamped at zero; null when either date is absent or bad. */
@@ -532,6 +556,13 @@ export function rawOddsFeatures(
   const chainMom = chains.length === 0
     ? 0
     : chains.reduce((s, ch) => s + (odds.chain_momentum?.[ch] ?? 0), 0) / chains.length;
+  // Radar-20, 9th feature: slug length, winsorised to the training rows' 5th/95th
+  // percentiles stored on the fitted model (bounds absent only on a model fitted
+  // before radar-20, where the raw length is used). Standardised with the train
+  // mean/sd like the other features, in fitOdds.
+  const slugLo = odds.slug_winsor_lo ?? -Infinity;
+  const slugHi = odds.slug_winsor_hi ?? Infinity;
+  const slugLen = Math.min(slugHi, Math.max(slugLo, p.slug.length));
   return [
     Math.log1p(ageYears),
     catLogit,
@@ -541,6 +572,7 @@ export function rawOddsFeatures(
     (Math.log(p.tvl_usd) - Math.log(ageDays / 365)) / 5,
     catMom,
     chainMom,
+    slugLen,
   ];
 }
 
@@ -573,25 +605,31 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
   const mean = logTvls.reduce((s, v) => s + v, 0) / logTvls.length;
   const sd = Math.sqrt(logTvls.reduce((s, v) => s + (v - mean) ** 2, 0) / logTvls.length) || 1;
   const baseLogit = Math.log(baseRate / (1 - baseRate));
+  // Radar-20 winsor bounds: train 5th/95th percentiles of len(slug), computed
+  // from these training rows only, before any feature is built, so the 9th
+  // raw feature is already winsorised when its train mean/sd is taken.
+  const trainSlugLens = rows.map((r) => r.p.slug.length);
   const odds: OddsModel = {
     intercept: 0,
-    weights: [0, 0, 0, 0, 0, 0, 0, 0],
+    weights: [0, 0, 0, 0, 0, 0, 0, 0, 0],
     logtvl_mean: mean,
     logtvl_sd: sd,
     base_rate: baseRate,
     category_logit: Object.fromEntries(logits),
     category_momentum: Object.fromEntries(mom.category),
     chain_momentum: Object.fromEntries(mom.chain),
+    slug_winsor_lo: percentile(trainSlugLens, 5),
+    slug_winsor_hi: percentile(trainSlugLens, 95),
     n_live: rows.filter((r) => r.y === 1).length,
     n_pre: rows.filter((r) => r.y === 0).length,
-    feature_mean: [0, 0, 0, 0, 0, 0, 0, 0],
-    feature_sd: [1, 1, 1, 1, 1, 1, 1, 1],
+    feature_mean: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    feature_sd: [1, 1, 1, 1, 1, 1, 1, 1, 1],
   };
   // Standardise each feature with the train mean/sd (radar-15): without this
   // the L2 penalty weighs raw scales, and Design-M controls showed the
   // unstandardised fit loses ~0.06 pooled AUC to scale alone.
   const rawFeats = rows.map((r) => rawOddsFeatures(r.p, r.age, odds));
-  for (let j = 0; j < 8; j++) {
+  for (let j = 0; j < 9; j++) {
     const col = rawFeats.map((x) => x[j]!);
     const mean = col.reduce((a, v) => a + v, 0) / col.length;
     const sd = Math.sqrt(col.reduce((a, v) => a + (v - mean) ** 2, 0) / col.length) || 1;
@@ -600,18 +638,18 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
   }
   const feats = rawFeats.map((x) => x.map((v, j) => (v - odds.feature_mean[j]!) / odds.feature_sd[j]!));
   for (let epoch = 0; epoch < epochs; epoch++) {
-    const grad = [0, 0, 0, 0, 0, 0, 0, 0];
+    const grad = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     let grad0 = 0;
     for (let i = 0; i < rows.length; i++) {
       const x = feats[i]!;
       const z = odds.intercept + odds.weights.reduce((s, w, j) => s + w * x[j]!, 0);
       const err = sigmoid(z) - rows[i]!.y;
       grad0 += err;
-      for (let j = 0; j < 8; j++) grad[j]! += err * x[j]!;
+      for (let j = 0; j < 9; j++) grad[j]! += err * x[j]!;
     }
     const n = rows.length;
     odds.intercept -= 0.08 * (grad0 / n);
-    for (let j = 0; j < 8; j++) odds.weights[j]! -= 0.08 * (grad[j]! / n + 0.005 * odds.weights[j]!);
+    for (let j = 0; j < 9; j++) odds.weights[j]! -= 0.08 * (grad[j]! / n + 0.005 * odds.weights[j]!);
   }
   return odds;
 }
