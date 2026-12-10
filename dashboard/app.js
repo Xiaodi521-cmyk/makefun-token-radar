@@ -1,4 +1,4 @@
-// Token Radar's dashboard (radar-8). It reads window.RADAR (written beside dashboard/ by main.ts)
+// Token Radar's dashboard (radar-9). It reads window.RADAR (written beside dashboard/ by main.ts)
 // and renders the ranked board, a Top 10 spotlight, a filterable table, a per-protocol detail
 // drawer with the model's own inputs and the protocol's farm plan, and the methodology. No
 // network: every byte it shows is in data.js.
@@ -642,6 +642,15 @@
       el('span', { class: 'sub', text: 'Expected ' + fmtUsd(row.expected_per_farmer_usd) + ' each (pool ' + fmtUsd(row.expected_airdrop_usd) + ' / 1,000 farmers) against a farm cost of ' + fmtUsd(row.farm_cost_usd) })
     ));
     dialog.appendChild(el('section', { class: 'detail-section' },
+      el('h3', { text: 'Farm plan' }),
+      el('ol', { class: 'steps' }, steps.map(function (s) {
+        var at = s.indexOf(' Cost: ');
+        var action = at >= 0 ? s.slice(0, at) : s;
+        var tail = at >= 0 ? s.slice(at + 1) : '';
+        return el('li', null, el('b', { text: action }), el('span', { class: 'cost', text: tail }));
+      }))
+    ));
+    dialog.appendChild(el('section', { class: 'detail-section' },
       el('h3', { text: 'Expected value' }),
       el('div', { class: 'equation' },
         el('div', null, el('span', { text: 'TVL' }), el('b', { class: 'num', text: fmtUsd(row.tvl_usd) })),
@@ -661,15 +670,6 @@
         el('div', null, el('span', { text: 'Farm cost (capital + gas)' }), el('b', { class: 'num', text: fmtUsd(row.farm_cost_usd) }))
       ),
       el('p', { class: 'sub', text: 'Model ' + DATA.model_version + ': the same function scores every protocol. The page recomputes this row as ' + fmtUsd(impliedOf(row, DATA.model)) + (impliedOf(row, DATA.model) === row.implied_value_usd ? ', the same number board.json carries.' : ', which differs from the board: the data would be stale.') + ' This is an estimate, not a price.' })
-    ));
-    dialog.appendChild(el('section', { class: 'detail-section' },
-      el('h3', { text: 'Farm plan' }),
-      el('ol', { class: 'steps' }, steps.map(function (s) {
-        var at = s.indexOf(' Cost: ');
-        var action = at >= 0 ? s.slice(0, at) : s;
-        var tail = at >= 0 ? s.slice(at + 1) : '';
-        return el('li', null, el('b', { text: action }), el('span', { class: 'cost', text: tail }));
-      }))
     ));
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();

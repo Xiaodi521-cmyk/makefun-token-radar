@@ -99,7 +99,7 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-8';
+export const MODEL_VERSION = 'radar-9';
 
 /** Assumed share of a future token's value that reaches farmers as an airdrop. */
 export const AIRDROP_SHARE = 0.05;
@@ -117,7 +117,7 @@ export const EARLY_ROWS = 4000;
 export const SHRINK_K = 10;
 
 /** How many live-token protocols the Live token view carries, by market cap. */
-export const LIVE_ROWS = 24;
+export const LIVE_ROWS = 128;
 
 /** Minimum live peers in a category before its own median multiple is used. */
 export const PEER_MIN_N = 5;
@@ -1238,10 +1238,13 @@ export function farmSteps(p: SnapshotProtocol, age: number | null, econ: FarmEco
   ];
 }
 
-/** The live-token protocols, by market cap, for the dashboard's Live token view. */
+/** The live-token protocols, by market cap, for the dashboard's Live token view.
+ *  Exactly the priced live set the accounting panel names (128 in this snapshot),
+ *  exchanges included: they already trade, so their market cap is a fact, and the
+ *  tab separates every trading protocol from the pre-token ranking. */
 export function liveRows(snapshot: Snapshot): LiveRow[] {
   return snapshot.protocols
-    .filter((p) => !isPreToken(p) && p.category !== 'CEX')
+    .filter((p) => isPricedLive(p))
     .sort((a, b) => (b.mcap_usd ?? 0) - (a.mcap_usd ?? 0) || b.tvl_usd - a.tvl_usd)
     .slice(0, LIVE_ROWS)
     .map((p) => ({

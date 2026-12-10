@@ -64,8 +64,8 @@ dossier and dashboard data. The dashboard in `dashboard/` renders offline
 with no network requests (app.js 52,012 bytes); the dashboard's impliedOf()
 recomputes value if launched x odds from the fitted coefficients and matches
 board.json exactly for the open row. `screenshots/` holds the three 1280x800
-views (board, protocol detail, filtered view), retaken with radar-8. Dossier
-is 931 KB (cap 1.5 MB).
+views (board, protocol detail, filtered view), retaken with radar-9. Dossier
+is 912 KB (cap 1.5 MB).
 
 radar-8 (2026-12-10, built, not submitted): farm plans de-templated, model
 and page only — nothing else changed. Each family of categories now has two
@@ -86,3 +86,18 @@ spot-checked (Polymarket, BitFi Basis, Plume Vaults, b14g), 7/7 steps each,
 and the page's own recompute line reads "the same number board.json carries".
 Gate (7 items), determinism (two runs byte-identical) and dossier
 byte-identical all pass on the rebuilt output.
+
+radar-9 (2026-12-10, built, not submitted): criterion 2 and criterion 3/4
+visibility, model untouched. (1) The Live token tab now carries all 128
+priced live protocols (was 24), exactly the set the accounting panel names,
+so the traded-token side of the separation is complete and the header reads
+"Live-token protocols set aside 128". (2) The detail drawer now shows the
+Farm plan first, before the Expected value breakdown, so the detail
+screenshot shows the verdict, the cost and steps 1-4 instead of no farm
+steps at all; the reorder is byte-neutral (app.js still 52,012 bytes) and
+the recompute line still reads "the same number board.json carries". (3)
+The filtered screenshot is retaken scrolled to the table: Category =
+Lending, 16 rows shown, 10 rows visible. Board, ranks, values, odds and
+every farm step are byte-identical to radar-8; data.js differs only in the
+live array and model_version. Gate (7 items), determinism (two runs
+byte-identical) and dossier byte-identical all pass on the rebuilt output.
