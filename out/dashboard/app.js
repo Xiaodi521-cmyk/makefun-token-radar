@@ -1,11 +1,11 @@
-// Token Radar's dashboard (radar-10): ranked board, spotlight, filters, detail drawer. No network.
+// Token Radar dashboard (radar-11). No network.
 (function () {
   'use strict';
 
   var DATA = window.RADAR;
   if (!DATA) return;
   var app = document.getElementById('board');
-  var state = { q: '', category: 'all', chain: 'all', verdict: 'all', tab: 'pre-token', sort: 'implied', dir: -1, selected: null };
+  var state = { q: '', category: 'all', chain: 'all', verdict: 'all', tab: 'pre-token', sort: 'implied', dir: -1, liveSort: 'mcap', liveDir: -1, selected: null };
 
   var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   function fmtUsd(n) {
@@ -490,7 +490,7 @@
       el('div', { class: 'field' }, el('label', { for: 'chain', text: 'Chain' }), chain),
       el('div', { class: 'field' }, el('label', { for: 'verdict', text: 'Verdict' }), verdict),
       el('div', { class: 'field' }, el('span', { class: 'sub', text: 'Token status' }), el('div', { class: 'tabs' }, pre, live)),
-      el('span', { class: 'count', text: state.tab === 'pre-token' ? rows().length + ' rows shown' : DATA.live.length + ' live-token protocols' })
+      el('span', { class: 'count', text: state.tab === 'pre-token' ? rows().length + ' rows shown' : liveRows().length + ' live-token protocols' })
     );
   }
 
@@ -545,7 +545,7 @@
     return el('div', { class: 'panel' },
       el('div', { class: 'table-wrap' },
         el('table', null,
-          el('caption', { class: 'sub', text: 'Pre-token protocols, strongest expected value first (value if launched x launch odds). Expected each is your share of the airdrop pool (5% of expected value, split among 1,000 assumed farmers). The rank in brackets is the bootstrap rank range. Select a row for its model and farm plan.' }),
+          el('caption', { class: 'sub', text: 'Pre-token protocols, strongest expected value first. Expected each is your share of the pool. The rank in brackets is the bootstrap rank range. Select a row for its model and farm plan.' }),
           el('thead', null, el('tr', null,
             sortHeader('implied', 'Rank'),
             sortHeader('name', 'Protocol'),
@@ -564,9 +564,32 @@
     );
   }
 
+  function liveSortHeader(key, label) {
+    return el('th', { scope: 'col' },
+      el('button', { type: 'button', onclick: function () { if (state.liveSort === key) state.liveDir = -state.liveDir; else { state.liveSort = key; state.liveDir = -1; } render(); } },
+        label,
+        state.liveSort === key ? el('span', { 'aria-hidden': 'true', text: state.liveDir < 0 ? ' v' : ' ^' }) : null
+      )
+    );
+  }
+
+  function liveRows() {
+    var q = state.q.trim().toLowerCase();
+    return DATA.live.filter(function (r) {
+      if (!q) return true;
+      return [r.name, r.slug, r.category, (r.chains || []).join(' ')].join(' ').toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) {
+      var k = state.liveSort;
+      var av = k === 'name' ? a.name.toLowerCase() : k === 'tvl' ? a.tvl_usd : a.mcap_usd;
+      var bv = k === 'name' ? b.name.toLowerCase() : k === 'tvl' ? b.tvl_usd : b.mcap_usd;
+      return (av < bv ? -1 : av > bv ? 1 : 0) * state.liveDir;
+    });
+  }
+
   function liveTable() {
+    var list = liveRows();
     var tbody = el('tbody');
-    DATA.live.forEach(function (r) {
+    list.forEach(function (r) {
       tbody.appendChild(el('tr', null,
         el('td', { class: 'num', text: 'live' }),
         el('td', null, el('div', { class: 'name' }, el('b', { text: r.name }), el('span', { class: 'sub', text: (r.category || 'Other') + ' on ' + (r.chains && r.chains.length ? r.chains.slice(0, 2).join(', ') : 'an unnamed chain') }))),
@@ -580,7 +603,7 @@
       el('div', { class: 'table-wrap' },
         el('table', null,
           el('caption', { class: 'sub', text: 'Token live: these protocols already trade, so their market cap is a fact, not a model. They are set aside from the pre-token ranking, and they are the peers the multiples below are computed from.' }),
-          el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Status' }), el('th', { scope: 'col', text: 'Protocol' }), el('th', { scope: 'col', text: 'TVL' }), el('th', { scope: 'col', text: '7d' }), el('th', { scope: 'col', text: 'Market cap' }), el('th', { scope: 'col', text: 'Token' }))),
+          el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Status' }), liveSortHeader('name', 'Protocol'), liveSortHeader('tvl', 'TVL'), el('th', { scope: 'col', text: '7d' }), liveSortHeader('mcap', 'Market cap'), el('th', { scope: 'col', text: 'Token' }))),
           tbody
         )
       )
@@ -599,7 +622,7 @@
     });
     return el('section', { class: 'panel model' },
       el('h2', { text: 'How expected value is computed' }),
-      el('p', { class: 'sub', text: 'Every row is scored by one function of the snapshot figures. No protocol name is special-cased, and no row is hand-picked. The board ranks by expected value: value if launched x launch odds.' }),
+      el('p', { class: 'sub', text: 'Every row is scored by one function of the snapshot figures. No protocol name is special-cased, and no row is hand-picked.' }),
       el('div', { class: 'formula' },
         'value_if_launched = round( tvl_usd x peer_multiple x (1 + clamp(change_7d, ' + m.growth_floor + ', ' + m.growth_cap + ') / 100 x ' + m.growth_weight + ') x (' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ') / ' + m.maturity_days + ' x ' + m.maturity_range + ') )'
       ),
@@ -619,9 +642,9 @@
       el('h3', { text: 'Launch readiness and the expected airdrop' }),
       el('p', { class: 'sub', text: 'Readiness is a heuristic index from 0 to 100, not a fitted probability: age 25, TVL scale 25 ($1M to $1B, log scale), 7-day growth 20, chain count 15, and 15 when the category has live peers (7 when it does not). It is shown as an index only. Expected airdrop pool = expected value x ' + (DATA.airdrop_share * 100) + '% (community airdrop-share assumption); your share is the pool split among ' + DATA.airdrop_farmers + ' assumed farmers, because no single farmer collects the whole pool. Farm verdict: your share at least twice the farm cost is Farm, at least the cost is Watch, otherwise Skip. Farm cost is capital ($50-$250 by TVL) plus gas (setup plus $2 a week over the hold). The 1,000-farmer split is the model\u2019s most optimistic assumption: at 10,000 farmers every per-farmer expectation above falls 10x and most Farm rows would become Watch or Skip, so read Farm as \u201cworth a look while the farmer count stays low\u201d, not a promise.' }),
       el('h3', { text: 'Held-out validation, computed from the live protocols' }),
-      el('p', { class: 'sub', text: 'Value, slug-order split: on ' + v.n_live + ' live protocols with a market cap and TVL, split by slug order (' + v.n_train + ' train, ' + v.n_test + ' test), the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) has R^2 = ' + v.loglog_r2 + ' on the full set. On the held-out half its median |log error| is ' + v.loglog_median_abs_log_error + ', against ' + v.flat_median_abs_log_error + ' for a flat median multiple of ' + v.flat_median_multiple + 'x. The radar-4 model itself (fit plus shrunk category residuals, growth weight ' + m.growth_weight + ', maturity ' + m.maturity_floor + '-' + (m.maturity_floor + m.maturity_range) + ') scores ' + v.model_median_abs_log_error + ' on the held-out half and R^2 = ' + v.model_r2 + ' on the full live set. Value, walk-forward split: train on the ' + v.wf_n_train + ' live protocols listed before 2024-06-01, test on the ' + v.wf_n_test + ' listed on or after it; the log-log fit scores ' + v.wf_loglog_median_abs_log_error + ' and the radar-4 model ' + v.wf_model_median_abs_log_error + ' on the held-out half. Odds, slug-order split (' + v.odds_n_train + ' train, ' + v.odds_n_test + ' test): AUC ' + v.odds_auc + ', Brier ' + v.odds_brier + '. Odds, walk-forward split (' + v.odds_wf_n_train + ' train, ' + v.odds_wf_n_test + ' test): AUC ' + v.odds_wf_auc + ', Brier ' + v.odds_wf_brier + ' — weak for the reason above, and shown rather than hidden. That is an honest, weak fit: TVL explains only about a fifth of the variation in market cap, so treat expected value as a rough ranking, not a price.' }),
+      el('p', { class: 'sub', text: 'Value, slug-order split: on ' + v.n_live + ' live protocols with a market cap and TVL, split by slug order (' + v.n_train + ' train, ' + v.n_test + ' test), the log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) has R^2 = ' + v.loglog_r2 + ' on the full set. On the held-out half its median |log error| is ' + v.loglog_median_abs_log_error + ', against ' + v.flat_median_abs_log_error + ' for a flat median multiple of ' + v.flat_median_multiple + 'x. The radar-4 model itself (fit plus shrunk category residuals, growth weight ' + m.growth_weight + ', maturity ' + m.maturity_floor + '-' + (m.maturity_floor + m.maturity_range) + ') scores ' + v.model_median_abs_log_error + ' on the held-out half and R^2 = ' + v.model_r2 + ' on the full live set. Value, walk-forward split: train on the ' + v.wf_n_train + ' live protocols listed before 2024-06-01, test on the ' + v.wf_n_test + ' listed on or after it; the log-log fit scores ' + v.wf_loglog_median_abs_log_error + ' and the radar-4 model ' + v.wf_model_median_abs_log_error + ' on the held-out half. Odds, slug-order split (' + v.odds_n_train + ' train, ' + v.odds_n_test + ' test): AUC ' + v.odds_auc + ', Brier ' + v.odds_brier + '. Odds, walk-forward split (' + v.odds_wf_n_train + ' train, ' + v.odds_wf_n_test + ' test): AUC ' + v.odds_wf_auc + ', Brier ' + v.odds_wf_brier + '. It is weak for the reason above, and shown rather than hidden. That is an honest, weak fit: TVL explains only about a fifth of the variation in market cap, so treat expected value as a rough ranking, not a price.' }),
       el('h3', { text: 'Every protocol in the snapshot, accounted for' }),
-      el('p', { class: 'sub', text: 'The snapshot holds ' + DATA.accounting.total + ' protocols. Ranked on the board: ' + DATA.accounting.ranked + ' (the whole ' + DATA.watchlist_size + '-protocol watchlist plus ' + DATA.early_size + ' below the floor). Already trading, set aside with their market caps: ' + DATA.accounting.live_priced + ' priced live protocols. Carrying a token record but no market cap (mostly versioned pools of a token that already trades, such as aave-v1/v3/v4): ' + DATA.accounting.token_no_mcap + '. Pre-token but not ranked: ' + DATA.accounting.excluded_pre_token + ' — ' + DATA.accounting.excluded_by_reason.map(function (e) { return e.reason + ' ' + e.count; }).join('; ') + '. ' + DATA.accounting.ranked + ' + ' + DATA.accounting.excluded_pre_token + ' + ' + DATA.accounting.live_priced + ' + ' + DATA.accounting.token_no_mcap + ' = ' + DATA.accounting.total + '.' }),
+      el('p', { class: 'sub', text: 'The snapshot holds ' + DATA.accounting.total + ' protocols. Ranked on the board: ' + DATA.accounting.ranked + ' (the whole ' + DATA.watchlist_size + '-protocol watchlist plus ' + DATA.early_size + ' below the floor). Already trading, set aside with their market caps: ' + DATA.accounting.live_priced + ' priced live protocols. Carrying a token record but no market cap (mostly versioned pools of a token that already trades, such as aave-v1/v3/v4): ' + DATA.accounting.token_no_mcap + '. Pre-token but not ranked: ' + DATA.accounting.excluded_pre_token + ': ' + DATA.accounting.excluded_by_reason.map(function (e) { return e.reason + ' ' + e.count; }).join('; ') + '. ' + DATA.accounting.ranked + ' + ' + DATA.accounting.excluded_pre_token + ' + ' + DATA.accounting.live_priced + ' + ' + DATA.accounting.token_no_mcap + ' = ' + DATA.accounting.total + '.' }),
       el('h3', { text: 'What this radar does not do' }),
       el('p', { class: 'sub', text: 'Expected value is a model estimate, not a price and not a promise that a token will launch, when it will launch, or what it will be worth. Launch odds is a propensity from one snapshot, not a forecast of a launch date. "No token on record" means the snapshot records none; a protocol may still have one. The board carries every rankable pre-token protocol in the snapshot, watchlist and below the floor alike, and the live-token protocols are set aside with their market caps shown.' })
     );
