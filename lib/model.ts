@@ -22,7 +22,7 @@
 // radar-4 ranks by EXPECTED value: value if launched x launch odds, where launch odds is a
 // logistic regression fitted at run time on the snapshot itself (priced live protocols = 1,
 // pre-token protocols = 0; features: log age, the category's launch rate, log TVL, chain
-// count, 7-day growth). The board's implied_value_usd IS that expected value, so the board
+// count, 7-day growth, TVL velocity). The board's implied_value_usd IS that expected value, so the board
 // is ranked by it and the dashboard recomputes it exactly. Honest limit, stated on the
 // dashboard too: this is a launch PROPENSITY from one snapshot, not a 12-month forward
 // hazard, because the snapshot records no launch dates — a protocol's age is the time since
@@ -99,7 +99,7 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-13';
+export const MODEL_VERSION = 'radar-14';
 
 /** Assumed share of a future token's value that reaches farmers as an airdrop. */
 export const AIRDROP_SHARE = 0.05;
@@ -464,12 +464,14 @@ export function oddsFeatures(
 ): number[] {
   const ageYears = (age ?? MODEL.unknown_age_days) / 365;
   const catLogit = odds.category_logit[p.category ?? 'Other'] ?? Math.log(odds.base_rate / (1 - odds.base_rate));
+  const ageDays = Math.max(age ?? MODEL.unknown_age_days, 30);
   return [
     Math.log1p(ageYears),
     catLogit,
     (Math.log(p.tvl_usd) - odds.logtvl_mean) / odds.logtvl_sd,
     Math.min(p.chains.length, 5) / 5,
     Math.min(MODEL.growth_cap, Math.max(MODEL.growth_floor, finite(p.change_7d, 0))) / 100,
+    (Math.log(p.tvl_usd) - Math.log(ageDays / 365)) / 5,
   ];
 }
 
@@ -491,7 +493,7 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
   const baseLogit = Math.log(baseRate / (1 - baseRate));
   const odds: OddsModel = {
     intercept: 0,
-    weights: [0, 0, 0, 0, 0],
+    weights: [0, 0, 0, 0, 0, 0],
     logtvl_mean: mean,
     logtvl_sd: sd,
     base_rate: baseRate,
@@ -501,18 +503,18 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
   };
   const feats = rows.map((r) => oddsFeatures(r.p, r.age, odds));
   for (let epoch = 0; epoch < epochs; epoch++) {
-    const grad = [0, 0, 0, 0, 0];
+    const grad = [0, 0, 0, 0, 0, 0];
     let grad0 = 0;
     for (let i = 0; i < rows.length; i++) {
       const x = feats[i]!;
       const z = odds.intercept + odds.weights.reduce((s, w, j) => s + w * x[j]!, 0);
       const err = sigmoid(z) - rows[i]!.y;
       grad0 += err;
-      for (let j = 0; j < 5; j++) grad[j]! += err * x[j]!;
+      for (let j = 0; j < 6; j++) grad[j]! += err * x[j]!;
     }
     const n = rows.length;
     odds.intercept -= 0.08 * (grad0 / n);
-    for (let j = 0; j < 5; j++) odds.weights[j]! -= 0.08 * (grad[j]! / n + 0.005 * odds.weights[j]!);
+    for (let j = 0; j < 6; j++) odds.weights[j]! -= 0.08 * (grad[j]! / n + 0.005 * odds.weights[j]!);
   }
   return odds;
 }
