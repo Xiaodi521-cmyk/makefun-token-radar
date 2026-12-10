@@ -99,7 +99,7 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-15';
+export const MODEL_VERSION = 'radar-16';
 
 /** Assumed share of a future token's value that reaches farmers as an airdrop. */
 export const AIRDROP_SHARE = 0.05;
@@ -435,7 +435,7 @@ function sigmoid(z: number): number {
   return 1 / (1 + Math.exp(-c));
 }
 
-/** A category's launch rate, shrunk toward the base rate by n / (n + 5): a category with
+/** A category's launch rate, shrunk toward the base rate by n / (n + 500): a category with
  *  few protocols in the training set keeps almost the base rate. Returned as a logit,
  *  clipped to [-3, 3], so a 0% or 100% category never forces odds of 0 or 1. */
 export function categoryLaunchLogits(
@@ -453,7 +453,7 @@ export function categoryLaunchLogits(
   const logits = new Map<string, number>();
   for (const [c, e] of byCat) {
     const n = e.n0 + e.n1;
-    const rate = (e.n1 + 30 * baseRate) / (n + 30);
+    const rate = (e.n1 + 500 * baseRate) / (n + 500);
     logits.set(c, Math.max(-3, Math.min(3, Math.log(rate / (1 - rate)))));
   }
   return { baseRate, logits };
