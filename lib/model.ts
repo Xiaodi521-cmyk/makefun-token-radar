@@ -253,11 +253,10 @@ export interface Validation {
  *  the category's launch-rate logit, standardised log TVL, chains / 5, clipped 7-day
  *  growth / 100, TVL velocity, the category's recent (24-month) launch-rate momentum
  *  logit, the mean recent launch-rate momentum logit over the row's chains, and
- *  (radar-20) the slug length, winsorised to the training rows' 5th/95th percentiles
- *  before standardisation: a short slug is a weak naming-brevity proxy, shrunk at
- *  both tails so a 33-character slug cannot dominate the fit. The winsor bounds are
- *  train-only statistics, recomputed on every fit (each validation split, each
- *  bootstrap resample), never from the test rows.
+ *  (radar-20) the raw slug length before standardisation: a short slug is a
+ *  weak naming-brevity proxy. Submitted raw (unwinsorised): the winsorised and
+ *  bucketed variants stay in E3 as robustness checks only, never as the
+ *  submitted fit.
  *  Each feature is standardised with the train mean/sd
  *  stored here before the logistic fit, so the L2 penalty weighs features equally. */
 export interface OddsModel {
@@ -269,9 +268,6 @@ export interface OddsModel {
   category_logit: Record<string, number>;
   category_momentum: Record<string, number>;
   chain_momentum: Record<string, number>;
-  /** Train 5th/95th percentiles of len(slug), for the winsorised 9th feature. */
-  slug_winsor_lo: number;
-  slug_winsor_hi: number;
   n_live: number;
   n_pre: number;
   feature_mean: number[];
@@ -332,22 +328,6 @@ export function median(values: number[]): number {
   const n = v.length;
   if (n === 0) return NaN;
   return n % 2 === 1 ? v[(n - 1) / 2]! : (v[n / 2 - 1]! + v[n / 2]!) / 2;
-}
-
-/** A percentile by numpy's default linear interpolation: pos = q/100 x (n-1),
- *  interpolated between the two neighbouring sorted values. Used for the
- *  slug-length winsor bounds, so the TypeScript fit clips at exactly the
- *  percentiles the Python harness computes. */
-export function percentile(values: number[], q: number): number {
-  const v = [...values].sort((a, b) => a - b);
-  const n = v.length;
-  if (n === 0) return NaN;
-  if (n === 1) return v[0]!;
-  const pos = (q / 100) * (n - 1);
-  const lo = Math.floor(pos);
-  const hi = Math.ceil(pos);
-  if (lo === hi) return v[lo]!;
-  return v[lo]! + (pos - lo) * (v[hi]! - v[lo]!);
 }
 
 /** A whole day count from `from` to `to`, clamped at zero; null when either date is absent or bad. */
@@ -556,13 +536,10 @@ export function rawOddsFeatures(
   const chainMom = chains.length === 0
     ? 0
     : chains.reduce((s, ch) => s + (odds.chain_momentum?.[ch] ?? 0), 0) / chains.length;
-  // Radar-20, 9th feature: slug length, winsorised to the training rows' 5th/95th
-  // percentiles stored on the fitted model (bounds absent only on a model fitted
-  // before radar-20, where the raw length is used). Standardised with the train
-  // mean/sd like the other features, in fitOdds.
-  const slugLo = odds.slug_winsor_lo ?? -Infinity;
-  const slugHi = odds.slug_winsor_hi ?? Infinity;
-  const slugLen = Math.min(slugHi, Math.max(slugLo, p.slug.length));
+  // Radar-20, 9th feature: raw slug length, unwinsorised (the submitted
+  // variant). Standardised with the train mean/sd like the other features,
+  // in fitOdds.
+  const slugLen = p.slug.length;
   return [
     Math.log1p(ageYears),
     catLogit,
@@ -605,10 +582,6 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
   const mean = logTvls.reduce((s, v) => s + v, 0) / logTvls.length;
   const sd = Math.sqrt(logTvls.reduce((s, v) => s + (v - mean) ** 2, 0) / logTvls.length) || 1;
   const baseLogit = Math.log(baseRate / (1 - baseRate));
-  // Radar-20 winsor bounds: train 5th/95th percentiles of len(slug), computed
-  // from these training rows only, before any feature is built, so the 9th
-  // raw feature is already winsorised when its train mean/sd is taken.
-  const trainSlugLens = rows.map((r) => r.p.slug.length);
   const odds: OddsModel = {
     intercept: 0,
     weights: [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -618,8 +591,6 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
     category_logit: Object.fromEntries(logits),
     category_momentum: Object.fromEntries(mom.category),
     chain_momentum: Object.fromEntries(mom.chain),
-    slug_winsor_lo: percentile(trainSlugLens, 5),
-    slug_winsor_hi: percentile(trainSlugLens, 95),
     n_live: rows.filter((r) => r.y === 1).length,
     n_pre: rows.filter((r) => r.y === 0).length,
     feature_mean: [0, 0, 0, 0, 0, 0, 0, 0, 0],
