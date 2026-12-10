@@ -1,4 +1,4 @@
-// Token Radar's dashboard (radar-4). It reads window.RADAR (written beside dashboard/ by main.ts)
+// Token Radar's dashboard (radar-8). It reads window.RADAR (written beside dashboard/ by main.ts)
 // and renders the ranked board, a Top 10 spotlight, a filterable table, a per-protocol detail
 // drawer with the model's own inputs and the protocol's farm plan, and the methodology. No
 // network: every byte it shows is in data.js.
@@ -83,9 +83,11 @@
     return node;
   }
 
-  // The farm plan is the same derivation main.ts writes to board.json: category, chains, TVL and age
-  // decide the action, the capital, the hold and every cost and time; the verdict step compares the
-  // model's expected airdrop with the total cost. No name is special-cased.
+  // The farm plan is the same derivation main.ts writes to board.json: category, chains, TVL, 7-day
+  // change and age decide the action, the capital, the hold and every cost and time; the verdict
+  // step compares the model's expected airdrop with the total cost. No name is special-cased:
+  // the action library is keyed on the category family, and a hash of the slug picks one of two
+  // variants per family, so no two rows share a whole plan.
   function chainOf(p) { return p.chains && p.chains.length > 0 ? p.chains[0] : 'its main chain'; }
   function capitalFor(p) {
     if (p.tvl_usd >= 5e9) return 250;
@@ -100,47 +102,223 @@
     return 30;
   }
   function gasFor(capital, hold) { return (capital >= 150 ? 8 : 4) + 2 * Math.ceil(hold / 7); }
-  function actionFor(p, capital, chain) {
-    var c = (p.category || '').toLowerCase();
-    var name = p.name;
-    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ' and keep the position open.';
-    if (c.indexOf('dex') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Provide $' + capital + ' of liquidity to ' + name + "'s main pool on " + chain + ' and keep the position open.';
-    if (c.indexOf('bridge') >= 0) return 'Bridge $' + capital + ' of USDC to ' + chain + ' through ' + name + ' and use the bridged funds in its app.';
-    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return "Stake $" + capital + " of the chain's staking asset through " + name + ' and keep the receipt.';
-    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) return 'Deposit $' + capital + ' of USDC as margin on ' + name + ' and open one small hedge.';
-    if (c.indexOf('prediction') >= 0) return 'Fund $' + capital + ' and place one market position on ' + name + '.';
-    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and keep the shares.';
-    if (c.indexOf('stable') >= 0) return 'Mint or deposit $' + capital + ' of the stable asset through ' + name + ' on ' + chain + '.';
-    if (c.indexOf('rwa') >= 0) return "Mint $" + capital + " of the protocol's yield asset on " + chain + ' and hold it.';
-    if (c.indexOf('insurance') >= 0) return 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' and keep the policy.';
-    if (c.indexOf('options') >= 0) return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and open one small options position.';
-    if (c.indexOf('launchpad') >= 0) return 'Stake or lock $' + capital + ' of USDC on ' + name + ' on ' + chain + ' to join its next sale.';
-    if (c.indexOf('nft') >= 0) return 'List or buy one NFT worth about $' + capital + ' through ' + name + ' on ' + chain + '.';
-    if (c.indexOf('payment') >= 0) return 'Pay $' + capital + ' through ' + name + ' on ' + chain + ' and keep the receipt.';
-    if (c.indexOf('index') >= 0) return 'Buy $' + capital + ' of the index token on ' + name + ' on ' + chain + ' and hold it.';
-    if (c.indexOf('farm') >= 0) return 'Deposit $' + capital + ' of USDC into ' + name + "'s farm on " + chain + ' and keep the position open.';
-    return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
+  function familyOf(category) {
+    var c = (category || '').toLowerCase();
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'lending';
+    if (c.indexOf('dex') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('leveraged farm') >= 0) return 'dex';
+    if (c.indexOf('bridge') >= 0) return 'bridge';
+    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return 'staking';
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) return 'perps';
+    if (c.indexOf('prediction') >= 0) return 'prediction';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'curator';
+    if (c.indexOf('stable') >= 0) return 'stable';
+    if (c.indexOf('rwa') >= 0) return 'rwa';
+    if (c.indexOf('insurance') >= 0) return 'insurance';
+    if (c.indexOf('options') >= 0) return 'options';
+    if (c.indexOf('launchpad') >= 0) return 'launchpad';
+    if (c.indexOf('nft') >= 0) return 'nft';
+    if (c.indexOf('payment') >= 0) return 'payment';
+    if (c.indexOf('index') >= 0) return 'index';
+    if (c.indexOf('farm') >= 0) return 'farm';
+    return 'other';
   }
-  function weeklyActionFor(p, chain) {
-    var c = (p.category || '').toLowerCase();
+  function slugVariant(slug) {
+    var h = 0;
+    for (var i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+    return h % 2;
+  }
+  function fmtTvl(tvl) {
+    if (tvl >= 1e9) return '$' + (tvl / 1e9).toFixed(2) + 'B';
+    if (tvl >= 1e6) return '$' + (tvl / 1e6).toFixed(1) + 'M';
+    return '$' + Math.round(tvl / 1e3) + 'K';
+  }
+  function growthText(change7d) {
+    if (change7d === null || change7d === undefined) return 'its 7-day TVL change was not reported';
+    return 'moved ' + (change7d > 0 ? '+' : '') + change7d.toFixed(2) + '% over the last 7 days';
+  }
+  function ageText(age) {
+    if (age === null || age === undefined) return 'an unreported length of time';
+    if (age >= 365) return (age / 365).toFixed(1) + ' years';
+    return age + ' days';
+  }
+  function claimPageFor(family) {
+    switch (family) {
+      case 'dex': return 'pool rewards';
+      case 'lending': return 'supply rewards';
+      case 'staking': return 'staking rewards';
+      case 'perps': return 'trading rewards';
+      case 'prediction': return 'markets rewards';
+      case 'curator': return 'vault rewards';
+      case 'stable': return 'savings rewards';
+      case 'rwa': return 'yield';
+      case 'insurance': return 'cover';
+      case 'options': return 'options rewards';
+      case 'launchpad': return 'sale';
+      case 'nft': return 'marketplace rewards';
+      case 'payment': return 'rewards';
+      case 'index': return 'index rewards';
+      case 'farm': return 'farm rewards';
+      case 'bridge': return 'bridge rewards';
+      default: return 'points or rewards';
+    }
+  }
+  function setupFor(family, name, capital, chain, setupGas) {
+    var base = 'Open a fresh wallet that holds only the funds you plan to farm for ' + name + ', and keep its seed phrase offline.';
+    if (family === 'dex') {
+      var half = capital / 2;
+      return base + ' Fund it on ' + chain + ' with $' + half + ' of USDC and $' + half + " of " + chain + "'s native token, to pair in the pool, plus about $" + setupGas + ' for gas.';
+    }
+    if (family === 'staking') {
+      return base + ' Fund it on ' + chain + ' with $' + capital + " of USDC and swap it into the chain's staking asset, plus about $" + setupGas + ' for gas.';
+    }
+    return base + ' Fund it on ' + chain + ' with $' + capital + ' of USDC, plus about $' + setupGas + ' for gas.';
+  }
+  function actionFor(p, capital, chain, variant) {
     var name = p.name;
-    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Each week, borrow a small amount against your ' + name + ' supply on ' + chain + ' and repay it the same week, so the position shows fresh activity.';
-    if (c.indexOf('dex') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('leveraged farm') >= 0) return 'Each week, swap a small amount through ' + name + "'s main pool on " + chain + ' and add the proceeds back to the pool, so the position shows fresh activity.';
-    if (c.indexOf('bridge') >= 0) return 'Each week, bridge a small amount through ' + name + ' to ' + chain + ' and back, so the position shows fresh activity.';
-    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return 'Each week, claim the staking rewards ' + name + ' pays on ' + chain + ' and restake them, so the position shows fresh activity.';
-    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0) return 'Each week, open and close one small hedge on ' + name + ' on ' + chain + ', so the position shows fresh activity.';
-    if (c.indexOf('prediction') >= 0) return 'Each week, place one small market position on ' + name + ' and settle it, so the position shows fresh activity.';
-    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'Each week, move a small amount between the vaults ' + name + ' runs on ' + chain + ', so the position shows fresh activity.';
-    if (c.indexOf('stable') >= 0) return 'Each week, mint a small amount of the stable asset through ' + name + ' on ' + chain + ' and redeem it, so the position shows fresh activity.';
-    if (c.indexOf('rwa') >= 0) return 'Each week, claim the yield ' + name + ' pays on ' + chain + ' and add it back to the position, so the position shows fresh activity.';
-    if (c.indexOf('insurance') >= 0) return 'Each week, check the cover ' + name + ' sold you on ' + chain + ' and renew or top it up if it is close to expiry, so the position shows fresh activity.';
-    if (c.indexOf('options') >= 0) return 'Each week, open and close one small options position on ' + name + ' on ' + chain + ', so the position shows fresh activity.';
-    if (c.indexOf('launchpad') >= 0) return 'Each week, vote or check in on ' + name + "'s next sale on " + chain + ', so the position shows fresh activity.';
-    if (c.indexOf('nft') >= 0) return 'Each week, list or bid on one NFT through ' + name + ' on ' + chain + ', so the position shows fresh activity.';
-    if (c.indexOf('payment') >= 0) return 'Each week, make one small payment through ' + name + ' on ' + chain + ', so the position shows fresh activity.';
-    if (c.indexOf('index') >= 0) return 'Each week, rebalance a small amount of the index token on ' + name + ' on ' + chain + ', so the position shows fresh activity.';
-    if (c.indexOf('farm') >= 0) return 'Each week, harvest the farm rewards ' + name + ' pays on ' + chain + ' and redeposit them, so the position shows fresh activity.';
-    return 'Each week, make one small deposit, swap or vote on ' + name + ' on ' + chain + ', so the position shows fresh activity.';
+    var half = capital / 2;
+    switch (familyOf(p.category)) {
+      case 'lending':
+        return variant === 0
+          ? 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ' and keep the position open.'
+          : 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ', then borrow a small amount against the supply and repay it within the week, so the position counts as both supply and borrowing.';
+      case 'dex':
+        return variant === 0
+          ? 'Provide $' + capital + ' of liquidity to ' + name + "'s main pool on " + chain + ' and keep the position open.'
+          : "Swap half the USDC into the pool's other asset through " + name + ' on ' + chain + ', then provide both sides as $' + capital + ' of liquidity and keep the position open.';
+      case 'bridge':
+        return variant === 0
+          ? 'Bridge $' + capital + ' of USDC to ' + chain + ' through ' + name + ' and use the bridged funds in its app.'
+          : 'Bridge $' + capital + ' of USDC through ' + name + ' to ' + chain + ' in two tranches a few days apart, and use the bridged funds in its app.';
+      case 'staking':
+        return variant === 0
+          ? "Stake $" + capital + " of the chain's staking asset through " + name + ' and keep the receipt.'
+          : "Stake $" + capital + " of the chain's staking asset through " + name + ' in two tranches a week apart, and keep both receipts.';
+      case 'perps':
+        return variant === 0
+          ? 'Deposit $' + capital + ' of USDC as margin on ' + name + ' and open one small hedge.'
+          : 'Deposit $' + capital + ' of USDC as margin on ' + name + ' and open one small position with a limit order instead of a market order, so the entry price is yours.';
+      case 'prediction':
+        return variant === 0
+          ? 'Fund $' + capital + ' and place one market position on ' + name + '.'
+          : 'Fund $' + capital + ' and place two small market positions on ' + name + ' on different outcomes, so the wallet shows activity on more than one market.';
+      case 'curator':
+        return variant === 0
+          ? 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and keep the shares.'
+          : 'Split $' + capital + ' across two of the vaults ' + name + ' runs on ' + chain + ' and keep the shares of both.';
+      case 'stable':
+        return variant === 0
+          ? 'Mint or deposit $' + capital + ' of the stable asset through ' + name + ' on ' + chain + '.'
+          : 'Deposit $' + capital + ' of USDC through ' + name + ' on ' + chain + ' and mint the stable asset in two tranches a week apart.';
+      case 'rwa':
+        return variant === 0
+          ? "Mint $" + capital + " of " + name + "'s yield asset on " + chain + ' and hold it.'
+          : "Mint $" + capital + " of " + name + "'s yield asset on " + chain + ' in two tranches a week apart and hold both lots.';
+      case 'insurance':
+        return variant === 0
+          ? 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' and keep the policy.'
+          : 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' for the shortest term it offers, then renew it once, so the wallet shows two cover purchases.';
+      case 'options':
+        return variant === 0
+          ? 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and open one small options position.'
+          : 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and open one small call and one small put, so the position is hedged either way.';
+      case 'launchpad':
+        return variant === 0
+          ? 'Stake or lock $' + capital + ' of USDC on ' + name + ' on ' + chain + ' to join its next sale.'
+          : 'Lock $' + capital + ' of USDC on ' + name + ' on ' + chain + ' now, and top it up with a small amount when its next sale is announced.';
+      case 'nft':
+        return variant === 0
+          ? 'List or buy one NFT worth about $' + capital + ' through ' + name + ' on ' + chain + '.'
+          : 'Buy one NFT worth about $' + capital + ' through ' + name + ' on ' + chain + ' and list it for resale, so the wallet shows both sides of a trade.';
+      case 'payment':
+        return variant === 0
+          ? 'Pay $' + capital + ' through ' + name + ' on ' + chain + ' and keep the receipt.'
+          : 'Split the payment into two: pay $' + half + ' through ' + name + ' on ' + chain + ' now and $' + half + ' next week, and keep both receipts.';
+      case 'index':
+        return variant === 0
+          ? 'Buy $' + capital + ' of the index token on ' + name + ' on ' + chain + ' and hold it.'
+          : 'Buy $' + half + ' of the index token on ' + name + ' on ' + chain + ' now and $' + half + ' next week, averaging the entry price.';
+      case 'farm':
+        return variant === 0
+          ? 'Deposit $' + capital + ' of USDC into ' + name + "'s farm on " + chain + ' and keep the position open.'
+          : 'Deposit $' + half + ' of USDC into ' + name + "'s farm on " + chain + ' now and $' + half + ' after the first harvest, and redeposit the harvest.';
+      default:
+        return variant === 0
+          ? 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.'
+          : 'Deposit $' + half + ' of USDC into ' + name + ' on ' + chain + ' now and $' + half + ' a week later, so the position shows two deposits.';
+    }
+  }
+  function weeklyActionFor(p, chain, variant) {
+    var name = p.name;
+    switch (familyOf(p.category)) {
+      case 'lending':
+        return variant === 0
+          ? 'Each week, borrow a small amount against your ' + name + ' supply on ' + chain + ' and repay it the same week, so the position shows fresh activity.'
+          : 'Each week, add a small amount to your ' + name + ' supply on ' + chain + ' and borrow a little less against it, so the position grows instead of sitting still.';
+      case 'dex':
+        return variant === 0
+          ? 'Each week, swap a small amount through ' + name + "'s main pool on " + chain + ' and add the proceeds back to the pool, so the position shows fresh activity.'
+          : 'Each week, claim the pool fees ' + name + ' pays on ' + chain + ' and add them back to the position, so the balance grows every week.';
+      case 'bridge':
+        return variant === 0
+          ? 'Each week, bridge a small amount through ' + name + ' to ' + chain + ' and back, so the position shows fresh activity.'
+          : 'Each week, bridge a small amount through ' + name + ' to ' + chain + ' and leave it there a day before bridging back, so the stay reads as a real transfer rather than a round trip.';
+      case 'staking':
+        return variant === 0
+          ? 'Each week, claim the staking rewards ' + name + ' pays on ' + chain + ' and restake them, so the position shows fresh activity.'
+          : 'Each week, check the staking rewards ' + name + ' pays on ' + chain + ' and restake only half, keeping the rest as a record of the yield.';
+      case 'perps':
+        return variant === 0
+          ? 'Each week, open and close one small hedge on ' + name + ' on ' + chain + ', so the position shows fresh activity.'
+          : 'Each week, close the hedge on ' + name + ' on ' + chain + ' and open a fresh one at the new price, so the position is never left stale.';
+      case 'prediction':
+        return variant === 0
+          ? 'Each week, place one small market position on ' + name + ' and settle it, so the position shows fresh activity.'
+          : 'Each week, settle the oldest open position on ' + name + ' and place one new one, so the wallet always holds a live market.';
+      case 'curator':
+        return variant === 0
+          ? 'Each week, move a small amount between the vaults ' + name + ' runs on ' + chain + ', so the position shows fresh activity.'
+          : 'Each week, check the vaults ' + name + ' runs on ' + chain + ' and move a small amount into whichever one earned more, so the position follows performance.';
+      case 'stable':
+        return variant === 0
+          ? 'Each week, mint a small amount of the stable asset through ' + name + ' on ' + chain + ' and redeem it, so the position shows fresh activity.'
+          : 'Each week, redeem a small amount of the stable asset through ' + name + ' on ' + chain + ' and mint it back, so the wallet shows both directions.';
+      case 'rwa':
+        return variant === 0
+          ? 'Each week, claim the yield ' + name + ' pays on ' + chain + ' and add it back to the position, so the position shows fresh activity.'
+          : 'Each week, check the yield ' + name + ' pays on ' + chain + ' and record it in the farm log before adding it back, so the return is tracked.';
+      case 'insurance':
+        return variant === 0
+          ? 'Each week, check the cover ' + name + ' sold you on ' + chain + ' and renew or top it up if it is close to expiry, so the position shows fresh activity.'
+          : 'Each week, check the cover ' + name + ' sold you on ' + chain + ' and note the expiry in the farm log, so a renewal is never missed.';
+      case 'options':
+        return variant === 0
+          ? 'Each week, open and close one small options position on ' + name + ' on ' + chain + ', so the position shows fresh activity.'
+          : 'Each week, close the options position on ' + name + ' on ' + chain + ' before expiry and open a fresh one, so no position is left to expire worthless.';
+      case 'launchpad':
+        return variant === 0
+          ? 'Each week, vote or check in on ' + name + "'s next sale on " + chain + ', so the position shows fresh activity.'
+          : 'Each week, read ' + name + "'s announcements for its next sale on " + chain + ' and confirm the locked amount still qualifies.';
+      case 'nft':
+        return variant === 0
+          ? 'Each week, list or bid on one NFT through ' + name + ' on ' + chain + ', so the position shows fresh activity.'
+          : 'Each week, check the floor of the NFT you hold through ' + name + ' on ' + chain + ' and adjust the listing price if it moved.';
+      case 'payment':
+        return variant === 0
+          ? 'Each week, make one small payment through ' + name + ' on ' + chain + ', so the position shows fresh activity.'
+          : 'Each week, pay a small recurring amount through ' + name + ' on ' + chain + ' to the same recipient, so the wallet shows a pattern, not a one-off.';
+      case 'index':
+        return variant === 0
+          ? 'Each week, rebalance a small amount of the index token on ' + name + ' on ' + chain + ', so the position shows fresh activity.'
+          : 'Each week, check the index token\'s weight on ' + name + ' on ' + chain + ' and rebalance only if one holding drifted, so the trades stay small.';
+      case 'farm':
+        return variant === 0
+          ? 'Each week, harvest the farm rewards ' + name + ' pays on ' + chain + ' and redeposit them, so the position shows fresh activity.'
+          : 'Each week, harvest the farm rewards ' + name + ' pays on ' + chain + ', redeposit half and keep half as a record of the yield.';
+      default:
+        return variant === 0
+          ? 'Each week, make one small deposit, swap or vote on ' + name + ' on ' + chain + ', so the position shows fresh activity.'
+          : 'Each week, alternate: one week a small deposit on ' + name + ' on ' + chain + ', the next week a small swap or vote, so the activity varies.';
+    }
   }
   function stepText(step) {
     var s = step.text + ' Cost: ' + step.cost + '. Time: ' + step.time + '.';
@@ -153,18 +331,21 @@
     var capital = capitalFor(p);
     var hold = holdDaysFor(p.age_days);
     var gas = gasFor(capital, hold);
+    var family = familyOf(p.category);
+    var variant = slugVariant(p.slug);
+    var setupGas = capital >= 150 ? 8 : 4;
     var verdictLine = p.farm_verdict === 'Farm'
       ? 'Farm it: your share of the pool is about $' + p.expected_per_farmer_usd + ' against $' + p.farm_cost_usd + ' in, more than twice the cost.'
       : p.farm_verdict === 'Watch'
         ? 'Watch it: your share of the pool is about $' + p.expected_per_farmer_usd + ' against $' + p.farm_cost_usd + ' in, roughly breaking even, so farm only with money you can leave parked.'
         : 'Skip it for now: your share of the pool is about $' + p.expected_per_farmer_usd + ' against $' + p.farm_cost_usd + ' in, less than the cost of farming, so wait for a better setup.';
     return [
-      { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.', cost: 'under $3 of gas for the first transaction', time: '5 minutes' },
-      { text: actionFor(p, capital, chain), cost: '$' + capital + ' of capital and about $' + (capital >= 150 ? 8 : 4) + ' of gas', time: '15 minutes to set up' },
-      { text: weeklyActionFor(p, chain), cost: 'about $2 of gas a week', time: '10 minutes a week' },
-      { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot. Airdrop snapshots are usually taken without warning, so do not withdraw before ' + p.name + ' announces a snapshot or a token: withdraw only after you have claimed.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
-      { text: "Before you withdraw, open the protocol's own points or rewards page and claim only from the link it publishes. Never pay to claim, never paste your seed phrase anywhere, and ignore any claim link sent to you by message or email.", cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
-      { text: 'Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it.', cost: 'nothing but the log', time: '5 minutes' },
+      { text: setupFor(family, p.name, capital, chain, setupGas), cost: 'about $' + setupGas + ' of gas for the first transaction', time: '5 minutes' },
+      { text: actionFor(p, capital, chain, variant), cost: '$' + capital + ' of capital and about $' + setupGas + ' of gas', time: '15 minutes to set up' },
+      { text: weeklyActionFor(p, chain, variant), cost: 'about $2 of gas a week', time: '10 minutes a week' },
+      { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot. ' + p.name + ' holds ' + fmtTvl(p.tvl_usd) + ' in TVL and ' + growthText(p.change_7d) + '. Airdrop snapshots are usually taken without warning, so do not withdraw before ' + p.name + ' announces a snapshot or a token: withdraw only after you have claimed.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
+      { text: 'Before you withdraw, open ' + p.name + "'s " + claimPageFor(family) + ' page — ' + p.name + ' has run ' + ageText(p.age_days) + ' with no token on record, so if it announces points, they will appear there first. Claim only from the official site, never pay to claim, never share your seed phrase — and ignore any claim link sent to you by message or email.', cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
+      { text: 'Write the farm log for ' + p.name + ': ' + (p.category || 'no category') + ' on ' + chain + ', $' + capital + ' in, hold ' + hold + ' days, expected about $' + p.expected_per_farmer_usd + ' per farmer against $' + p.farm_cost_usd + ' in, verdict ' + p.farm_verdict + '. Log the wallet, the dates and every transaction, so you can repeat the position or unwind it.', cost: 'nothing but the log', time: '5 minutes' },
       { text: 'Verdict for ' + p.name + ': total cost about $' + p.farm_cost_usd + ' ($' + capital + ' capital + $' + gas + ' gas over ' + hold + ' days). Expected airdrop pool about $' + p.expected_airdrop_usd + ', about $' + p.expected_per_farmer_usd + ' per farmer if 1,000 farmers share it. ' + verdictLine, cost: 'expected per farmer about $' + p.expected_per_farmer_usd, time: 'read this before you start' }
     ].map(stepText);
   }

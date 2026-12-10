@@ -64,8 +64,8 @@ dossier and dashboard data. The dashboard in `dashboard/` renders offline
 with no network requests (app.js 52,012 bytes); the dashboard's impliedOf()
 recomputes value if launched x odds from the fitted coefficients and matches
 board.json exactly for the open row. `screenshots/` holds the three 1280x800
-views (board, protocol detail, filtered view), retaken with radar-4. Dossier
-is 721 KB.
+views (board, protocol detail, filtered view), retaken with radar-8. Dossier
+is 931 KB (cap 1.5 MB).
 
 radar-8 (2026-12-10, built, not submitted): farm plans de-templated, model
 and page only — nothing else changed. Each family of categories now has two
@@ -80,5 +80,9 @@ page's farm plan and board.json now agree on all 198 rows — radar-4 disagreed
 on every row (step 2 said $8 gas in board.json but $4 on the page, step 5 was
 worded differently). Ranks, values, odds and every other board field are
 byte-identical to radar-4; data.js differs only in model_version. Screenshots
-are still radar-4's and need retaking before any submission: the board header
-and the detail drawer still read "radar-4 model".
+were retaken with radar-8 (1280x800, board / detail / filtered) in a headless
+browser; the detail drawer's farm plan matches board.json on the four rows
+spot-checked (Polymarket, BitFi Basis, Plume Vaults, b14g), 7/7 steps each,
+and the page's own recompute line reads "the same number board.json carries".
+Gate (7 items), determinism (two runs byte-identical) and dossier
+byte-identical all pass on the rebuilt output.
