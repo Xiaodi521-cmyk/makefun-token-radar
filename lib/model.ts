@@ -99,7 +99,7 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-12';
+export const MODEL_VERSION = 'radar-13';
 
 /** Assumed share of a future token's value that reaches farmers as an airdrop. */
 export const AIRDROP_SHARE = 0.05;
@@ -450,7 +450,7 @@ export function categoryLaunchLogits(
   const logits = new Map<string, number>();
   for (const [c, e] of byCat) {
     const n = e.n0 + e.n1;
-    const rate = (e.n1 + 20 * baseRate) / (n + 20);
+    const rate = (e.n1 + 30 * baseRate) / (n + 30);
     logits.set(c, Math.max(-3, Math.min(3, Math.log(rate / (1 - rate)))));
   }
   return { baseRate, logits };
