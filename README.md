@@ -61,8 +61,24 @@ Held-out validation (computed at run time from the snapshot itself, measured
 
 Deterministic: running `main.ts` twice produces byte-identical board,
 dossier and dashboard data. The dashboard in `dashboard/` renders offline
-with no network requests (app.js 42,056 bytes); the dashboard's impliedOf()
+with no network requests (app.js 52,012 bytes); the dashboard's impliedOf()
 recomputes value if launched x odds from the fitted coefficients and matches
 board.json exactly for the open row. `screenshots/` holds the three 1280x800
 views (board, protocol detail, filtered view), retaken with radar-4. Dossier
-is 712 KB.
+is 721 KB.
+
+radar-8 (2026-12-10, built, not submitted): farm plans de-templated, model
+and page only — nothing else changed. Each family of categories now has two
+action variants and two weekly variants, picked by a hash of the slug, so no
+two rows share a whole plan: step 1 names the chain and the funding shape
+(DEX pairs USDC with the chain's native token, staking swaps into the staking
+asset), step 4 carries the row's own TVL and 7-day move, step 5 names the
+family's rewards page and the row's age with no token, step 6 logs the row's
+own numbers. All 7 steps are now distinct across all 198 rows (radar-4 had
+steps 1, 5 and 6 byte-identical on every row). Fixed as a side effect: the
+page's farm plan and board.json now agree on all 198 rows — radar-4 disagreed
+on every row (step 2 said $8 gas in board.json but $4 on the page, step 5 was
+worded differently). Ranks, values, odds and every other board field are
+byte-identical to radar-4; data.js differs only in model_version. Screenshots
+are still radar-4's and need retaking before any submission: the board header
+and the detail drawer still read "radar-4 model".
