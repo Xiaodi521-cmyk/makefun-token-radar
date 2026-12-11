@@ -294,6 +294,12 @@ V37 density<0.03&tvl<50M:61=0F/0W/61S vs density>=0.08:
 F17 'parked'31=0F/31W/0S vs 'money'32=0F/31W/1S:
 parked=pure Watch marker.
 NO-GO21 oddssize/thin/verb.
+ORACLE22s(C1-C3;zero-del)
+A97 width<40&tvl>=50M:12=10F/1W/1S vs tvl<15M:
+8=0F/0W/8S:narrow+giant near-pure Farm,small pure Skip.
+F18 'open'71=40F/31W/0S vs 'weekly'158=0F/31W/127S:
+open=pure non-Skip marker.
+NO-GO22 narrowsize/openverb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
