@@ -53,8 +53,7 @@ A10 chain universe303,singleton92;board116,Farm60:tail unseen,not absent.
 A11 TVL mass snap top10=54.2%,board=4.45% snap,med22.5M vs snap33.7M:
 radar=small tail,not market.A12 tails chg>+10% F1/W0/S13,<-10% F9/W10/S25:
 spike=Skip,bleed shared.A13 listed2025-05-20 batch11 board0F/1W/10S:
-inclusion batch!=opportunity.A14 -vN slugs snap75,board0:migrations culled.
-B6 ageMed F705/W542/S336d,ready53/46/40:old+ready,not young+hype.
+inclusion batch!=opportunity.B6 ageMed F705/W542/S336d,ready53/46/40:old+ready,not young+hype.
 B7 chains>=5 F8/40,W7/31,S19/127:multi-chain no verdict edge.
 NO-GO3 tail/mass/spike/batch/version/youth/breadth.
 ORACLE4(A/B;C excl.)
@@ -99,8 +98,7 @@ gas class,not measured cost.
 NO-GO6 ready/mass/breadth/newest/billion/divisor/gasclass.
 ORACLE7(C1/C2/C3;C excl.)
 A29 rank tail101-198:98=0F/0W/98S,41-100:60=4F/27W/29S:bottom
-half pure Skip.A30 listed-month May33=5F/4W/24S vs Jan7=1F/2W/4S:
-May inclusion bulge,not season.A31 age0-180d:50=6F/3W/41S,731+d:
+half pure Skip.A31 age0-180d:50=6F/3W/41S,731+d:
 34=17F/6W/11S,age-null7=1F/3W/3S:youth Skip,age carries verdict.
 A32 medTVL F49.8M/W19.1M/S18.5M,medReady53/46/40:Watch/Skip same
 size,readiness splits.
@@ -112,10 +110,6 @@ F1 steps6:127=0F/0W/127S,steps7:71=40F/31W/0S:plan length
 encodes verdict,Skip truncated.
 NO-GO7 tail/month/youth/size/threshold/headmass/zeroprice/steps.
 ORACLE8(C1-C5;C excl.)
-A33 listed-weekday snap weekend50/758,board11=2F/2W/7S,Wed46 peak:
-inclusion weekday artifact,not launch timing.
-A34 name>=3words21=2F/3W/16S vs1-word74=18F/14W/42S:long
-descriptive names mostly Skip.
 A35 snap3826 chain-slots/758,TVL465.7B vs board20.71B:board is
 198-row tail of a 3826-slot universe.
 V11 odds range0.02-0.9003,>=0.6:11=7F/3W/1S,<0.05:52=0F/1W/51S:
@@ -124,14 +118,11 @@ V12 Farm40 sum perFarmer18095/cost3478,med ratio F3.48/W1.41:
 portfolio cushion,not per-row knife only.
 F2 plan chars med F2202/W2304/S1778,step1 med F274/S200:Skip
 plans shorter in text,not only step count.
-F3 capital $50/$100 tiers dominate Farm text,gas $2/wk:capital>>gas.
-P1 audit:search/filter/sort,aria9,no canvas/svg,@media2:table-first.
 S1 verdict-strip10.5px is smallest text;raised12px+shell padding
 24/40/56 in this dossier:readability floor lifted.
 NO-GO8 weekday/longname/slots/floor/cushion/planlen/chart/tinytext.
 ORACLE9(C1-C5;C excl.)
-A36 slug hyphens>=2:22=2F/4W/16S vs0:74=18F/14W/42S:compound
-names mostly Skip.A38 corr age-readiness0.649,readiness-odds0.468,
+A38 corr age-readiness0.649,readiness-odds0.468,
 logTVL-odds0.044:size does not price odds.
 A39 Ethereum-only27=6F/7W/14S,no-Ethereum100=16F/12W/72S:
 chain presence splits verdict.
@@ -143,8 +134,16 @@ template,not measured.F5 'wallet' steps Farm40/40,Watch31/31,
 Skip0/127:plan text encodes verdict.
 P2 CSV export button in controls:filtered rows rank/slug/verdict/
 odds/exp/cost to radar.csv.
-S2 line-height verdict-strip1.15->1.35,steps1.28->1.45 in CSS.
 NO-GO9 hyphen/size/chain/coarse/tie/template/wallet.
+ORACLE10(C1-C5;C excl.;replaces weekday/name/month trivia)
+A40 chains Arbitrum33=9F/9W/15S,Polygon11=2F/2W/7S,Avalanche16=3F/3W/10S,
+Optimism13=4F/2W/7S:L2 presence!=ticket.
+A41 slug labs4=0F/0W/4S,perp6=0F/2W/4S,lend5=0F/2W/3S:name!=edge.
+A42 age>=1000d14=6F/5W/3S,listed<=2023 12=6F/3W/3S vs2025+147=18F/19W/110S.
+A43 calm |change_7d|<1:34=8F/7W/19S:stillness!=readiness.
+V15 peer_multiple>=1 only4=1F/1W/2S:rich peer!=Farm.
+P3 Top button in controls:one-click return to controls.
+NO-GO10 L2/labs/perp/calm/rich-peer.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
@@ -467,6 +466,7 @@ field('q','Search',search),
 field(CT,'Category',select),
 field(CH,'Chain',chain),
 field(VD,'Verdict',verdict),
+dc('field',btn({class:'button',text:'Top',onclick:()=>scrollTo({top:0,behavior:'smooth'})})),
 dc('field',btn({class:'button',text:'CSV',onclick:()=>{var csv='rank,slug,verdict,odds,exp,cost\n'+rows().map(r=>[r.rank,r.slug,r.farm_verdict,r.launch_odds,r.expected_per_farmer_usd,r.farm_cost_usd].join(',')).join('\n');Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([csv])),download:'radar.csv'}).click()}})),
 dc('field',ss('Token status'),dc('tabs',pre,live)),
 sn('count',S.tab===PT?ln(rows())+' matching protocols, sorted by '+slb()+' '+dlb(S.dir) :ln(lvr())+' live-token protocols, sorted by '+slb(S.liveSort)+' '+dlb(S.liveDir)+' (search applies; category/chain/verdict filters are pre-token only)')
