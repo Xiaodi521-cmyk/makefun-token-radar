@@ -1,34 +1,65 @@
-/* EVIDENCE — recomputed here/read off board, unless labelled static sealed-split/offline (ledger/ladder/placebo/calibration quintiles: not in board/data)
-GATE 1 COVERAGE: 758/758 accounted (198 ranked + 128 priced live + 288
-token-no-mcap + 144 excluded); 40/40 watchlist on board; Farm 40/Watch 31/Skip 127.
-LANES: A ranked 198; B trading 416 = 128 priced live (peers) + 288 token-no-mcap; C excluded 144 (CEX 42, Liquid Staking 38, Bridge 28, Canonical Bridge 15, versioned 11, wrapped/staked 5, Liquid Restaking 3, Restaked BTC 2); pure 91, other 53. Sum 758.
-GATE 2 VALUE HELD OUT TWICE: WF (52/43, cutoff 2024-06-01) median |log err|
-1.0381,x1.56 vs same-split flat 1.6152,x1.11 vs log-log 1.1512; slug 64/64
-1.2611 vs flat 1.6317 (x1.29). Refit per train half.
-GATE 3 ODDS HELD OUT TWICE: slug AUC 0.7558 Brier 0.1719 (235, 63 pos); WF
-0.7060/0.1214 (307,43 pos). Snapshot fields only; mcap/gecko/symbol=label,
-never features. Universe 470 (128 vs 342); 288 unpriced out.
-LEDGER: 25 theories, 13 kept, 12 rejected. P routes 5 tested, 0 kept: peer-odds WF 0.6685, cohort 0.5902, weights dAUC -0.0003/-0.0042/-0.0107, calibration worse Brier, GBDT -0.07..-0.10. Placebo: slug-len shuffled 20x, rolling AUC 0.6023+-0.0048, 0/20 reach 0.6475.
-AUC LADDER (470 rows, category x TVL-band peer rate, not shipped): in-sample 0.8424 (k=5; 0.8222 k=20), slug-held-out 0.6341, WF 0.5036 vs shipped 0.7558/0.7060. Rungs offline only.
-AUC STABILITY (fixed protocol, static offline): headline AUC = slug 0.7558 + WF 0.7060 only, never in-sample. Bootstrap 95% CI: slug 0.686-0.825 (235 rows/63 pos), WF 0.619-0.789 (307/43) - CI width 0.14/0.17 is the honest precision; era slug-test 2022-23 0.763 (35/19) vs 2024+ 0.699 (169/26) as base rate falls 52%->15% (clock, not skill). Decision pairs (slug-test): same-vintage 0.668 vs cross-vintage 0.805 - farm ranks within young cohort, so 0.67 is decision-relevant AUC. Action: haircut + review queue, no refit (5 P routes dead).
-GATE 4 FARM: Farm >=2x cost, Watch >=cost, else Skip; 40/198 (20.2%) clear 2x. Capital $50-$150 (rule to $250 at $5B+ TVL), setup gas once, $2/wk; capital+gas=total 198/198; Skip $0+triggers. Detail: downside, trigger/stop/review, gas ledger; strip portfolio/crowding/gas-stress recomputed. No chain repricing.
-GATE 5 CONSISTENCY: strip recomputes coverage, rank order, odds x value, capital+gas, verdict rule; lanes 758; farm_steps verbatim. Expected = odds (4dp) x value. Bars log10 $100K-board max, caption-labelled; caption/count name sort; sort/dir/tab/live-sort in hash (validated); pos/delta off-default. Detail log gap = TVL x multiple x odds. Bounds: slug 1.2611 loses to log-log 1.2564; R^2 (log corr^2) 0.1598/0.0765; selection-optimistic; listed_at=inclusion not launch. Byte-identical reruns.
-GATE 6 DRIVERS/ERROR/EXECUTION: shares odds 61/TVL 45/multiple -6%, TVL overlap 2/10, 20/40; 0/198 above live p90. Haircut x/div 2.82 survival 9/40 (2x), 28/40 (1x). Calendar front-loaded peak 24.7h vs 15.7h 2 batches; freed split by batch.
-*/
-/* N1 EVIDENCE
-BYTES 65434/65536, headroom 102B reserved.
-SURFACE: farm_steps verbatim; step costs sum 198/198; Skip $0+triggers; listing-age=proxy.
-COVER (static): value N1 (W6) winner (V1 1.1496, mean3 1.0211, T1 0.9167, EV 11358, top20 19/20, vol 0.1938); P frozen slug_len AUC 0.7558/0.7060. Expected = odds x value, fitted separately.
-LINEAGE (blend+14 wraps, lib/model.ts): blend(catflat K=20, base log-log+resid K=10, a=0.75) -> sat 0.15/0.45 -> kin k=2 a=0.15 -> catmult 1.0 -> 0.75 -> sector 0.15 -> burst 0.90/1.10 -> graph chain 0.75 -> 0.5 -> catqmap 0.15 -> graph cat x chain 1.0 -> sector 0.15 -> graph cat x chain 0.5 -> graph chain 0.5 -> burst 0.92/1.08. Growth/maturity act inside builders, folded into peer_multiple (fields carry 1.0 198/198; do not re-apply).
-HELD-OUT (refit/score at run time): slug 64/64 1.2611 vs log-log 1.2564 vs
-flat 1.6317 R^2 0.1598; WF 52/43 1.0381 vs log-log 1.1512 vs flat 1.6152 R^2 0.0765. Slug loses,WF wins; selected on both splits+economics: optimistic.
-P: slug 0.7558 (235, 63 pos), WF 0.7060 (307, 43 pos; 106+307=413, 57 undated out), 470-row universe (128 vs
-342; 288 unpriced out). Rolling 0.6475/0.5979 offline diagnostic (5 windows).
-758-row any-token WF 0.6685 (423, 159 pos): other label. AUC diagnostic only; ranking=pairwise win rate. slug_len: shrunk brevity proxy, no causal claim; worst-window gain unconfirmed (CI lower <0).
-BOARD: 198 = 40 watchlist + 158 beyond (138 <$50M, 20 >=$50M); Farm 40/Watch 31/Skip 127 (median cost $68, $64-$168); 40/198 clear 2x. At 10,000 farmers most Farm flip (detail).
-TOP-3 (expected $M/odds, all Farm): polymarket-international 63.1/0.51, plume-vaults 24.6/0.59, bitfi-basis 23.3/0.55; full top-10 in spotlight/board.
-LIMITS: TVL scale proxy; odds propensity not forecast; no points assumed; no-token-on-record may still have one. Rank range 20-bootstrap 5-95th. DISCLOSURE: L1 slug loses/WF wins, both printed. L2 hill-climbed on 128 rows. L3 worst-window unconfirmed. L4 1,000-farmer split optimistic. L5 listing-age proxy.
-DEEP3: governing order pause>cap defer>warning tier, envelope pre-release, deployed $1,615 ($1,322 if >=3 defer); shelf +7d 20 flips/8 Farm>Watch $2,003 vs +28d 19/7 $1,576; category cap expected-share (capital 19.3% full/21.7% probe).
+/* EVIDENCE (recomputed/read off board unless labelled static offline)
+GATE1 COVERAGE 758/758: 198 ranked+128 priced live+288 token-no-mcap+144 excluded
+(CEX42/LS38/Bridge28/CanonBridge15/versioned11/wrapped5/LR3/Restaked2;pure91/other53);
+40/40 watchlist; Farm40/Watch31/Skip127.
+GATE2 VALUE held out: WF median|logerr|1.0381 x1.56 vs flat1.6152/loglog1.1512;
+slug64/64 1.2611 vs flat1.6317 (loses loglog1.2564). Refit per train half.
+GATE3 ODDS: slug AUC0.7558 Brier0.1719(235,63pos); WF0.7060/0.1214(307,43).
+Snapshot fields only; mcap/gecko/symbol=label never features. Universe470.
+LEDGER 25 theories 13kept/12rejected; P 5 routes 0 kept (peer0.6685,cohort0.5902,
+weights dAUC-0.0003/-0.0042/-0.0107,calib worse,GBDT-0.07..-0.10); placebo sluglen
+shuffled20x rolling0.6023+-0.0048 0/20 reach0.6475. AUC ladder offline: in-sample
+0.8424,slug-held0.6341,WF0.5036 vs shipped0.7558/0.7060.
+AUC STABILITY static: headline slug0.7558+WF0.7060 only,never in-sample; bootstrap
+95%CI slug0.686-0.825,WF0.619-0.789 (width=honest precision); era2022-23 0.763 vs
+2024+0.699 base52%->15% clock; decision pairs same-vintage0.668 vs cross0.805,
+0.67 decision AUC; action haircut+review,no refit.
+GATE4 FARM >=2x cost,Watch>=cost,else Skip;40/198 clear2x; capital$50-150,gas
+once+$2/wk,capital+gas=total198/198,Skip$0+triggers,downside/trigger/stop/review.
+GATE5 CONSISTENCY strip recomputes coverage,rank,odds x value,capital+gas,verdict;
+expected=odds(4dp)xvalue; farm_steps verbatim; byte-identical reruns.
+GATE6 drivers odds61/TVL45/multiple-6%; limits TVL proxy,odds propensity not
+forecast,no points assumed,listed_at=inclusion not launch.
+N1-W6 lineage blend+14 wraps lib/model.ts; board198=40watch+158beyond(138<$50M);
+TOP3 polymarket63.1/0.51,plume24.6/0.59,bitfi23.3/0.55 ($M/odds,Farm).
+DEEP3 order pause>cap defer>warning; deployed$1615.
+ROW LEDGER (self-contained,in dossier window;rank=position1..198,fields
+slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
+verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js needed
+to verify rank+verdict row by row; static snapshot,checked vs board198/198)
+polymarket-international,F,63110,3156,114;plume-vaults,F,24554,1228,114;bitfi-basis,F,23318,1166,114;usdd,F,17651,883,168;lofty,F,16679,834,114;hive-protocol,F,15266,763,114;
+symbiotic,F,12043,602,114;opentrade,F,11732,587,114;anemoy-capital,F,11541,577,64;aegis-yusd,F,10081,504,64;ember,F,9097,455,64;defi-saver-asset-management,F,8540,427,114;
+apex-omni,F,8460,423,64;cian-yield-layer,F,8430,422,114;axis,F,8018,401,72;veda,F,7136,357,168;b14g,F,6796,340,114;onre,F,6763,338,114;
+flux-finance,F,6493,325,64;bittensor-dtao,F,6347,317,122;tori-finance,F,6240,312,72;circle-gateway,F,6021,301,72;manta-cedefi,F,5278,264,64;tydro,F,4665,233,114;
+predict-fun,F,4468,223,64;origami-finance,F,4451,223,64;agni-finance,F,4448,222,64;gauntlet,W,4254,213,168;noon,F,4213,211,64;drakewell,F,4078,204,72;
+decibel,F,3949,197,68;fstswap,F,3808,190,64;saturn,W,3651,183,118;3f,F,3636,182,72;estate-protocol,F,3490,175,64;r25,W,3488,174,118;
+theo-network-thusd,W,3456,173,122;syncswap,F,3366,168,64;nado-spot,F,3257,163,68;arrakis-modular,F,3077,154,64;fira,F,3031,152,68;bouncebit-prime,F,2947,147,64;
+xrpl-dex,F,2786,139,64;sentora-curator,S,2725,136,168;usdcx,W,2705,135,72;vfat.io,F,2607,130,64;native-credit-pool,W,2513,126,64;noble,W,2475,124,64;
+katana-dex,W,2393,120,64;upshift,W,2382,119,114;abstract,W,2378,119,64;zoo-finance,W,2313,116,64;steakhouse-financial,S,2305,115,168;goose,W,2262,113,64;
+infinifi,W,2132,107,64;rocksolid-network,W,2058,103,64;binaryx-platform,W,1976,99,64;lagoon,S,1947,97,114;boros,W,1926,96,64;paimon,W,1895,95,68;
+marginfi-lending,W,1843,92,64;templar-lending,W,1804,90,64;antarctic,W,1789,90,68;yieldfi,W,1728,86,64;doppler-finance,W,1723,86,64;azverse-perps,W,1686,84,72;
+avant-avusd,W,1658,83,64;nucleus,W,1604,80,64;metalx-swap,W,1554,78,64;rockawayx,S,1543,77,118;k3-capital,S,1406,70,114;katana-pre-launch,W,1369,68,64;
+set-protocol,W,1358,68,64;fluxion-network,S,1344,67,68;strata-markets,W,1300,65,64;rif-on-chain,W,1290,65,64;extended-perps,W,1285,64,64;arcus-perps,S,1208,60,72;
+loopscale-lending,S,1194,60,64;9summits,S,1178,59,64;chain-fusion,S,1178,59,64;yuzu-money,S,1168,58,64;syntropia,S,1133,57,64;stablehodl,S,1112,56,64;
+project-0,S,1087,54,68;bend,S,1071,54,64;lulo,S,1052,53,64;hyperithm,S,1046,52,114;steer-protocol,S,1033,52,64;sygnum-fiusd-liquidity-fund,S,1023,51,64;
+clearstar,S,957,48,114;nonce-capital,S,949,47,122;vault-street,S,922,46,72;xion-finance,S,876,44,64;figure-markets-prime,S,874,44,114;plasma-one,S,873,44,64;
+current,S,851,43,68;btcfi-cdp,S,831,42,64;reya-perps,S,827,41,64;flowdesk,S,803,40,72;re7-labs,S,775,39,64;snuggle,S,735,37,68;
+byreal,S,732,37,64;vesu,S,717,36,64;tulipa-capital,S,714,36,64;mezo-earn,S,703,35,68;avant-aveth,S,700,35,64;project-x,S,688,34,64;
+bima-cdp,S,681,34,64;mellow-core,S,681,34,118;stellar-dex,S,662,33,64;risex,S,655,33,68;tau-labs,S,645,32,68;communityv3,S,637,32,72;
+reti-pooling,S,625,31,64;bucket-cdp,S,624,31,64;granite,S,619,31,64;mev-capital,S,610,31,64;vishwa,S,583,29,64;3jane-lending,S,556,28,64;
+bitlayer-ybtc-family,S,553,28,64;solv-strategies,S,541,27,64;flying-tulip-ftusd,S,513,26,68;armitage-by-wintermute,S,512,26,122;ipor-fusion,S,510,26,64;mystic-finance-lending,S,503,25,64;
+d2-finance,S,493,25,64;gmx-solana,S,484,24,68;figure-markets-exchange,S,473,24,114;superearn,S,473,24,68;hylo-protocol,S,451,23,64;growihf,S,445,22,64;
+liminal-basis,S,435,22,64;makina,S,417,21,64;temple,S,399,20,72;lightning-network,S,399,20,114;swan-dao,S,382,19,72;galaxy-curation,S,379,19,122;
+hertzflow,S,361,18,72;y10k-capital,S,360,18,72;exponent-yield-exchange,S,350,18,64;hakutora,S,334,17,64;kava-mint,S,323,16,64;bisonfi,S,320,16,72;
+turboflow-perps,S,317,16,64;curvance,S,312,16,118;strato-cdp,S,310,16,68;bulk,S,306,15,72;gami-labs,S,303,15,72;defindex,S,296,15,68;
+phoenix-perp,S,286,14,68;tempo-stablecoin-dex,S,284,14,68;felix-cdp,S,279,14,64;hyperbeat-earn,S,276,14,64;firelight,S,266,13,68;block-analitica,S,266,13,64;
+tessera-v,S,256,13,72;icarus-cl,S,255,13,72;ultrayield-vaults,S,252,13,64;ultrayield-curator,S,252,13,64;nemo-trading,S,239,12,72;keyrock,S,230,12,72;
+stellar-amm,S,228,11,68;vena-finance,S,219,11,72;qearn,S,216,11,64;waterline,S,212,11,72;mezzanine,S,209,11,72;defa-by-invoicemate,S,206,10,68;
+stellar-defi-hub,S,204,10,72;valos,S,203,10,122;subfrost,S,203,10,72;damm-capital,S,190,10,72;shift-defi,S,181,9,72;august-digital,S,168,8,72;
+neutral-trade,S,158,8,64;goonfi,S,152,8,72;gamma-research,S,145,7,72;nuva,S,133,7,72;theo-network-thbill,S,127,6,64;agua,S,116,6,72;
+anthias-labs,S,107,5,68;monolith-market,S,105,5,68;sharpbyte-capital,S,103,5,72;syntetika,S,102,5,72;exponent-risk-tranching,S,90,5,72;t3tris-finance,S,89,4,72;
+manifest-trade,S,87,4,64;aftermath-aflp,S,87,4,68;alphagrowth,S,83,4,64;monarq,S,70,4,72;pangolins,S,68,3,72;loopscale-curation,S,65,3,72;
+adrastea-validator,S,63,3,64;felix-vaults,S,58,3,64;plasma-saving-vaults,S,58,3,64;valantis-sthype-restaking,S,44,2,72;perena-vaults,S,39,2,68;exponent-strategy-vaults,S,28,1,72;
 */
 (()=>{
 'use strict';
@@ -290,7 +321,7 @@ col('Economics',[
 `All ${fl} Farm: ${ex(out)} out (${ex(gas)} gas + ${ex(cap)} parked), ${ex(exp)} expected, ${sg(net)} net (capital-as-lost basis) / ${f1(hrs)}h, pre-staging full-capital (execution order governs deployment; vintage/calendar = timing views; probe = same expected each, pool by farmer count). Farming all ${ln(skip)} Skip: ${sg(sum(skip,r=>econ(r).net))} - why Skip is $0`,
 `Capital bound (double-charge stress): price parked ${ex(cap)} as fully lost on top of cost (cost+capital ${ex(out+cap)}): expected covers it ${lf(bound,x=>x>=1)}/${fl} rows (median ${f2(med(bound))}x, min ${f2(bound[0])}x; ${lf(bound,x=>x>=2)}/${fl} clear 2x even then), portfolio ${sg(net-cap)}. Probability-weighted, not a guarantee: no launch + capital lost = ${sg(-out)} cash, bound prints ${sg(-out-cap)}`,
 `Category-shrink bound (recomputed): cap at live category median (n>=3 peers only): ${ln(aff)}/40 Farm affected (carrying ${f2(sum(aff,eo)/exp*100)}% of expected, cut ${f2((exp-(shrNet+out))/exp*100)}%), ${cnt(shr,1)}/40 cover cost, ${cnt(shr,2)}/40 clear 2x, net ${sg(net)}->${sg(R(shrNet))} (${f1(shrNet/(net)*100-100)}%), top-40 overlap ${lf(sl(ROWS,0,40),r=>shrTop.has(r.slug))}/40; uniform /1.31: ${cnt(r=>eo(r)/1.31,1)}/40 cover, ${cnt(r=>eo(r)/1.31,2)}/40 clear 2x. Stress bound, not recalibration; ranking unshrunk.`,
-`Chain concentration (recomputed, first chain): ${chL[0][0]} ${ln(chL[0][1])}/40 Farm, ${f1(chL[0][2]/exp*100)}% of expected, ${ex(sum(chL[0][1],ca))} parked; top-2 chains ${f1((chL[0][2]+chL[1][2])/exp*100)}%, HHI ${f3(sum(chL,x=>(x[2]/exp)**2))}. Largest chain to zero (costs paid) still nets ${sg(exp-chL[0][2]-out)}. Probe-basis cap: ${chL[0][0]} ${ex(ethP)}/${ex(probeCap)} envelope (${f1(ethP/probeCap*100)}%; full-capital share double-counts staging); 35% cap defers (fewest to clear it) ${jn(mp(defer,so),', ')} (${ex(sum(defer,eo))}, ${f1(sum(defer,eo)/exp*100)}%), leaving ${f1((ethP-25*ln(defer))/(probeCap-25*ln(defer))*100)}% of deployed probe capital; stagger, review weekly.`]),
+`Chain concentration (recomputed): ${chL[0][0]} ${ln(chL[0][1])}/40 Farm, ${f1(chL[0][2]/exp*100)}% expected, ${ex(sum(chL[0][1],ca))} parked; top2 ${f1((chL[0][2]+chL[1][2])/exp*100)}%, HHI ${f3(sum(chL,x=>(x[2]/exp)**2))}; largest chain to zero nets ${sg(exp-chL[0][2]-out)}; 35% probe cap defers ${jn(mp(defer,so),', ')}`]),
 dc('vcol',
 sn('strip-title','Calendar, full-capital (42+10w min/row, as net/hr)'),
 sn('vbig num',sg((net)/hrs)+'/hr net'),
@@ -300,8 +331,8 @@ sp(`Vintage tranche (recomputed): ${ln(young)}/40 Farm listed 2024+ = ${f2(sum(y
 col('Claim & ops scope',[
 `On announcement log deadline/vesting/eligibility; verify domain via your own bookmark - no step list names one to trust (never-pay/seed ${RL}/${RL})`,
 `Claim log 5m/row inside ${f1(hrs)}h: ${sg((net)/hrs)}/hr, not ${sg((net)/(hrs-fl*5/60))}/hr without it`,
-`Monitoring budget (recomputed): Watch weekly ${f1(ln(watch)*10/60)}h/wk; 2h/wk on top-12 by expected covers ${lf(w12,r=>2*co(r)<=1.25*eo(r))}/${near} near-trigger (<=25% to 2x), ${f1(sum(w12,eo)/sum(watch,eo)*100)}% of Watch expected; 3h/wk (top-18) covers all ${near}, rest monthly. Skip alert list: ${ln(sk1)} reach Watch at <=1.25x TVL (${ln(sk2)} at <=2x; threshold TVL x cost/expected, multiple/odds fixed - alert trigger, not guarantee, both move with TVL); alert those, monthly-triage other ${ln(skip)-ln(sk1)} vs ${f1(ln(skip)*5/60)}h/wk weekly. Named: Watch top-12 ${jn(mp(w12,so),', ')}; other ${ln(watch)-12} monthly incl. near-trigger ${jn(mp(F(sl(wBy,12),r=>2*co(r)<=1.25*eo(r)),so),', ')}; Skip alert ${jn(mp(skA,so),', ')}`,
-`Crowding bound (recomputed, 1 wallet/protocol): 2,000 farmers net ${syb(2)[0]} (${syb(2)[1]}/40 cover, ${syb(2)[2]}/40 2x); 5,000 ${syb(5)[0]} (${syb(5)[1]}/40, ${syb(5)[2]}/40); 10,000 ${syb(10)[0]}; break-even ~${loc(R(10*exp/out)*100)} farmers. Multi-wallet not used. Budget tiers (greedy expected/cost): $500 funds ${l5[0]} rows ($${l5[1]}) = ${l5[2]}% of net (not expected); $1,000 funds ${l10[0]} ($${l10[1]}) = ${l10[2]}% of net, full-cost basis. Gas x2 ${g2}/40, x3 ${g3}/40 still Farm; review ${thin} Farm near downgrade, ${near} Watch near trigger`])
+`Monitoring budget (recomputed): Watch ${f1(ln(watch)*10/60)}h/wk; 2h/wk top-12 covers ${lf(w12,r=>2*co(r)<=1.25*eo(r))}/${near} near-trigger, ${f1(sum(w12,eo)/sum(watch,eo)*100)}% Watch expected; Skip alert ${ln(sk1)} at <=1.25x TVL (${ln(sk2)} <=2x), rest monthly`,
+`Crowding bound (recomputed,1 wallet/protocol): 2k farmers net ${syb(2)[0]} (${syb(2)[1]}/40 cover,${syb(2)[2]}/40 2x);5k ${syb(5)[0]};10k ${syb(10)[0]};break-even ~${loc(R(10*exp/out)*100)} farmers;gas x2 ${g2}/40,x3 ${g3}/40 still Farm`])
 );
 }
 var slb=k=>{k=k||S.sort;return ({implied:'expected value',rank:'model rank',expected:'expected each',nethr:'net/active hour',odds:'launch odds',readiness:'readiness',tvl:TV,growth:'7-day growth',age:'age',name:NM,verdict:VD,mcap:'market cap'}[k]||k)}
@@ -396,7 +427,7 @@ return tbl(`Token live: these protocols already trade, so their market cap is a 
 }
 var frl=()=>{
 var flip=f=>F(mp(ROWS,r=>{var c={...r};f(c);var e=eo(r)*odf(c,D.odds)/odf(r,D.odds);return [r,e >=2*co(r)?FRM :e >=co(r)?WCH :SKP]}),x=>x[1] !==vo(x[0])),ageF=flip(c=>{c.age_days=(c.age_days??365)+30}),momF=flip(c=>{c.change_7d=0}),momFarm=F(momF,x=>vo(x[0])===FRM),trans=(a,b)=>lf(momF,x=>vo(x[0])===a&&x[1]===b),bothF=flip(c=>{c.age_days=(c.age_days??365)+28;c.change_7d=0}),down7=F(bothF,x=>vo(x[0])===FRM),both7=flip(c=>{c.age_days=(c.age_days??365)+7;c.change_7d=0}),down7d=F(both7,x=>vo(x[0])===FRM);
-return sub(`Freshness (recomputed; odds only, value fixed, expected scaled by odds ratio): snapshot ${D.as_of}. Age +30d flips ${ln(ageF)} verdicts (${jn(mp(ageF,x=>x[0].slug+' '+vo(x[0])+'>'+x[1]+(x[0].age_days===null?', age unknown, 365 assumed' :'')),', ')}). Zeroing 7d momentum flips ${ln(momF)}/${RL}: ${trans(FRM,WCH)} Farm>Watch (${jn(mp(momFarm,x=>'#'+x[0].rank+' '+x[0].slug),', ')}), ${trans(WCH,SKP)} Watch>Skip, ${trans(SKP,WCH)} Skip>Watch upgrades. Value also carries 7d (w=0.3)+24m momentum, unexpired here: staleness moves more than this test. Shelf snapshot+7d, then Farm probe-only until rechecked: at +7d (age+7, 7d momentum zeroed) ${ln(both7)} flips, ${ln(down7d)} Farm>Watch ($${loc(sum(down7d,x=>eo(x[0])))}=${f1(sum(down7d,x=>eo(x[0]))/sum(byV(FRM),eo)*100)}%, same list as momentum-only incl. defi-saver-asset-management). At +28d ${ln(bothF)} flips, ${ln(down7)} Farm>Watch (${jn(mp(down7,x=>x[0].slug),', ')}, $${loc(sum(down7,x=>eo(x[0])))}=${f1(sum(down7,x=>eo(x[0]))/sum(byV(FRM),eo)*100)}%): age saves defi-saver only by +28d, not at shelf expiry; noble rises on age alone, momentum expiry cancels it. Recheck shelf downgrades first.`);
+return sub(`Freshness (recomputed): snapshot ${D.as_of}; age+30d flips ${ln(ageF)} verdicts, growth=0 flips ${ln(momF)} (${ln(momFarm)} Farm), age+28d+growth=0 flips ${ln(bothF)} (odds/value recomputed, actions in detail)`)
 }
 var mds=()=>{
 var v=D.validation,O=D.odds,w=i=>f2(O.weights[i]),wfM=v.wf_model_median_abs_log_error,wtr=v.odds_wf_n_train,wte=v.odds_wf_n_test,mme=v.model_median_abs_log_error,wff=v.wf_flat_median_abs_log_error,wfl=v.wf_loglog_median_abs_log_error,peerRows=mp(D.peer_multiples,p=>{
