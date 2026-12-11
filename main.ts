@@ -88,7 +88,7 @@ function copyDirectory(from: string, to: string): string[] {
 copyDirectory(join(repoRoot, 'dashboard'), join(outDir, 'dashboard'));
 const shots = copyDirectory(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'));
 if (shots.length < 3) {
-  fail(`token radar: screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and a filtered view\n`, 1);
+  fail(`token radar: screenshots/ holds ${shots.length} image${shots.length === 1 ? '' : 's'}: hand in 3 or 4, the board, a detail view, a filtered view and a model view\n`, 1);
 }
 for (const name of shots) {
   if (!SHOT_NAME.test(name)) {

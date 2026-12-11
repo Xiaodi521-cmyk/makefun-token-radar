@@ -38,7 +38,7 @@ the point rank), a launch-readiness heuristic (0-100, not a
 probability), an expected airdrop share (5% of expected value over
 1,000 farmers) and a farm verdict: Farm if expected per farmer is at
 least 2x farm cost, Watch if at least cost, else Skip ($0 observation
-plan with triggers). Farm plans have 7 steps, Watch 7 contingent steps ($0 until the trigger is met, no deposit yet), Skip 6, each step
+plan with triggers). Farm plans have 7 steps, Watch 7 steps contingent on its trigger ($0, no deposit until met; the detail header governs over the steps' generic verdict line), Skip 6, each step
 written for its category and chain with cost/time, exit/snapshot timing
 and the risk line "only from official site, never pay to claim, never
 share seed phrase". Verdicts: Farm 40 / Watch 31 / Skip 127.
@@ -65,29 +65,30 @@ itself (model version N1-W6):
   propensity, not a forward hazard (no launch dates in the snapshot;
   the walk-forward test cohort is mostly "not yet").
 
-The dashboard (`dashboard/`, app.js 53,948 bytes, z-app.css, index.html)
+The dashboard (`dashboard/`, app.js 55,644 bytes, z-app.css, index.html)
 renders offline with no network requests and recomputes its claims on
 the page: watchlist coverage (40/40 slugs checked against the board),
 lane accounting, rank order, odds x value, capital + gas, the
 verdict rule, portfolio/crowding/gas-stress and capital-bound economics,
 the farm calendar, driver audit, error-band survival, odds calibration
-(slug-held-out quintiles: predicted 0.02/0.08/0.17/0.38/0.71 vs realised
+(static slug-held-out quintiles, haircut recomputed: predicted 0.02/0.08/0.17/0.38/0.71 vs realised
 0.04/0.13/0.26/0.38/0.53; top-bin haircut drops 4 Farm rows to Watch,
-named), a seeded Monte Carlo portfolio distribution (Bernoulli
-P(net>0) 100.0%, +value error 98.6%, +common shock rho=0.3 86.8%),
+named), a seeded Monte Carlo portfolio distribution (nets deduct parked
+capital as if lost: Bernoulli P(net>0) 100.0%, +value error 98.6%,
++common shock rho=0.3 86.8%; capital returned: 100.0%/100.0%/99.7%),
 thin peer support (13/40 Farm rows in categories with 3 or fewer live
 peers, $7,930 = 44% of Farm expected), odds x value independence
 (corr(log odds, log multiple) -0.089), TVL-shock robustness (-25% own
 TVL: 29/40 top-40 stay, 11/40 Farm drop to Watch, 0/40 below cost), readiness-odds divergence
 (corr 0.468; readiness-69 row at #179) and snapshot freshness (age +30d
-flips 2 verdicts; expiring 7d momentum flips 20/198 and downgrades 8
-Farm rows, named in the model panel). Watch rows are $0 observation
+flips 2 verdicts, both upgrades; expiring 7d momentum flips 20/198:
+8 Farm>Watch named, 8 Watch>Skip, 4 Skip>Watch). Watch rows are $0 observation
 until their trigger: the plan steps are contingent, excluded from the
 calendar and portfolio totals. The open
 detail row recomputes to the same implied value board.json carries.
 `screenshots/` holds four views (board 1280x1440, detail 1280x1440,
-filtered 1280x1000, model 1280x1440). Dossier text is 65,514 / 65,536
-bytes (CSS fully inside the window); the whole dossier is 848,551
+filtered 1280x1000, model 1280x1440). Dossier text is 65,073 / 65,536
+bytes (CSS fully inside the window); the whole dossier is 892,310
 bytes (cap 1.5 MB). Running
 `main.ts` twice produces byte-identical board, data, dashboard and
 dossier; the committed `out/` is that rebuilt output, not a stale copy.

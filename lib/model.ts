@@ -445,8 +445,8 @@ export function shrunkResiduals(rows: SnapshotProtocol[], fit: LogLogFit): Map<s
 
 /**
  * The effective multiple one protocol gets under radar-4: exp(a + b x log(TVL) + shrunk category
- * residual) / TVL. It is a per-row multiple, so the dashboard's arithmetic
- * tvl x peer_multiple x growth x maturity reproduces the board's implied value exactly.
+ * residual) / TVL. (Legacy helper; the shipped N1 peer_multiple is the all-in value/TVL, so
+ * tvl x peer_multiple x odds reproduces the board's implied value.)
  */
 export function effectiveMultiple(p: SnapshotProtocol, fit: LogLogFit, residuals: Map<string, { n: number; residual: number }>): number {
   const adj = residuals.get(p.category ?? 'Other')?.residual ?? 0;
