@@ -178,6 +178,26 @@ J10+A12 tvl>=50M&chg<=-5:26=9F/3W/14S vs chg>0:
 F11+F5 'trigger' steps127=0F/0W/127S,'withdraw'
 71=40F/31W/0S->exclude[trigger-lang].
 NO-GO16 cheapodds/widthodds/peernosize/youngdensity/bigmomentum/trigger.
+GPT17(E/J/D only;C excl.)
+E61 odds>=0.4&width<60:17=16F/1W/0S vs width>=90:
+14=4F/3W/7S.J61=E61+A17 qualify[odds-needs-narrow].
+D61 width splits high-odds,not odds alone.
+E62 peer>=0.3&density<0.02:20=0F/0W/20S vs density>=0.05:
+48=18F/14W/16S.J62=E62+A53 refute[rich-peer-ticket].
+D62 density gates peer,zero Farm below.
+E63 ready>=55&implied<1.5M:9=0F/0W/9S vs implied>=3M:
+19=18F/1W/0S.J63=E63+A24 qualify[ready-needs-value].
+D63 readiness without value never farms.
+E64 tvl>=50M&density>=0.05:10=10F/0W/0S vs density<0.02:
+35=3F/6W/26S.J64=E64+A11 support[size-density].
+D64 big+priced certifies,big+thin refuses.
+E65 age>=730&width<60:9=8F/1W/0S vs age<365&width<60:
+26=3F/2W/21S.J65=E65+A16/A17 inherit[old-narrow].
+D65 narrow helps old,not young.
+E66 'borrow' steps9=6F/3W/0S,'supply'28=6F/3W/19S.
+J66=E66+F9 conflict[verb-class].D66 borrow verb farms,
+supply verb mostly Skip.
+NO-GO17 oddswidth/peerdensity/readyvalue/sizedensity/oldnarrow/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
