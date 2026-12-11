@@ -23,9 +23,9 @@ forecast;listed_at=inclusion not launch.
 N1-W6 blend+14 wraps lib/model.ts;board198=40watch+158(138<$50M);
 TOP3 polymarket63.1/0.51,plume24.6/0.59,bitfi23.3/0.55 ($M/odds,Farm).
 DEEP3 order pause>cap defer>warning;deployed$1615.
-ORACLE(A facts/B readings;C excluded)
+ORACLE(A/B;C excl.)
 A1 change_7d null4/758 contango-v2,estate-protocol,kinetiq-elysium-bridge,swan-dao;
-board null2 estate/swan Skip:no promotion.
+board null2 estate/swan Skip.
 A2 extremes shift-defi+4448.5%Skip,monolith+162.9%Skip,nuva+160.8%Skip;
 anemoy-72.7%Farm(risk-stop):spike!=ticket,collapse=stop.
 A3 labels(never features)mcap144 all gecko+symbol;gecko158=144+14;
@@ -36,7 +36,7 @@ B1 Farm40 RWA7+Basis7+Dexs6=20/40,Ethereum24/40,single19/40:cap cat+chain.
 B2 RiskCurators12watch,0Farm;RWA7watch,7Farm;LiquidStaking78,0/0:
 coverage!=farmability.B3 tail anemoy-72.7,b14g-28.5,origami-27.6 vs
 fira+11.6,predict-fun+9.4:tail first.NO-GO spike/age/symbol/concentration.
-ORACLE2(A facts/B readings;C excluded)
+ORACLE2(A/B;C excl.)
 A6 cats53/758,board33,Farm17;RiskCur34board0Farm,OnchainAlloc1/18,
 Yield1/15 vs Basis7/8,Prediction2/2,LevFarm2/2:presence!=farmability.
 A7 chains Monad27/3Farm,Hyperliquid20/2,Robinhood14/2,Solana32/2 vs
@@ -44,10 +44,19 @@ Binance36/12,Base39/9;single113/198,Farm19/40:breadth!=ticket.
 A8 momentum change_7d>0 113/754;board56pos/140neg/2null,
 median F-3.1/W-4.6/S-3.6%:odds x value.
 A9 watch14F/7W/19S;board>=floor60/198,Farm20/40,
-20Farm<$50M(syncswap7.3,predict10.7,bouncebit11.4):floor=watch gate,not farm gate.
+20Farm<$50M(syncswap7.3,predict10.7,bouncebit11.4):floor=watch gate.
 B4 vintage board147/198 listed2025-26,Farm18/40 vs Skip110/127:no recency.
 B5 families stellar/exponent3S,loopscale/figure/plasma/felix2S
-=12rows0F/W:one bet.NO-GO2 zero-yield/breadth/momentum/recency/family.
+=12rows0F/W:one bet.NO-GO2 zero-yield/breadth/momentum/recency/fam.
+ORACLE3(A facts/B readings;C excluded)
+A10 chain universe303,singleton92;board116,Farm60:tail unseen,not absent.
+A11 TVL mass snap top10=54.2%,board=4.45% snap,med22.5M vs snap33.7M:
+radar=small tail,not market.A12 tails chg>+10% F1/W0/S13,<-10% F9/W10/S25:
+spike=Skip,bleed shared.A13 listed2025-05-20 batch11 board0F/1W/10S:
+inclusion batch!=opportunity.A14 -vN slugs snap75,board0:migrations culled.
+B6 ageMed F705/W542/S336d,ready53/46/40:old+ready,not young+hype.
+B7 chains>=5 F8/40,W7/31,S19/127:multi-chain no verdict edge.
+NO-GO3 tail/mass/spike/batch/version/youth/breadth.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
@@ -241,7 +250,7 @@ else if(vo(r)===WCH) lines=[
 else lines=[`Trigger to Watch: expected +${R((c/x-1)*100)}% at the current ${usd(c)} hypothetical cost just to cover cost (dollar gap ${usd(c-x)}; tiny expected values print huge percents); +${R((2*c/x-1)*100)}% clears 2x to Farm (not twice the Watch bar). Until then $0 spent: weekly re-check if following closely, monthly triage otherwise (verdict strip), on the plan triggers.`];
 return dsec('Trigger stop review rules',
 h3('State machine: trigger / stop / review'),mp(lines,sub),
-sub('Flip distances are the ratio restated (distance = threshold/ratio - 1), not a new signal; the new content is the dated review and stop rule on each distance.'));
+sub('Flip distances = ratio restated (threshold/ratio - 1), not new signal; new = dated review + stop rule.'));
 }
 var badge=v=>sn('verdict verdict-'+v.toLowerCase(),v);
 var header=()=>el('header','top',
@@ -294,7 +303,7 @@ dc({class:'bar',[AH]:true},el('i',{style:'width:'+ro(r)+'%'}))
 return sec( 'spotlight',
 dc('spot-head',
 eln('h2','Top 10 overall (spotlight)'),
-sub('Strongest expected values. Expected each = expected x 5% pool / 1,000 farmers. Rank range: bootstrap 5th-95th percentile.')
+sub('Strongest expected. Each = expected x 5% pool / 1,000 farmers. Rank range: bootstrap 5-95th pct.')
 ),
 dc('spot-grid',cards)
 );
@@ -475,13 +484,13 @@ nets.forEach((a,k)=>a.push(tot[k]-farmOut));
 var [d0,d1,d2]=mp(nets,a=>{sr(a,asc);return [f1(lf(a,x=>x>0)/200),sg(a[1e4]),sg(a[1e3]),sg(sum(a)/ln(a)),f1(lf(a,x=>x+farmCap>0)/200),sg(a[0])]});
 return sec( 'panel model',
 eln('h2','How expected value is computed'),
-sub('One snapshot function scores every row; nothing by name (slug features aside). Exclusions = Lane C itemisation above.'),
-h3('1. Value model: what it would be worth if it launched'),
+sub('One snapshot function scores every row; nothing by name (slug aside). Exclusions = Lane C above.'),
+h3('1. Value model: worth if launched'),
 dc('formula',
 `expected value = value if launched x launch odds; value if launched = N1 ensemble fitted on ${v.n_live} priced live`
 ),
 sub(`N1 on priced live,log space:log(mcap)=${v.loglog_intercept}+${v.loglog_slope} x log(TVL)+shrunk category residuals,blended flat multiple,then saturation,slug-kinship,category/sector/quantile experts,chain adj.,listing-week burst(lineage in evidence). Growth(7d w=0.3)/maturity(age0.9-1.0) inside builders,folded into all-in multiple(fields1.0 198/198,value=TVL x multiple,do not re-apply).TVL=scale proxy,not mcap.`),
-h3('2. Launch probability: a fitted propensity, not a promise'),
+h3('2. Launch probability: fitted propensity, not promise'),
 sub(`Launch odds: logistic fitted (priced live=1, pre-token=0; n=${O.n_live}+${O.n_pre}). Features (weight): log age yrs (${w(0)}), category launch-rate logit (${w(1)}, shrunk to base ${f1(O.base_rate*100)}% k=500), std log TVL (${w(2)}), chains/5 (${w(3)}), 7d growth/100 (${w(4)}), TVL velocity (${w(5)}), category 24m launch momentum (${w(6)}), mean chain 24m momentum (${w(7)}, shrunk k=20), raw slug length (${w(8)}). ${D.accounting.token_no_mcap} unpriced-token rows in neither fit nor validation (y=1=priced live): AUCs on ${(O.n_live+O.n_pre)}-row universe, not all ${D.accounting.total}. Odds clipped 2%-98%; page recomputes open row vs board.json.`),
 sub(`One-snapshot propensity, not forward hazard (no launch dates; "has launched" cumulative, older rows had more time). WF weak (AUC ${v.odds_wf_auc}, ${wtr}+${wte} of ${O.n_live+O.n_pre}, ${(O.n_live+O.n_pre)-wtr-wte} undated excluded, post-2024-06-01 mostly "not yet"); slug (AUC ${v.odds_auc}) is meaningful split, ~0.75. Higher needs test-row category rates = leakage, not done.`),
 h3('3. Validation and uncertainty'),
@@ -499,12 +508,12 @@ sub(`Execution order (pause>cap defer>warning;tiers repartition probe ${ln(probe
 sub(`Portfolio distribution (Monte Carlo 20,000 seeded;odds=launch prob.,horizon-free,scenario;payoff=expected/odds;nets deduct cost incl. $${loc(farmCap)} parked lost):Bernoulli P(net>0) ${d0[0]}% (20,000/20,000, min ${d0[5]}(sample),median ${d0[1]}, 5th pct ${d0[2]}; +value error(lognormal sigma ${f2(sigma)} mean-preserving):${d1[0]}%, median ${d1[1]}, 5th ${d1[2]}; +shock rho=0.3(value only):${d2[0]}%, median ${d2[1]}, 5th ${d2[2]}. Capital returned: add $${loc(farmCap)}/net, P(net>0) ${d0[4]}%/${d1[4]}%/${d2[4]}%. Expected net ${sg(farmExp-farmOut)}=mean(sample ${d0[3]}/${d1[3]}/${d2[3]}); odds uncalibrated,1,000 farmers/5%.`),
 frl(),
 sub(`Check in 60s: Tier R recomputed(coverage,verdict,odds x value,capital+gas,bounds,disagreement,overlap,Monte Carlo). Tier S static(ledger/ladder/placebo/calibration/decision-pair;validation/rank ranges). Tier T constants(vintage factors, /1.31, 0.75, $25/$12.50 probe, 35%/20% caps, -30% pause, >=3 half, release, shelf 7d/+28d, 5%/1,000, rho=0.3) - execution $=R counts x T constants. Start:${D.accounting.total}=${D.accounting.ranked}+${D.accounting.live_priced}+${D.accounting.token_no_mcap}+${D.accounting.excluded_pre_token}; Farm ${ln(farm)}/Watch ${ln(byV(WCH))}/Skip ${ln(byV(SKP))} by 2x rule; capital+gas=total ${RL}/${RL}; step costs sum offline ${RL}/${RL}.`),
-sub('Rank ranges: 20 bootstraps refitting both models; 5-95th pct, widened to shown rank. Wide = fragile.'),
+sub('Rank ranges: 20 bootstraps, both models refit; 5-95th pct, widened to rank. Wide = fragile.'),
 sub(`Readiness 0-100 (heuristic): age 25 (cap 1095d, unknown=365), TVL 25 ($1M-$1B log), 7d 20 (clamp -20/+50%), chains 15 (cap 5), peers 15 (7 without, cap 92). Pool = expected x ${(D.airdrop_share*100)}% / ${D.airdrop_farmers} farmers. Farm >=2x, Watch >=cost, else Skip $0. Capital $50-$150 here (rule to $250 at $5B+ TVL)+gas (setup+$2/wk), steps sum to total. 1,000 farmers optimistic; 10,000 + downside/state/gas in detail.`),
 sub(`Readiness-odds divergence (recomputed): corr(readiness, odds) ${f3(corr(rd,od))} (Spearman ${f3(corr(rankOf(rd),rankOf(od)))}); median readiness Farm ${med(farm,ro)} vs Skip ${med(byV(SKP),ro)}; yet ${div.slug} (readiness ${ro(div)}) #${div.rank} at ${R(pOf(div)*100)}% odds floor. Readiness=checklist, odds=priced; ranking by expected value.`),
-sub('All protocols in three lanes above, same accounting. Expected value = estimate, not promise of launch/timing/value; "no token on record"=snapshot records none; one may exist.'),
-h3('Peer multiples by category (live protocols, raw median mcap / TVL)'),
-sub('Raw median live mcap/TVL, sorted ascending, not row multiple (all-in value/TVL, in detail).'),
+sub('All protocols in three lanes, same accounting. Expected = estimate, not promise of launch/timing/value; "no token on record"=snapshot records none; one may exist.'),
+h3('Peer multiples by category (live, raw median mcap/TVL)'),
+sub('Raw median live mcap/TVL ascending, not row multiple (all-in, in detail).'),
 dc('table-wrap',
 el('table','peers',
 eln('thead',eln('tr',th('Category'),th('Live peers'),th('Multiple'))),
@@ -533,7 +542,7 @@ btn( {class:'close',[AL]:'Close details',text:'Close',onclick:()=>dialog.close()
 ));
 var view=srt(rows()),vi=view.findIndex(r=>r.slug===slug),inView=vi >=0;
 if(!inView){view=ROWS;vi=r.rank-1}
-var nvb=(r,label)=>r?btn( {class:'close navb',text:label+' #'+r.rank+' '+r.name,onclick:()=>opd(r.slug)}) :ss(label+' -'),viewName=S.tab===LV?'pre-token view (live tab shows the live table)' :'current view';
+var nvb=(r,label)=>r?btn( {class:'close navb',text:label+' #'+r.rank+' '+r.name,onclick:()=>opd(r.slug)}) :ss(label+' -'),viewName=S.tab===LV?'pre-token view' :'current view';
 dialog.append(dc('detail-nav',nvb(view[vi-1],'\u2039'),ss((vi+1)+' of '+ln(view)+(inView?' in '+viewName :' in full board (filtered out of '+viewName+')')),nvb(view[vi+1],'\u203a')),
 dc('verdict-line',
 badge(vd),
@@ -542,9 +551,9 @@ ss(`Expected $${loc(eo(r))} each (pool ${usd(po(r))} / 1,000 farmers) against a 
 nbc(r),
 dsec(null,
 h3('Farm plan'),
-sub(vd===SKP?'Skip: observation plan, $0 spent. Farming would cost '+uc+' ('+ua+' capital + '+ug+' gas over '+ho(r)+' days); step triggers and the state-machine triggers below are two views of the same bar - the state machine governs.'
-:vd===WCH?'Watch: $0 now, do not deposit yet. Steps below are contingent on the state-machine trigger (then '+uc+' = '+ua+' capital + '+ug+' gas over '+ho(r)+' days; this row ratio '+f2(eo(r)/co(r))+'x, so step 7 generic "roughly breaking even" line is superseded by this header); until then 10m/wk if followed, else monthly triage (strip); excluded from calendar/portfolio (Farm only). Steps verbatim from board.json.'
-:'Total cost '+uc+' ('+ua+' capital + '+ug+' gas over '+ho(r)+' days), expected '+usd(eo(r))+' per farmer. Steps are the board.json farm_steps verbatim.'),
+sub(vd===SKP?'Skip: observation plan, $0 spent. Farming would cost '+uc+' ('+ua+' capital + '+ug+' gas over '+ho(r)+' days); step/state-machine triggers = same bar, state machine governs.'
+:vd===WCH?'Watch: $0 now, do not deposit yet. Steps below are contingent on the state-machine trigger (then '+uc+' = '+ua+' capital + '+ug+' gas over '+ho(r)+' days; this row ratio '+f2(eo(r)/co(r))+'x, step 7 generic line superseded); until then 10m/wk if followed, else monthly triage (strip); excluded from calendar/portfolio (Farm only). Steps verbatim from board.json.'
+:'Total cost '+uc+' ('+ua+' capital + '+ug+' gas over '+ho(r)+' days), expected '+usd(eo(r))+'/farmer. Steps verbatim.'),
 vd===FRM?sub(xo(r)||r.rank_range_hi>20?'Staged capital ('+(xo(r)?CN:OU)+' band): $25 probe now unless execution order pauses/defers/halves it (model governs), rest only if weekly review still clears 2x.':'Stable band (range inside top-20): full capital per plan.'):null,
 el('ol','steps',mp(steps,s=>{
 var at=s.indexOf(' Cost: '),action=at>=0?sl(s,0,at) :s,tail=at>=0?sl(s,at) :'';
@@ -557,19 +566,19 @@ dsec(null,
 h3('Expected value'),
 dc('equation',
 eq(TV,usd(r.tvl_usd)),
-eq('All-in multiple (value/TVL, computed here)',f3(va(r)/r.tvl_usd)+'x'),
-eq('7-day TVL change (momentum)',pct(r.change_7d)),
-eq('DefiLlama listing age (proxy)',fma(r.age_days)),
+eq('All-in multiple (value/TVL)',f3(va(r)/r.tvl_usd)+'x'),
+eq('7-day TVL change',pct(r.change_7d)),
+eq('Listing age (proxy)',fma(r.age_days)),
 eq('Value if launched',usd(va(r))),
 eq('Value band (x/div '+f2(bnd)+', WF median error)',usd(va(r)/bnd)+' - '+usd(va(r)*bnd)+'; haircut expected each '+usd(eo(r)/bnd)+' vs '+uc+' cost'),
-eq('Launch odds (fitted)',R(pOf(r)*100)+'%'),
-eq('Expected value (value x odds)',usd(io(r))),
+eq('Launch odds',R(pOf(r)*100)+'%'),
+eq('Expected value',usd(io(r))),
 eq('Bootstrap rank range',`#${r.rank_range_lo}-${r.rank_range_hi}`),
-eq('Launch readiness (heuristic, 0-100)',ro(r)),
-eq('Expected airdrop pool (5% of expected value)',usd(po(r))),
+eq('Launch readiness (0-100)',ro(r)),
+eq('Expected airdrop pool (5%)',usd(po(r))),
 eq('Expected each (pool / 1,000 farmers)',usd(eo(r))),
 eq('Expected each at 10,000 farmers',usd(X(0,R(po(r)/1e4)))),
-eq('Farm cost (capital + gas)',uc)
+eq('Farm cost',uc)
 ),
 sub(`Model ${D.model_version}: the same function scores every protocol. The page recomputes this row as ${usd(imp)}${(imp===io(r)?', the same number board.json carries' :', which differs from the board: the data would be stale')} - from TVL x all-in multiple x odds, so it checks arithmetic/data freshness, not the model that produced the multiple. This is an estimate, not a price.`)
 ));
