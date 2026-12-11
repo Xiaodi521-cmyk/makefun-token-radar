@@ -588,7 +588,7 @@ el('p', { class: 'sub', text: row.farm_verdict === 'Skip' ? 'Skip: observation p
 el('ol', { class: 'steps' }, steps.map(function (s) {
 var at = s.indexOf(' Cost: ');
 var action = at >= 0 ? s.slice(0, at) : s;
-var tail = at >= 0 ? s.slice(at + 1) : '';
+var tail = at >= 0 ? s.slice(at) : '';
 return el('li', null, el('b', { text: action }), el('span', { class: 'cost', text: tail }));
 }))
 ));
