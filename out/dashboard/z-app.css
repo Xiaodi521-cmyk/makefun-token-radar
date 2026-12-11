@@ -31,7 +31,7 @@ h3{font-size:16px;line-height:1.25}button,input,select{font:inherit;color:inheri
 button,tbody tr,.spot{cursor:pointer}a,.pos,.check-ok,.spot-rank,.verdict-farm{color:#0f7a5a}
 :focus-visible{outline:2px solid #0f7a5a;outline-offset:2px}
 .skip{position:absolute;left:-9999px;top:0;padding:8px 16px;z-index:20}.skip:focus{left:16px;top:16px}
-.shell{max-width:1320px;margin:0 auto;padding:12px 32px 48px}
+.shell{max-width:1320px;margin:0 auto;padding:24px 40px 56px}
 .top{align-items:flex-start;gap:24px;padding-bottom:8px}.brand{gap:12px}
 .mark{width:12px;height:12px;border-radius:50%;flex:none}.brand-name{letter-spacing:.02em}
 .top-meta{gap:12px;justify-content:flex-end}
@@ -68,7 +68,7 @@ tbody tr[data-selected=true]{background:color-mix(in srgb,#0f7a5a 8%,#fff)}.name
 .equation{gap:8px}.equation div{gap:12px}.steps{padding-left:24px;gap:2px}
 .steps li{padding-left:4px;line-height:1.28}.steps b{display:inline;font-weight:500}
 .strip{gap:4px 16px;padding:3px 12px;margin:3px 0}.strip-title{letter-spacing:.01em}
-.verdict-strip{font-size:10.5px;line-height:1.15;grid-template-columns:1.25fr 1fr 1fr;align-items:start}
+.verdict-strip{font-size:12px;line-height:1.15;grid-template-columns:1.25fr 1fr 1fr;align-items:start}
 .lanes{grid-template-columns:repeat(3,1fr);gap:8px}
 .lane{border-top:3px solid #0f7a5a;padding:6px 12px;gap:1px}.lane b{line-height:1.1}
 .detail .spot-nums b{white-space:normal;line-height:1.28}.lane-eq{margin:4px 0}
