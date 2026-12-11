@@ -164,6 +164,20 @@ A60+A25 CDP5.5%boardTVL9=1F/0W/8S vs Basis2.4%8=7F/0W/1S
 F10+F9 'risk' steps35=0F/1W/34S->exclude[downside-lang].
 E58-60,V25-26,F10;J=E+anchors;D=breadth/chg/peer/density/cat/risk.
 NO-GO15 breadth/momentum/peer/density/catmass/risklang.
+DOUBAO16(joint-exclude only;C excl.)
+J6+A44 odds>=0.3&cost>=114:11=11F/0W/0S vs cost<=72:
+38=15F/15W/8S->exclude[cheap-odds].
+J7+A17 width<50&odds>=0.3:18=17F/1W/0S vs width>=100&
+odds>=0.3:12=3F/3W/6S->exclude[width-odds].
+J8+A53 peer>=0.3&tvl>=25M:17=12F/1W/4S vs tvl<25M:
+73=6F/14W/53S->exclude[peer-nosize].
+J9+B6 age>=730&density>=0.05:29=16F/7W/6S vs age<365&
+density>=0.05:18=8F/2W/8S->exclude[young-density].
+J10+A12 tvl>=50M&chg<=-5:26=9F/3W/14S vs chg>0:
+19=5F/5W/9S->exclude[big-momentum].
+F11+F5 'trigger' steps127=0F/0W/127S,'withdraw'
+71=40F/31W/0S->exclude[trigger-lang].
+NO-GO16 cheapodds/widthodds/peernosize/youngdensity/bigmomentum/trigger.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
