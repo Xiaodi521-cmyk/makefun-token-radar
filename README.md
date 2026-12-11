@@ -65,7 +65,7 @@ itself (model version N1-W6):
   propensity, not a forward hazard (no launch dates in the snapshot;
   the walk-forward test cohort is mostly "not yet").
 
-The dashboard (`dashboard/`, app.js 56,899 bytes, z-app.css, index.html)
+The dashboard (`dashboard/`, app.js 57,487 bytes, z-app.css, index.html)
 renders offline with no network requests and recomputes its claims on
 the page: watchlist coverage (40/40 slugs checked against the board),
 lane accounting, rank order, odds x value, capital + gas, the
@@ -76,19 +76,28 @@ the farm calendar, driver audit, error-band survival, odds calibration
 named), a seeded Monte Carlo portfolio distribution (nets deduct parked
 capital as if lost: Bernoulli P(net>0) 100.0%, +value error 98.6%,
 +common shock rho=0.3 86.8%; capital returned: 100.0%/100.0%/99.7%),
-a vintage-tranche stress (33/40 Farm listed 2024+ = 70.59% of expected; cohort-rate stress $18,095->$13,623, 16/40 below 2x, 5/40 below cost; batch 1 = 24 survivors), a category-shrink bound (cap at live category median multiple, n>=3 peers only: 13/40 affected, 40/40 cover cost, 33/40 clear 2x, net +$14,617->+$13,771), contested-band staging (44/198 rank ranges cross top-20; Farm 32/40 contested, 2 stable; $25 probe then review-gated top-up in detail), rank-band indistinguishability (adjacent top-50 EV gaps median 3.51%, 35/49 under 5%; top-20 ranges overlap 19/19; net rerank swaps 2/20) and a static decision-pair/signal-expiry audit (same-vintage pairs 34.89% of 30,210; log-age AUC 0.7461->0.5865->0.4620, cat_logit 0.6912->0.7291 same-vintage; 7d era AUC flips sign), a simple-model disagreement bound (flat 0.2632x and log-log alone each flip 11/40 Farm below 2x; either flips 12/40 carrying 13.0% of expected, both clear 2x on 28/40 carrying 87.0%; flat prices Farm-40 expected at $35,083 and makes 52 Farm board-wide), chain concentration (Ethereum 16/40 Farm, 35.8% of expected, $1,000 parked; top-2 chains 53.2%, HHI 0.180; largest chain to zero still nets +$8,141), a monitoring budget (2h/wk Watch top-12 covers 7/9 near-trigger and 51.8% of Watch expected, 3h/wk all 9; 13 Skip rows alert at <=1.25x TVL, 35 at <=2x, rest monthly), thin peer support (13/40 Farm rows in categories with 3 or fewer live
+a vintage-tranche stress (33/40 Farm listed 2024+ = 70.59% of expected; cohort-rate stress $18,095->$13,623, 16/40 below 2x, 5/40 below cost; batch 1 = 24 survivors), a category-shrink bound (cap at live category median multiple, n>=3 peers only: 13/40 affected, 40/40 cover cost, 33/40 clear 2x, net +$14,617->+$13,771), contested-band staging (44/198 rank ranges cross top-20; Farm 32/40 contested, 2 stable, 6 outside; $25 probe then review-gated top-up in detail), rank-band indistinguishability (adjacent top-50 EV gaps median 3.51%, 35/49 under 5%; top-20 ranges overlap 19/19 adjacent pairs; net rerank membership swaps 2/20) and a static decision-pair/signal-expiry audit (same-vintage pairs 34.89% of 30,210; log-age AUC 0.7461->0.5865->0.4620, cat_logit 0.6912->0.7291 same-vintage; 7d era AUC flips sign), a simple-model disagreement bound (flat 0.2632x and log-log alone each flip 11/40 Farm below 2x; either flips 12/40 carrying 13.0% of expected, both clear 2x on 28/40 carrying 87.0%; flat prices Farm-40 expected at $35,083 and makes 52 Farm board-wide), chain concentration (Ethereum 16/40 Farm, 35.8% of expected, $1,000 parked; top-2 chains 53.2%, HHI 0.180; largest chain to zero still nets +$8,141), a monitoring budget (2h/wk Watch top-12 covers 7/9 near-trigger and 51.8% of Watch expected, 3h/wk all 9; 13 Skip rows alert at <=1.25x TVL, 35 at <=2x, rest monthly), thin peer support (13/40 Farm rows in categories with 3 or fewer live
 peers, $7,930 = 44% of Farm expected), odds x value independence
 (corr(log odds, log multiple) -0.089), TVL-shock robustness (-25% own
 TVL: 30/40 top-40 stay, 11/40 Farm drop to Watch, 0/40 below cost), readiness-odds divergence
 (corr 0.468; readiness-69 row at #179) and snapshot freshness (age +30d
 flips 2 verdicts, both upgrades; expiring 7d momentum flips 20/198:
-8 Farm>Watch named, 8 Watch>Skip, 4 Skip>Watch). Watch rows are $0 observation
+8 Farm>Watch named, 8 Watch>Skip, 4 Skip>Watch). Execution layer: warning-overlap ledger (probe + five axes, union 38,
+non-additive), sybil/budget tiers (full-cost basis), named monitoring
+lists, probe-envelope chain cap (35% defers 5, leaving 34.1% of
+deployed) and category cap (RWA 23.2%, 20% defers 3 disjoint rows),
+triggered risk stop (#9 anemoy-capital -72.7% 7d, pause before probe),
+probe cash envelope ($1,150 capital cap + $628 sunk gas = $1,778 out),
+warning-count release order (0-warning probe 6 full size after a clean
+check, >=3 warnings 13 half-probe/defer), dual-clock freshness
+(snapshot+28d combined: 19 flips, 7 Farm>Watch) and a Tier R/S/T
+checkability ledger. Watch rows are $0 observation
 until their trigger: the plan steps are contingent, excluded from the
 calendar and portfolio totals. The open
 detail row recomputes to the same implied value board.json carries.
 `screenshots/` holds four views (board 1280x1440, detail 1280x1440,
-filtered 1280x1000, model 1280x1440). Dossier text is 65,345 / 65,536
-bytes (CSS fully inside the window); the whole dossier is 963,489
+filtered 1280x1000, model 1280x1440). Dossier text is 65,303 / 65,536
+bytes (CSS fully inside the window); the whole dossier is 1,047,439
 bytes (cap 1.5 MB). Running
 `main.ts` twice produces byte-identical board, data, dashboard and
 dossier; the committed `out/` is that rebuilt output, not a stale copy.

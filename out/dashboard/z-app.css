@@ -1,5 +1,5 @@
 .top,.brand,.top-meta,.fact,.controls,.tabs,.spot-head,.spot-top,.verdict-line,.implied,.detail-head,.equation div,.strip,.detail-nav{display:flex}
-.lede,.facts,.field,.spot-grid,.spot,.spot-nums,.spot-nums > div,.spot-ready,.name,.model,.empty,.equation,.steps,.verdict-strip,.lanes,.lane,.vcol{display:grid}
+.lede,.facts,.field,.spot-grid,.spot,.spot-nums,.spot-nums>div,.spot-ready,.name,.model,.empty,.equation,.steps,.verdict-strip,.lanes,.lane,.vcol{display:grid}
 .brand-name,.top-meta,.lede p,.fact span,.field label,.cost,.tabs button,.count,th,.sub,.status,.formula,.empty p,.equation span{color:#5f6f67}
 .top-meta span,.fact b,.spot .sub,.verdict,th,.num,.name b,.status,.close,.check,.navb{white-space:nowrap}
 .brand,.spot-top,.spot-ready,.verdict,.verdict-line,th button,.implied,.status,.strip,.detail-nav{align-items:center}
@@ -15,7 +15,7 @@ h1,h2,h3,.spot-nums b,.formula,.detail-head .sub{overflow-wrap:break-word}
 .facts,.spot,.lane,.vcol{align-content:start}
 .field input,.field select,.tabs,.verdict-line,.button,.close,.strip,.lane{border-radius:8px}
 h3,.spot-rank,.spot-nums b,.verdict,.name b{font-weight:600}
-h1,h2,h3,.spot-nums > div,.detail-head > div,.vcol{min-width:0}
+h1,h2,h3,.spot-nums>div,.detail-head>div,.vcol{min-width:0}
 .spot .sub,.panel,.bar,.navb{overflow:hidden}
 .verdict-farm,table tbody tr:hover,.verdict-strip,th.sorted{background:#e3f2ec}
 .steps li,.strip,.check,.sub.lane-eq{font-size:12.5px}
@@ -25,7 +25,7 @@ body,th button:hover,th.sorted{color:#16211c}
 .verdict,th button,.status{display:inline-flex}
 h2,.lane b,.vbig{font-size:20px}
 .spot:hover,.button.primary,.verdict-strip{border-color:#0f7a5a}
-.sub,.strip,.lane-eq{line-height:1.4}
+.sub,.strip,.lane-eq{line-height:1.3}
 .mark,.bar i,.button.primary{background:#0f7a5a}
 .top-meta,.controls,.spot-head,.verdict-line,.strip{flex-wrap:wrap}
 h2,.verdict-line,.model{margin-top:12px}
@@ -51,12 +51,12 @@ a,.pos,.check-ok,.spot-rank,.verdict-farm{color:#0f7a5a}
 .mark{width:12px;height:12px;border-radius:50%;flex:none}
 .brand-name{letter-spacing:.02em}
 .top-meta{gap:12px;justify-content:flex-end}
-.lede{grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:16px;padding:10px 0 6px}
-.lede p{max-width:62ch;font-size:14px;line-height:1.45}
+.lede{grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:16px;padding:6px 0 4px}
+.lede p{max-width:62ch;font-size:14px;line-height:1.35}
 .facts{gap:3px;border-left:var(--b);padding-left:24px;min-width:320px}
 .fact{align-items:baseline;gap:12px}
 .fact b{font-size:17px}
-.controls{align-items:end;gap:12px;padding:5px 0;border-top:var(--b)}
+.controls{align-items:end;gap:12px;padding:3px 0;border-top:var(--b)}
 .field{gap:4px}
 .field input,.field select{padding:0 12px;min-width:180px}
 .field input{min-width:280px}
@@ -82,12 +82,12 @@ a,.pos,.check-ok,.spot-rank,.verdict-farm{color:#0f7a5a}
 .panel{border-radius:14px}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{padding:5px 8px;text-align:left;vertical-align:middle}
+th,td{padding:4px 8px;text-align:left;vertical-align:middle}
 th{font-weight:500}
-th button{gap:4px;border:0;background:none;padding:0;color:inherit;font:inherit}
+th button{min-height:24px;gap:4px;border:0;background:none;padding:0;color:inherit;font:inherit}
 tbody tr[data-selected=true]{background:color-mix(in srgb,#0f7a5a 8%,#fff)}
 .name{gap:1px}
-.sub{font-size:11.5px}
+.sub{font-size:11px}
 .bar{width:48px;height:6px;border-radius:3px;background:color-mix(in srgb,#d8e2dc 60%,#fff)}
 .bar i{display:block;height:100%}
 .implied{gap:8px;justify-content:flex-end}
@@ -110,9 +110,9 @@ tbody tr[data-selected=true]{background:color-mix(in srgb,#0f7a5a 8%,#fff)}
 .steps{padding-left:24px;gap:2px}
 .steps li{padding-left:4px;line-height:1.28}
 .steps b{display:inline;font-weight:500}
-.strip{gap:4px 16px;padding:4px 12px;margin:4px 0}
+.strip{gap:4px 16px;padding:3px 12px;margin:3px 0}
 .strip-title{letter-spacing:.01em}
-.verdict-strip{font-size:11px;line-height:1.2;grid-template-columns:1.25fr 1fr 1fr;align-items:start}
+.verdict-strip{font-size:10.5px;line-height:1.15;grid-template-columns:1.25fr 1fr 1fr;align-items:start}
 .lanes{grid-template-columns:repeat(3,1fr);gap:8px}
 .lane{border-top:3px solid #0f7a5a;padding:6px 12px;gap:1px}
 .lane b{line-height:1.1}
