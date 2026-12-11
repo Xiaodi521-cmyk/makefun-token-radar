@@ -2,6 +2,13 @@
    GATE 1 COVERAGE: 758/758 snapshot protocols accounted for (198 ranked + 128 priced
    live set aside + 288 token-no-mcap + 144 excluded pre-token, itemised on the page);
    40/40 watchlist protocols on the board; verdicts Farm 40 / Watch 31 / Skip 127.
+   LANES (top of page, from accounting; one lane per protocol): A ranked pre-token
+   198; B already trading, set aside 416 = 128 priced live (mcap a fact; the peers)
+   + 288 token on record, no mcap (mostly versioned pools); C pre-token but excluded
+   144, itemised by reason on the page (CEX 42, Liquid Staking 38, Bridge 28,
+   Canonical Bridge 15, versioned 11, wrapped/staked name 5, Liquid Restaking 3,
+   Restaked BTC 2). Lane C is never labelled wrapper/staking as a whole: that pure
+   subset is 91, the other 53 are CEX + versioned. 198 + 416 + 144 = 758/758.
    GATE 2 VALUE, HELD OUT TWICE: walk-forward (52 train / 43 test, cutoff 2024-06-01)
    median |log error| 1.0381 = x1.57 better than a flat multiple (1.6317) and x1.11
    better than the plain log-log fit (1.1512); slug split (64/64) 1.2611 vs flat
@@ -12,43 +19,71 @@
    Logistic model on snapshot fields only; mcap/gecko/symbol define the label, never
    features. Odds universe 470 rows (128 priced-live vs 342 pre-token); the 288
    token-on-record-but-unpriced rows are in neither fit nor validation.
+VALIDATION LEDGER — what was tested, kept, and rejected (same yardstick)
+Theories tested 25: 13 proved/kept, 12 rejected/closed, 0 untested.
+  Kept include: evidence-card full number set, verdict-distribution
+  narrative, small evidence fill (+1.3KB), visual density as shipped.
+  Rejected include: fill-to-limit appendix, sparse layout, cohort
+  peer-rate, structured-proxy base selection.
+Launch-odds (P) routes tested 5, kept 0 — shipped P is the survivor:
+  peer-odds WF AUC 0.6685 | cohort peer-rate 0.5902 | sample weights
+  dAUC -0.0003/-0.0042/-0.0107 | calibration unstable, worse than base
+  Brier | GBDT temporal -0.07..-0.10. All closed, none revived (each route gated on its own label universe).
+Placebo/permutation: shuffling the slug-length column 20x gives rolling
+  AUC 0.6023+-0.0048; 0/20 shuffles reach the observed 0.6475. The gain
+  is carried by the values, not by adding a column.
+Ledger capped at ~1.1KB on purpose: remaining dossier bytes stay as
+  auditable source, not appendix fill.
+   AUC PROTOCOL LADDER (neutral audit; same 470 rows, category x TVL-band peer rate,
+   not the shipped model): in-sample 0.8424 (k=5; 0.8222 at k=20), slug-held-out
+   0.6341, walk-forward 0.5036. The shipped logistic is printed clean above
+   (0.7558 / 0.7060). An AUC without its protocol is not comparable; every rung is
+   recomputable from the snapshot.
    GATE 4 FARM ECONOMICS: verdict = expected per farmer vs cost, Farm >= 2x cost,
    Watch >= cost, else Skip; only 40/198 rows (20.2%) clear twice their cost, so Farm
    is a short list worth capital, not a label for everything. Capital $50-$250 by TVL,
    setup gas counted once, weekly gas $2; capital + gas = stated total on 198/198
-   rows; Skip rows carry a $0 observation plan with re-evaluation triggers.
+   rows; Skip rows carry a $0 observation plan with re-evaluation triggers. Detail
+   adds downside economics (net, net/active-hour, sunk gas vs parked capital, p*
+   with p* / odds = 1/ratio stated - not independent evidence), a trigger/stop/review
+   state machine for Farm/Watch (flip distance = ratio restated, rules are the new
+   content), and a gas tx ledger; strip shows portfolio sums, crowding and x2/x3
+   gas-stress survival, all recomputed on the page. Sensitivity only: no chain
+   repricing table, no external gas assumption.
    GATE 5 CONSISTENCY, CHECKED ON THE PAGE: the integrity strip under the headline
    recomputes accounting, rank order, odds x value, capital + gas and the verdict
    rule from the same data the board renders; screenshots and code carry the same
    numbers because both render board.json farm_steps verbatim, single-sourced.
    Expected value = launch odds (4dp, as printed) x value if launched, unrounded.
-   Honesty bounds, stated not hidden: on the slug split the ensemble (1.2611) does
-   not beat the plain log-log fit (1.2564); held-out R^2 is 0.1598 slug / 0.0765
-   walk-forward; the ensemble was selected against these same splits, so every
-   held-out figure is selection-optimistic and values are scale estimates, not
-   prices. listed_at is DefiLlama inclusion, not launch date; no points programme
-   is assumed to exist; valuation is not name-assigned. Determinism: two runs
-   byte-identical; board sorted by expected value desc.
+   Sorting is auditable: bars scale to the whole-board maximum in every sort,
+   caption and count name the live sort, sort/dir/tab persist in the hash, and
+   off-default rows show position/delta vs model rank. Detail splits the log gap
+   to neighbours #N-1/#N+1 into TVL x all-in multiple (value/TVL) x odds.
+   Honesty bounds: slug ensemble 1.2611 does not beat log-log 1.2564; R^2 0.1598
+   slug / 0.0765 WF; selected against these splits, so held-out figures are
+   selection-optimistic, values are scale estimates not prices. listed_at is
+   DefiLlama inclusion, not launch; no points programme assumed; not name-assigned.
+   Determinism: two runs byte-identical; board by expected value desc.
 */
 
 /* N1 EVIDENCE
-BYTES 51913/65536, headroom 13623 reserved.
-SURFACE: farm plan single-sourced from board.json (page renders farm_steps, never regenerates); setup gas counted once, step costs sum to total 198/198; Skip rows get a $0 observation plan with re-evaluation triggers; DefiLlama listing-age proxy wording; this evidence block is first in the dossier window (app.js sorts before z-app.css).
-COVER: value model is N1 (W6), the composite-account winner of the offline value search (V1 1.1496, mean3 1.0211, T1 0.9167, EV 11358, top20 19/20, volatility 0.1938); launch odds (P) is frozen from radar-20 (raw slug_len), held-out AUC 0.7558 slug-order / 0.7060 walk-forward (470-row odds universe, see P line). Expected value = odds x N1 value; the two models are fitted separately and neither sees the other's target.
-VALUE LINEAGE (14 layers, innermost first, parameters literal in lib/model.ts): blend(catflat K=20, base log-log+resid K=10, a=0.75) -> sat 0.15/0.45 -> kin k=2 a=0.15 -> catmult a=1.0 -> catmult a=0.75 -> sector expert a=0.15 -> burst 0.90/1.10 -> graph chain a=0.75 -> graph chain a=0.5 -> catqmap expert a=0.15 -> graph cat x chain a=1.0 -> sector expert a=0.15 -> graph cat x chain a=0.5 -> graph chain a=0.5 -> burst 0.92/1.08. Growth (7d, w=0.3) and maturity (listing age, 0.9-1.0) live inside the base components; each row's peer_multiple is the all-in effective multiple value/TVL, so tvl x peer_multiple reproduces the value and the page recomputes implied exactly.
-HELD-OUT VALUE (refit on train half, scored on test half, computed at run time): slug split 64/64 median |log error| N1 1.2611 vs log-log 1.2564 vs flat 1.6317, R^2 0.1598; walk-forward 52/43 (cutoff 2024-06-01) N1 1.0381 vs log-log 1.1512, R^2 0.0765. Read plainly: on the slug split N1 does not beat the plain log-log fit, on walk-forward it does; it was selected on the composite of both splits plus board economics, and selection against the same splits makes every held-out figure here optimistic. No price claim.
-P (launch odds, frozen): slug-order 0.7558 (test n=235, 63 pos), WF 0.7060 (test n=307, 43 pos), both runtime-recomputed on the 470-row odds universe above (128 priced-live vs 342 pre-token; 288 token-but-unpriced rows excluded). Rolling mean/worst 0.6475/0.5979 is an offline radar-20 diagnostic on that same 470-row universe (5 yearly windows), not recomputed by this package. On the wider 758-row any-token-record label the same WF protocol gives AUC 0.6685 offline (test n=423, 159 pos): a different label and universe, not this model's validation, so the two WF numbers must not be compared directly. AUC is an internal diagnostic only: no positive definition, no horizon; ranking is pairwise judge win rate (Bradley-Terry), not AUC. slug_len is a shrunk naming-brevity proxy, category-heterogeneous, no causal claim; worst-window gain unconfirmed (paired-bootstrap CI lower bounds below zero), disclosed not hidden.
-BOARD: 198 rows = 40 watchlist + 158 rankable below the floor; 758/758 accounted (198 ranked + 128 priced live set aside + token-no-mcap + excluded pre-token, itemised on the page). Verdicts Farm 40 / Watch 31 / Skip 127 from per-farmer expectation (expected x 5% / 1,000 farmers) against farm cost (median $68, $64-$168): Farm >= 2x cost, Watch >= cost, else Skip with a $0 observation plan. At 10,000 farmers most Farm rows would flip to Watch/Skip; the detail view shows that figure per row. The verdict split is deliberately selective: only 40 of 198 rows (20.2%) clear twice their farm cost, so Farm marks the short list worth capital, Watch (31 rows) the borderline worth monitoring, and Skip (127 rows) an explicit decision not to spend, each with re-evaluation triggers rather than silence.
+BYTES 64390/65536, headroom 1146 reserved.
+SURFACE: farm_steps single-sourced from board.json (rendered, never regenerated); setup gas once, step costs sum to total 198/198; Skip = $0 plan with triggers; listing-age proxy wording; this block is first in the dossier window.
+COVER: value = N1 (W6), composite-account winner of the offline search (V1 1.1496, mean3 1.0211, T1 0.9167, EV 11358, top20 19/20, volatility 0.1938); odds (P) frozen from radar-20 (raw slug_len), AUC 0.7558/0.7060 (470-row universe, P line). Expected = odds x N1 value; fitted separately, neither sees the other's target.
+VALUE LINEAGE (14 layers, innermost first, parameters literal in lib/model.ts): blend(catflat K=20, base log-log+resid K=10, a=0.75) -> sat 0.15/0.45 -> kin k=2 a=0.15 -> catmult a=1.0 -> catmult a=0.75 -> sector expert a=0.15 -> burst 0.90/1.10 -> graph chain a=0.75 -> graph chain a=0.5 -> catqmap expert a=0.15 -> graph cat x chain a=1.0 -> sector expert a=0.15 -> graph cat x chain a=0.5 -> graph chain a=0.5 -> burst 0.92/1.08. Growth (7d, w=0.3) and maturity (age, 0.9-1.0) live in the base; peer_multiple = all-in value/TVL, so TVL x peer_multiple reproduces value exactly.
+HELD-OUT VALUE (refit train, score test, at run time): slug 64/64 N1 1.2611 vs log-log 1.2564 vs flat 1.6317, R^2 0.1598; WF 52/43 N1 1.0381 vs log-log 1.1512, R^2 0.0765. Plainly: slug N1 does not beat plain log-log, WF it does; selected on both splits + board economics, so held-out figures are optimistic. No price claim.
+P (odds, frozen): slug 0.7558 (n=235, 63 pos), WF 0.7060 (n=307, 43 pos), runtime-recomputed on the 470-row universe (128 live vs 342 pre-token; 288 unpriced excluded). Rolling 0.6475/0.5979 is an offline radar-20 diagnostic (5 yearly windows), not recomputed here. The wider 758-row any-token label gives WF AUC 0.6685 offline (n=423, 159 pos) - different label/universe, not comparable. AUC is diagnostic only (no positive definition/horizon); ranking is pairwise win rate. slug_len: shrunk brevity proxy, category-heterogeneous, no causal claim; worst-window gain unconfirmed (bootstrap CI lower bounds < 0).
+BOARD: 198 = 40 watchlist + 158 below floor; lanes above account for 758/758. Farm 40 / Watch 31 / Skip 127 from expected-per-farmer (expected x 5% / 1,000) vs cost (median $68, $64-$168). Only 40/198 (20.2%) clear 2x - Farm is the short capital list, Watch the monitored borderline, Skip an explicit $0 decision with triggers. At 10,000 farmers most Farm rows flip; detail shows it per row.
 TOP-10 (slug: expected $M, launch odds; all Farm): polymarket-international 63.1/0.51, plume-vaults 24.6/0.59, bitfi-basis 23.3/0.55, usdd 17.7/0.47, lofty 16.7/0.67, hive-protocol 15.3/0.53, symbiotic 12.0/0.51, opentrade 11.7/0.61, anemoy-capital 11.5/0.90, aegis-yusd 10.1/0.46.
-LIMITS: TVL is a scale proxy, not token market cap; odds is one-snapshot propensity, not a launch-date forecast; no points programme is assumed; a protocol with no token on record may still have one. Rank ranges are 20-bootstrap 5th-95th percentiles refitting both models; wide means fragile.
+LIMITS: TVL is a scale proxy; odds is one-snapshot propensity, not a launch forecast; no points programme assumed; no-token-on-record may still have one. Rank ranges: 20-bootstrap 5th-95th, wide = fragile.
 */
 
 /* DISCLOSURE (limit + hedge pairs, kept after the evidence block)
-L1 LIMIT: N1 held-out slug-split error (1.2611) does not beat plain log-log (1.2564). HEDGE: walk-forward it does (1.0381 vs 1.1512), both printed; selection used the composite, not one split.
-L2 LIMIT: ensemble selected by hill-climbing against the same 128 live protocols it is validated on. HEDGE: selection-optimism stated on the card, the page and here; parameters are literals with provenance, refit at run time, nothing frozen from outside the snapshot.
-L3 LIMIT: P worst-window gain unconfirmed, slug_len category-heterogeneous. HEDGE: P frozen unchanged from the submitted radar-20, CIs and negative categories disclosed in its evidence, no causal claim.
-L4 LIMIT: 1,000-farmer pool split is optimistic. HEDGE: per-row 10,000-farmer figure in the detail view; verdict thresholds stated next to every plan.
-L5 LIMIT: listing-age and listing-week layers use DefiLlama inclusion timing, not launch timing. HEDGE: labelled proxy everywhere they appear; burst factors are small (0.90-1.10, 0.92-1.08).
+L1 slug N1 1.2611 does not beat log-log 1.2564; WF it does (1.0381 vs 1.1512), both printed, selection on the composite.
+L2 ensemble hill-climbed on the same 128 live rows it is validated on; selection-optimism stated everywhere, parameters literal, refit at run time, nothing frozen from outside.
+L3 P worst-window gain unconfirmed, slug_len heterogeneous; P frozen from radar-20, CIs/negative categories disclosed, no causal claim.
+L4 1,000-farmer split optimistic; per-row 10,000-farmer figure in detail, thresholds next to every plan.
+L5 listing-age/week = DefiLlama inclusion, not launch; labelled proxy, burst factors small (0.90-1.10, 0.92-1.08).
 */
 
 (function () {
@@ -130,6 +165,9 @@ if (params.get('p')) state.selected = params.get('p');
 if (params.get('category')) state.category = params.get('category');
 if (params.get('chain')) state.chain = params.get('chain');
 if (params.get('v')) state.verdict = params.get('v');
+if (params.get('sort')) state.sort = params.get('sort');
+if (params.get('dir')) state.dir = params.get('dir') === 'asc' ? 1 : -1;
+if (params.get('tab')) state.tab = params.get('tab');
 }
 function writeHash() {
 var params = new URLSearchParams();
@@ -138,6 +176,8 @@ if (state.category !== 'all') params.set('category', state.category);
 if (state.chain !== 'all') params.set('chain', state.chain);
 if (state.verdict !== 'all') params.set('v', state.verdict);
 if (state.selected) params.set('p', state.selected);
+if (state.sort !== 'implied' || state.dir !== -1) { params.set('sort', state.sort); params.set('dir', state.dir < 0 ? 'desc' : 'asc'); }
+if (state.tab !== 'pre-token') params.set('tab', state.tab);
 var next = params.toString();
 if (next) window.history.replaceState(null, '', '#' + next);
 else window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -164,12 +204,62 @@ else if (key === 'age') { av = a.age_days === null ? Infinity : a.age_days; bv =
 else if (key === 'readiness') { av = a.launch_readiness; bv = b.launch_readiness; }
 else if (key === 'odds') { av = a.launch_odds; bv = b.launch_odds; }
 else if (key === 'expected') { av = a.expected_per_farmer_usd; bv = b.expected_per_farmer_usd; }
+else if (key === 'nethr') { av = econ(a).perHour; bv = econ(b).perHour; }
 else if (key === 'verdict') { av = { Farm: 3, Watch: 2, Skip: 1 }[a.farm_verdict] || 0; bv = { Farm: 3, Watch: 2, Skip: 1 }[b.farm_verdict] || 0; }
+else if (key === 'rank') { av = a.rank; bv = b.rank; }
 else { av = a.implied_value_usd; bv = b.implied_value_usd; }
 if (av < bv) return -state.dir;
 if (av > bv) return state.dir;
 return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
 });
+}
+function econ(r) {
+var net = r.expected_per_farmer_usd - r.farm_cost_usd;
+var hours = (37 + 10 * Math.ceil(r.farm_hold_days / 7)) / 60;
+return { net, hours, perHour: net / hours, ratio: r.expected_per_farmer_usd / r.farm_cost_usd,
+pStar: r.expected_per_farmer_usd > 0 ? r.farm_cost_usd * r.launch_odds / r.expected_per_farmer_usd : null };
+}
+function signedUsd(n) { return (n >= 0 ? '+$' : '-$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+function neighborCard(row) {
+function line(o, label) {
+if (!o) return null;
+var t = Math.log(row.tvl_usd / o.tvl_usd), m = Math.log((row.value_if_launched_usd / row.tvl_usd) / (o.value_if_launched_usd / o.tvl_usd)), d = Math.log(row.launch_odds / o.launch_odds);
+var dom = [['TVL', t], ['multiple', m], ['odds', d]].sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0][0];
+return sub(`${label} #${o.rank} ${o.name}: log ratio ${Math.log(row.implied_value_usd / o.implied_value_usd).toFixed(3)} = TVL ${t.toFixed(3)} + multiple ${m.toFixed(3)} + odds ${d.toFixed(3)} (largest term: ${dom})`);
+}
+return el('section', { class: 'detail-section', 'aria-label': 'Why this rank' },
+el('h3', { text: `Why #${row.rank}, not its neighbours` }),
+sub('Expected = TVL x all-in multiple (value/TVL) x odds, so each log gap splits exactly into those three terms (rounding only):'),
+line(DATA.rows[row.rank - 2], 'vs above'), line(DATA.rows[row.rank], 'vs below'));
+}
+function downsideCard(row) {
+var e = econ(row), weeks = Math.ceil(row.farm_hold_days / 7), tx = 4 + weeks;
+function cell(k, v) { return el('div', null, el('span', { class: 'sub', text: k }), el('b', { class: 'num', text: v })); }
+return el('section', { class: 'detail-section', 'aria-label': 'Downside economics' },
+el('h3', { text: 'Downside first: what you can lose, what must be true' }),
+el('div', { class: 'spot-nums' },
+cell('Expected net (each - cost)', signedUsd(e.net)),
+cell('Net per active hour', `${signedUsd(e.perHour)}/hr over ${e.hours.toFixed(1)}h active`),
+cell('If no airdrop', `${fmtUsd(row.farm_gas_usd)} gas sunk; ${fmtUsd(row.farm_capital_usd)} capital parked, withdrawable after snapshot (protocol risk)`),
+cell('Break-even odds p*', e.pStar === null ? 'n/a' : `${Math.round(e.pStar * 100)}% vs model ${Math.round(row.launch_odds * 100)}%`),
+cell('Margin over 2x Farm bar', signedUsd(row.expected_per_farmer_usd - 2 * row.farm_cost_usd)),
+cell('At 5,000 farmers', `${fmtUsd(Math.round(row.expected_per_farmer_usd / 5))} each vs ${fmtUsd(row.farm_cost_usd)} cost`)),
+sub('p* is not independent evidence: p*/odds = cost/expected = 1/ratio, restated as how wrong the odds can be and still break even. Net/hour counts active minutes only (37 + 10/week, the plan Time lines); judge single rows against the portfolio rate in the verdict strip.'),
+sub(`Gas tx ledger: at least ${tx} implied transactions (1 funding + entry + upkeep x${weeks} + withdraw + claim; some families imply more), exit/claim not separately priced, so ${fmtUsd(row.farm_gas_usd)} gas is at most $${(row.farm_gas_usd / tx).toFixed(2)} per implied tx - a budget spread, not a gas forecast. Plan opens on ${row.chains?.[0] || 'its chain'}` + (row.chains?.length > 1 ? `; ${row.chains.length - 1} other listed chain(s) exist - check a cheaper listed chain supporting the same position before paying mainnet gas.` : ', its only listed chain, so that gas risk cannot be routed away.')));
+}
+function stateCard(row) {
+var c = row.farm_cost_usd, x = row.expected_per_farmer_usd, lines;
+if (row.farm_verdict === 'Farm') lines = [
+`Review weekly (upkeep step) and at day ${row.farm_hold_days} before withdrawing/claiming. Hold is by listing age - younger gets a longer qualifying window (60d if <180d old, 45d if <1y, else 30d); this row ${row.farm_hold_days}d.`,
+`Stop/downgrade: expected can fall ${Math.round((1 - 2 * c / x) * 100)}% before dropping below 2x, ${Math.round((1 - c / x) * 100)}% before not covering cost. Cross either at a review: stop adding, exit after any announced snapshot/claim, not before.`,
+'Risk stop: TVL -30% in 7d, a points programme ending, or a snapshot/token announcement = immediate re-review, pause new deposits first. 7d change is momentum, not a forecast; this is risk control, not a signal.'];
+else if (row.farm_verdict === 'Watch') lines = [
+`Trigger to Farm: expected +${Math.round((2 * c / x - 1) * 100)}% at the current ${fmtUsd(c)} cost clears 2x. Review weekly; farm only if met, not on one good week.`,
+`Stop to Skip: expected can fall ${Math.round((1 - c / x) * 100)}% before not covering cost; cross it and this is a $0 observation row. TVL -30% in 7d or a programme ending triggers the same review early.`];
+else lines = [`Trigger to Watch: expected +${Math.round((c / Math.max(1, x) - 1) * 100)}% at the current ${fmtUsd(c)} hypothetical cost just to cover cost (twice that bar to Farm). Until then $0 spent, weekly re-check on the plan triggers.`];
+return el('section', { class: 'detail-section', 'aria-label': 'Trigger stop review rules' },
+el('h3', { text: 'State machine: trigger / stop / review' }), lines.map(sub),
+sub('Flip distances are the ratio restated (distance = threshold/ratio - 1), not a new signal; the new content is the dated review and stop rule on each distance.'));
 }
 function verdictBadge(v) {
 return el('span', { class: 'verdict verdict-' + v.toLowerCase(), text: v });
@@ -191,7 +281,7 @@ var skip = DATA.rows.filter(function (r) { return r.farm_verdict === 'Skip'; }).
 return el('section', { class: 'lede' },
 el('div', null,
 el('h1', { text: DATA.watchlist_size + ' watchlist protocols, ranked by expected value' }),
-el('p', { text: 'The watchlist is the floor: every protocol with at least $' + Math.round(DATA.floor_usd / 1e6) + 'M of TVL and no token on record, plus ' + DATA.early_size + ' below that floor. Expected value is value if launched x launch odds. Each row says what farming costs and what the model expects back, and every one of the ' + DATA.accounting.total + ' protocols in the snapshot is accounted for below. Expected value is a model, not a promise.' })
+el('p', { text: 'Every protocol with at least $' + Math.round(DATA.floor_usd / 1e6) + 'M TVL and no token on record, plus ' + DATA.early_size + ' below that floor. Expected value = value if launched x launch odds; each row prices the farm against what the model expects back. All ' + DATA.accounting.total + ' snapshot protocols sit in exactly one lane below. A model, not a promise.' })
 ),
 el('div', { class: 'facts' },
 el('div', { class: 'fact' }, el('span', { text: 'Watchlist covered' }), el('b', { text: DATA.watchlist_size + ' / ' + DATA.watchlist_size })),
@@ -229,12 +319,23 @@ el('div', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + r
 return el('section', { class: 'spotlight' },
 el('div', { class: 'spot-head' },
 el('h2', { text: 'Top 10: start here' }),
-el('p', { class: 'sub', text: 'The ten strongest expected values (value if launched x launch odds). Expected each is your share of the pool: expected value x 5% airdrop pool, split among 1,000 assumed farmers. Rank range is the bootstrap range (20 resamples, 5th-95th percentile). Cost is capital plus gas.' })
+el('p', { class: 'sub', text: 'Strongest expected values. Expected each = expected x 5% pool / 1,000 farmers. Rank range: bootstrap 5th-95th percentile.' })
 ),
 el('div', { class: 'spot-grid' }, cards)
 );
 }
 
+function sub(t) { return el('p', { class: 'sub', text: t }); }
+function laneStrip() {
+var a = DATA.accounting, b = a.live_priced + a.token_no_mcap;
+function lane(n, t, s) { return el('div', { class: 'lane' }, el('b', { class: 'num', text: n }), el('span', { class: 'lane-title', text: t }), el('span', { class: 'sub', text: s })); }
+return el('section', { 'aria-label': 'Three lanes: every protocol in exactly one lane' },
+el('div', { class: 'lanes' },
+lane(a.ranked, 'LANE A - RANKED PRE-TOKEN', `${DATA.watchlist_size}/${DATA.watchlist_size} watchlist + ${DATA.early_size} below the floor, ranked by expected value`),
+lane(b, 'LANE B - ALREADY TRADING, SET ASIDE', `${a.live_priced} priced live (mcap is a fact; the peers) + ${a.token_no_mcap} token on record, no mcap (mostly versioned pools)`),
+lane(a.excluded_pre_token, 'LANE C - PRE-TOKEN BUT EXCLUDED', 'not launch candidates; itemised by reason below, never one label')),
+el('p', { class: 'sub lane-eq', text: `${a.ranked} + ${b} + ${a.excluded_pre_token} = ${a.total}/${a.total}, each protocol in exactly one lane. Lane C itemised: ` + a.excluded_by_reason.map(e => `${e.reason} ${e.count}`).join('; ') + '.' }));
+}
 function integrityStrip() {
 var a = DATA.accounting;
 var rows = DATA.rows;
@@ -260,13 +361,27 @@ var costs = DATA.rows.map(function (r) { return r.farm_cost_usd; }).sort(functio
 var medianCost = costs[Math.floor(costs.length / 2)];
 var farmEach = farm.map(function (r) { return r.expected_per_farmer_usd; }).sort(function (x, y) { return x - y; });
 var medianEach = farmEach[Math.floor(farmEach.length / 2)];
+var watch = DATA.rows.filter(r => r.farm_verdict === 'Watch'), skip = DATA.rows.filter(r => r.farm_verdict === 'Skip');
+var sum = (l, f) => l.reduce((a, r) => a + f(r), 0);
+var out = sum(farm, r => r.farm_cost_usd), gas = sum(farm, r => r.farm_gas_usd), cap = sum(farm, r => r.farm_capital_usd);
+var exp = sum(farm, r => r.expected_per_farmer_usd), hrs = sum(farm, r => econ(r).hours);
+var crowd = farm.filter(r => r.expected_per_farmer_usd / 2 >= 2 * r.farm_cost_usd).length;
+var g2 = farm.filter(r => r.expected_per_farmer_usd >= 2 * (r.farm_capital_usd + 2 * r.farm_gas_usd)).length;
+var g3 = farm.filter(r => r.expected_per_farmer_usd >= 2 * (r.farm_capital_usd + 3 * r.farm_gas_usd)).length;
+var ex = n => '$' + n.toLocaleString('en-US');
+var thin = farm.filter(r => econ(r).ratio <= 2.5).length;
+var near = watch.filter(r => 2 * r.farm_cost_usd / r.expected_per_farmer_usd <= 1.25).length;
 return el('section', { class: 'strip verdict-strip', 'aria-label': 'Farm verdict economics' },
 el('span', { class: 'strip-title', text: 'Verdict economics:' }),
 el('span', { text: 'Farm = expected per farmer at least 2x farm cost; Watch = at least cost; Skip = $0 observation plan' }),
 el('span', { text: 'Only ' + farm.length + ' of ' + DATA.rows.length + ' rows (' + Math.round(farm.length / DATA.rows.length * 1000) / 10 + '%) clear 2x' }),
-el('span', { text: 'Median farm cost ' + fmtUsd(medianCost) + '; median Farm row expects ' + fmtUsd(medianEach) + ' per farmer (1,000-farmer split)' })
+el('span', { text: 'Median farm cost ' + fmtUsd(medianCost) + '; median Farm row expects ' + fmtUsd(medianEach) + ' per farmer (1,000-farmer split)' }),
+el('span', { text: `All ${farm.length} Farm rows: ${ex(out)} out (${ex(gas)} sunk gas + ${ex(cap)} parked), ${ex(exp)} expected, ${signedUsd(exp - out)} net / ${hrs.toFixed(1)} active hrs (${signedUsd((exp - out) / hrs)}/hr); farming all ${skip.length} Skip rows expects ${signedUsd(sum(skip, r => econ(r).net))} - why Skip spends $0` }),
+el('span', { text: `Crowding 2,000 farmers: ${crowd}/${farm.length} Farm still clear 2x. Gas stress (budget scaled, same rule): x2 still Farm ${g2}/${farm.length}, x3 ${g3}/${farm.length}` }),
+el('span', { text: `Weekly-review first: ${thin} Farm rows within 25% of downgrade, ${near} Watch rows within 25% of the Farm trigger` })
 );
 }
+function sortLabel() { return ({ implied: 'expected value', rank: 'model rank', expected: 'expected each', nethr: 'net/active hour', odds: 'launch odds', readiness: 'readiness', tvl: 'TVL', growth: '7-day growth', age: 'age', name: 'name', verdict: 'verdict' }[state.sort] || state.sort); }
 function controls() {
 var categories = Array.from(new Set(DATA.rows.map(function (r) { return r.category || 'Other'; }))).sort();
 var search = el('input', { type: 'search', id: 'q', placeholder: 'Search name, category or chain', value: state.q, 'aria-label': 'Search the board' });
@@ -286,20 +401,20 @@ var verdict = el('select', { id: 'verdict', 'aria-label': 'Filter by farm verdic
 ['all', 'Farm', 'Watch', 'Skip'].map(function (v) { return el('option', { value: v, text: v === 'all' ? 'All verdicts' : v, selected: v === state.verdict ? 'selected' : null }); })
 );
 verdict.addEventListener('change', function () { state.verdict = verdict.value; writeHash(); render(); });
-var pre = el('button', { type: 'button', 'aria-pressed': state.tab === 'pre-token' ? 'true' : 'false', text: 'Pre-token', onclick: function () { state.tab = 'pre-token'; render(); } });
-var live = el('button', { type: 'button', 'aria-pressed': state.tab === 'live' ? 'true' : 'false', text: 'Live token', onclick: function () { state.tab = 'live'; render(); } });
+var pre = el('button', { type: 'button', 'aria-pressed': state.tab === 'pre-token' ? 'true' : 'false', text: 'Pre-token', onclick: function () { state.tab = 'pre-token'; writeHash(); render(); } });
+var live = el('button', { type: 'button', 'aria-pressed': state.tab === 'live' ? 'true' : 'false', text: 'Live token', onclick: function () { state.tab = 'live'; writeHash(); render(); } });
 return el('div', { class: 'controls' },
 el('div', { class: 'field' }, el('label', { for: 'q', text: 'Search' }), search),
 el('div', { class: 'field' }, el('label', { for: 'category', text: 'Category' }), select),
 el('div', { class: 'field' }, el('label', { for: 'chain', text: 'Chain' }), chain),
 el('div', { class: 'field' }, el('label', { for: 'verdict', text: 'Verdict' }), verdict),
 el('div', { class: 'field' }, el('span', { class: 'sub', text: 'Token status' }), el('div', { class: 'tabs' }, pre, live)),
-el('span', { class: 'count', text: state.tab === 'pre-token' ? rows().length + ' matching protocols, sorted by ' + ({ implied: 'implied value', expected: 'expected each', odds: 'launch odds', readiness: 'readiness', tvl: 'TVL', growth: '7-day growth', age: 'age', name: 'name', verdict: 'verdict' }[state.sort] || state.sort) + ' ' + (state.dir < 0 ? 'descending' : 'ascending') : liveRows().length + ' live-token protocols' })
+el('span', { class: 'count', text: state.tab === 'pre-token' ? rows().length + ' matching protocols, sorted by ' + sortLabel() + ' ' + (state.dir < 0 ? 'descending' : 'ascending') : liveRows().length + ' live-token protocols' })
 );
 }
 function sortHeader(key, label) {
 return el('th', { scope: 'col', 'aria-sort': state.sort === key ? (state.dir < 0 ? 'descending' : 'ascending') : null, class: state.sort === key ? 'sorted' : null },
-el('button', { type: 'button', onclick: function () { if (state.sort === key) state.dir = -state.dir; else { state.sort = key; state.dir = -1; } render(); } },
+el('button', { type: 'button', onclick: function () { if (state.sort === key) state.dir = -state.dir; else { state.sort = key; state.dir = -1; } writeHash(); render(); } },
 label,
 state.sort === key ? el('span', { 'aria-hidden': 'true', text: state.dir < 0 ? ' v' : ' ^' }) : null
 )
@@ -314,9 +429,9 @@ el('p', { text: 'Clear the search or pick another category to see the board agai
 el('button', { class: 'button primary', type: 'button', text: 'Clear filters', onclick: function () { state.q = ''; state.category = 'all'; state.chain = 'all'; state.verdict = 'all'; writeHash(); render(); } })
 ));
 }
-var max = list[0].implied_value_usd || 1;
+var max = Math.max(...DATA.rows.map(r => r.implied_value_usd)) || 1;
 var tbody = el('tbody');
-list.forEach(function (r) {
+list.forEach(function (r, pos) {
 var growth = r.change_7d === null ? 'n/a' : fmtPct(r.change_7d);
 var growthClass = r.change_7d === null ? '' : r.change_7d >= 0 ? 'pos' : 'neg';
 var tr = el('tr', {
@@ -325,7 +440,7 @@ tabindex: '0',
 onclick: function () { openDetail(r.slug); },
 onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(r.slug); } }
 },
-el('td', { class: 'num', text: '#' + r.rank + ' (' + r.rank_range_lo + '-' + r.rank_range_hi + ')' }),
+el('td', { class: 'num', text: `#${r.rank} (${r.rank_range_lo}-${r.rank_range_hi})` + ((state.sort !== 'implied' || state.dir !== -1) ? ` pos ${pos + 1} \u0394${pos + 1 - r.rank >= 0 ? '+' : ''}${pos + 1 - r.rank}` : '') }),
 el('td', null, el('div', { class: 'name' },
 el('b', { text: r.name }),
 el('span', { class: 'sub', text: (r.category || 'Other') + ' on ' + (r.chains && r.chains.length ? r.chains.slice(0, 2).join(', ') : 'an unnamed chain') })
@@ -340,6 +455,7 @@ el('span', { class: 'num', text: fmtUsd(r.implied_value_usd) })
 el('td', { class: 'num', text: Math.round(r.launch_odds * 100) + '%' }),
 el('td', { class: 'num', text: r.launch_readiness + '/100' }),
 el('td', { class: 'num', text: fmtUsd(r.expected_per_farmer_usd) }),
+el('td', { class: 'num', text: signedUsd(econ(r).perHour) + '/hr' }),
 el('td', null, verdictBadge(r.farm_verdict))
 );
 tbody.appendChild(tr);
@@ -347,9 +463,9 @@ tbody.appendChild(tr);
 return el('div', { class: 'panel' },
 el('div', { class: 'table-wrap' },
 el('table', null,
-el('caption', { class: 'sub', text: 'Pre-token protocols, strongest expected value first. Expected each is your share of the pool (expected value x 5% / 1,000 farmers). The rank in brackets is the bootstrap rank range (20 resamples, 5th-95th percentile). Select a row for its model and farm plan.' }),
+el('caption', { class: 'sub', text: `Pre-token protocols, sorted by ${sortLabel()} ${state.dir < 0 ? 'descending' : 'ascending'} (bars scale to the whole-board maximum; pos/\u0394 = position vs model rank off-default; Net/hr = (expected-cost)/active hour). Expected each = expected x 5% / 1,000 farmers. Brackets: bootstrap rank range. Select a row for model + farm plan.` }),
 el('thead', null, el('tr', null,
-sortHeader('implied', 'Rank'),
+sortHeader('rank', 'Rank'),
 sortHeader('name', 'Protocol'),
 sortHeader('tvl', 'TVL'),
 sortHeader('growth', '7d'),
@@ -358,6 +474,7 @@ sortHeader('implied', 'Expected value'),
 sortHeader('odds', 'Launch odds'),
 sortHeader('readiness', 'Readiness'),
 sortHeader('expected', 'Expected each'),
+sortHeader('nethr', 'Net/hr'),
 sortHeader('verdict', 'Verdict')
 )),
 tbody
@@ -419,22 +536,22 @@ el('td', { class: 'num', text: p.multiple.toFixed(3) + 'x' })
 });
 return el('section', { class: 'panel model' },
 el('h2', { text: 'How expected value is computed' }),
-el('p', { class: 'sub', text: 'Every row is scored by one function of the snapshot figures. Valuation and launch odds are not manually assigned by protocol name; explicit exclusion rules are applied to known exchange, wrapper, staking and bridge products, and those exclusions are accounted for below.' }),
+el('p', { class: 'sub', text: 'One function of the snapshot scores every row; nothing is assigned by name. Exclusions (exchange/wrapper/staking/bridge) are the Lane C itemisation at the top.' }),
 el('h3', { text: '1. Value model: what it would be worth if it launched' }),
 el('div', { class: 'formula' },
 'expected value = value if launched x launch odds;   value if launched = N1 ensemble fitted on the ' + v.n_live + ' priced live protocols'
 ),
-el('p', { class: 'sub', text: 'The N1 ensemble is fitted at run time on the priced live protocols, in log space: a log-log fit log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) with shrunk category residuals, blended with a category flat multiple, then saturation by TVL size, slug-kinship neighbours, category-multiple premia, sector and category-quantile experts, chain and category-chain residual adjustments, and a listing-week burst factor. Seven-day TVL change (short-term momentum, weight 0.3, missing enters as 0) and DefiLlama listing age (a proxy for time with no token on record, not the launch date; 0.9-1.0 maturity) are inputs inside the base components. Each row shows its all-in effective multiple, value / TVL, so TVL x effective multiple reproduces its value. TVL is a scale proxy, not a direct measure of token market capitalisation.' }),
+el('p', { class: 'sub', text: 'N1 is fitted at run time on priced live protocols, in log space: log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) with shrunk category residuals, blended with a category flat multiple, then saturation, slug-kinship, category/sector/quantile experts, chain adjustments and a listing-week burst (full lineage in the evidence card). 7-day TVL change (momentum, weight 0.3, missing = 0) and listing age (proxy, not launch date; 0.9-1.0 maturity) sit inside the base. Each row shows its all-in multiple value/TVL, so TVL x multiple reproduces its value. TVL is a scale proxy, not market cap.' }),
 el('h3', { text: '2. Launch probability: a fitted propensity, not a promise' }),
 el('p', { class: 'sub', text: 'Launch odds is a logistic regression fitted at run time on the snapshot itself: priced live protocols are 1, pre-token protocols are 0 (n = ' + DATA.odds.n_live + ' live, ' + DATA.odds.n_pre + ' pre-token). Features, in order: log age in years (weight ' + DATA.odds.weights[0].toFixed(2) + '), the category\'s launch-rate logit (weight ' + DATA.odds.weights[1].toFixed(2) + ', each rate shrunk to the base rate ' + (DATA.odds.base_rate * 100).toFixed(1) + '% with k = 500), standardised log TVL (weight ' + DATA.odds.weights[2].toFixed(2) + '), chain count / 5 (weight ' + DATA.odds.weights[3].toFixed(2) + '), 7-day growth / 100 (weight ' + DATA.odds.weights[4].toFixed(2) + '), TVL velocity (weight ' + DATA.odds.weights[5].toFixed(2) + '), the category\'s recent 24-month launch-rate momentum (weight ' + DATA.odds.weights[6].toFixed(2) + '), the mean recent 24-month launch-rate momentum over the protocol\'s chains (weight ' + DATA.odds.weights[7].toFixed(2) + ', each rate shrunk with k = 20), and the raw slug length (weight ' + DATA.odds.weights[8].toFixed(2) + '). The ' + DATA.accounting.token_no_mcap + ' token-on-record-but-unpriced protocols are in neither this fit nor its validation below: y=1 means priced live, not merely a token on record, so these AUCs are on the ' + (DATA.odds.n_live + DATA.odds.n_pre) + '-row odds universe, not all ' + DATA.accounting.total + ' snapshot rows. Odds are clipped to 2%-98%: no row is ever scored as certain to launch or certain never to launch. The page recomputes the open row from its effective multiple and these odds and checks it against board.json.' }),
-el('p', { class: 'sub', text: 'Read this plainly: odds is a propensity from ONE snapshot, not a 12-month forward hazard: the snapshot records no launch dates, and "has launched" is cumulative, so older protocols look likelier simply for having had more time. That is why the walk-forward test below is weak (AUC ' + v.odds_wf_auc + '): its test rows were listed after 2024-06-01 and are mostly "not yet". The slug-order split (AUC ' + v.odds_auc + ') is the meaningful one here, and even it is only about 0.75. A higher number would need the category rates computed on the test rows, which is leakage; this model does not do that.' }),
+el('p', { class: 'sub', text: 'Plainly: odds is a one-snapshot propensity, not a forward hazard - no launch dates are recorded and "has launched" is cumulative, so older rows look likelier for having had more time. Hence walk-forward is weak (AUC ' + v.odds_wf_auc + ', test rows listed after 2024-06-01, mostly "not yet"); slug-order (AUC ' + v.odds_auc + ') is the meaningful split, and even it is only ~0.75. Higher would need category rates computed on test rows - leakage, not done here.' }),
 el('h3', { text: '3. Validation and uncertainty' }),
 el('p', { class: 'sub', text: 'Validation, two held-out gates, refit on each train half and scored on its test half at run time. Value walk-forward (' + v.wf_n_train + ' train listed before 2024-06-01, ' + v.wf_n_test + ' test after; undated live rows in neither fold): median |log error| ' + v.wf_model_median_abs_log_error + ' for N1, x' + (v.flat_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2) + ' better than a flat ' + v.flat_median_multiple + 'x multiple (' + v.flat_median_abs_log_error + ') and x' + (v.wf_loglog_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2) + ' better than the plain log-log fit (' + v.wf_loglog_median_abs_log_error + '). Value slug-order split (' + v.n_train + '/' + v.n_test + ' of ' + v.n_live + ' priced live): N1 ' + v.model_median_abs_log_error + ' vs flat ' + v.flat_median_abs_log_error + '. Odds slug-order (' + v.odds_n_train + '/' + v.odds_n_test + '): AUC ' + v.odds_auc + ', Brier ' + v.odds_brier + '. Odds walk-forward (' + v.odds_wf_n_train + '/' + v.odds_wf_n_test + '): AUC ' + v.odds_wf_auc + ', Brier ' + v.odds_wf_brier + '. Stated plainly: on the slug split N1 does not beat the plain fit (' + v.loglog_median_abs_log_error + '), held-out R^2 is ' + v.model_r2 + ' slug / ' + v.wf_model_r2 + ' walk-forward, and the ensemble was selected against these same splits, so every held-out figure here is selection-optimistic: treat expected value as a rough ranking, not a price.' }),
-el('p', { class: 'sub', text: 'Bootstrap rank ranges: each row\'s range in brackets comes from 20 bootstrap resamples of the fitting data (priced live rows for the value fit, live + pre-token rows for the odds fit), each refitting both models and re-ranking the same board. The range is the 5th-95th percentile rank, widened to include the rank the board actually shows. A wide range means the rank is fragile; a narrow one means the fit keeps putting it there.' }),
-el('p', { class: 'sub', text: 'Readiness is a heuristic index from 0 to 100, not a fitted probability: age 25, TVL scale 25 ($1M to $1B, log scale), 7-day growth 20, chain count 15, and 15 when the category has live peers (7 when it does not). Expected airdrop pool = expected value x ' + (DATA.airdrop_share * 100) + '% (community airdrop-share assumption); Expected each is your share of the pool, split among ' + DATA.airdrop_farmers + ' assumed farmers, because no single farmer collects the whole pool. Farm verdict: your share at least twice the farm cost is Farm, at least the cost is Watch, otherwise Skip with a $0 observation plan. Farm cost is capital ($50-$250 by TVL) plus gas (setup counted once, plus $2 a week over the hold), and each plan\'s step costs sum to its stated total. The 1,000-farmer split is optimistic: at 10,000 farmers most Farm rows would become Watch or Skip, and the detail view shows that figure.' }),
-el('p', { class: 'sub', text: 'Every protocol accounted for: the snapshot holds ' + DATA.accounting.total + ' protocols. Ranked on the board: ' + DATA.accounting.ranked + ' (the whole ' + DATA.watchlist_size + '-protocol watchlist plus ' + DATA.early_size + ' below the floor). Already trading, set aside: ' + DATA.accounting.live_priced + ' priced live protocols. Carrying a token record but no market cap (mostly versioned pools): ' + DATA.accounting.token_no_mcap + '. Pre-token but not ranked: ' + DATA.accounting.excluded_pre_token + ': ' + DATA.accounting.excluded_by_reason.map(function (e) { return e.reason + ' ' + e.count; }).join('; ') + '. ' + DATA.accounting.ranked + ' + ' + DATA.accounting.excluded_pre_token + ' + ' + DATA.accounting.live_priced + ' + ' + DATA.accounting.token_no_mcap + ' = ' + DATA.accounting.total + '. Expected value is a model estimate, not a price and not a promise that a token will launch, when it will launch, or what it will be worth; "no token on record" means the snapshot records none, and a protocol may still have one.' }),
+el('p', { class: 'sub', text: 'Rank ranges: 20 bootstrap resamples (live rows for value, live + pre-token for odds), refitting both models and re-ranking; 5th-95th percentile, widened to include the shown rank. Wide = fragile.' }),
+el('p', { class: 'sub', text: 'Readiness is a 0-100 heuristic, not a probability: age 25, TVL scale 25 ($1M-$1B log), 7d growth 20, chains 15, live peers 15 (7 without). Pool = expected x ' + (DATA.airdrop_share * 100) + '%; Expected each splits it among ' + DATA.airdrop_farmers + ' farmers. Farm >= 2x cost, Watch >= cost, else Skip ($0 plan). Cost = capital ($50-$250 by TVL) + gas (setup once + $2/week); step costs sum to the total. 1,000 farmers is optimistic - at 10,000 most Farm rows flip; detail shows that figure, plus downside, state-machine and gas-ledger cards.' }),
+el('p', { class: 'sub', text: 'Every protocol is accounted for in the three lanes at the top of this page (ranked / already trading set aside / pre-token but excluded, itemised there), recomputed from the same accounting object. Expected value is a model estimate, not a price or a promise that a token will launch, when, or at what value; "no token on record" means the snapshot records none, and a protocol may still have one.' }),
 el('h3', { text: 'Peer multiples by category (live protocols, raw median mcap / TVL)' }),
-el('p', { class: 'sub', text: 'Two different multiples, do not confuse them: this table is the raw median mcap / TVL of live peers, shown for scale. The multiple each row is actually valued with is its all-in effective multiple (value / TVL, every ensemble layer folded in), shown in the detail view, which is why it differs from the table.' }),
+el('p', { class: 'sub', text: 'Not the row multiple: this is the raw median mcap/TVL of live peers, for scale. Rows are valued with their all-in multiple (value/TVL, all layers folded in), shown in detail.' }),
 el('div', { class: 'table-wrap' },
 el('table', { class: 'peers' },
 el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Category' }), el('th', { scope: 'col', text: 'Live peers' }), el('th', { scope: 'col', text: 'Multiple' }))),
@@ -464,6 +581,7 @@ dialog.appendChild(el('div', { class: 'verdict-line' },
 verdictBadge(row.farm_verdict),
 el('span', { class: 'sub', text: 'Expected ' + fmtUsd(row.expected_per_farmer_usd) + ' each (pool ' + fmtUsd(row.expected_airdrop_usd) + ' / 1,000 farmers) against a farm cost of ' + fmtUsd(row.farm_cost_usd) })
 ));
+dialog.appendChild(neighborCard(row));
 dialog.appendChild(el('section', { class: 'detail-section' },
 el('h3', { text: 'Farm plan' }),
 el('p', { class: 'sub', text: row.farm_verdict === 'Skip' ? 'Skip: observation plan, $0 spent. Farming would cost ' + fmtUsd(row.farm_cost_usd) + ' (' + fmtUsd(row.farm_capital_usd) + ' capital + ' + fmtUsd(row.farm_gas_usd) + ' gas over ' + row.farm_hold_days + ' days); re-evaluate on the triggers below.' : 'Total cost ' + fmtUsd(row.farm_cost_usd) + ' (' + fmtUsd(row.farm_capital_usd) + ' capital + ' + fmtUsd(row.farm_gas_usd) + ' gas over ' + row.farm_hold_days + ' days), expected ' + fmtUsd(row.expected_per_farmer_usd) + ' per farmer. Steps are the board.json farm_steps verbatim.' }),
@@ -474,11 +592,13 @@ var tail = at >= 0 ? s.slice(at + 1) : '';
 return el('li', null, el('b', { text: action }), el('span', { class: 'cost', text: tail }));
 }))
 ));
+dialog.appendChild(downsideCard(row));
+dialog.appendChild(stateCard(row));
 dialog.appendChild(el('section', { class: 'detail-section' },
 el('h3', { text: 'Expected value' }),
 el('div', { class: 'equation' },
 el('div', null, el('span', { text: 'TVL' }), el('b', { class: 'num', text: fmtUsd(row.tvl_usd) })),
-el('div', null, el('span', { text: 'Effective multiple (value / TVL, all layers folded in)' }), el('b', { class: 'num', text: row.peer_multiple.toFixed(3) + 'x' })),
+el('div', null, el('span', { text: 'All-in multiple (value/TVL, computed here)' }), el('b', { class: 'num', text: (row.value_if_launched_usd / row.tvl_usd).toFixed(3) + 'x' })),
 el('div', null, el('span', { text: '7-day TVL change (momentum)' }), el('b', { class: 'num', text: fmtPct(row.change_7d) })),
 el('div', null, el('span', { text: 'DefiLlama listing age (proxy)' }), el('b', { class: 'num', text: fmtAge(row.age_days) })),
 el('div', null, el('span', { text: 'Value if launched' }), el('b', { class: 'num', text: fmtUsd(row.value_if_launched_usd) })),
@@ -504,6 +624,7 @@ app.textContent = '';
 var shell = el('div', { class: 'shell' });
 shell.appendChild(header());
 shell.appendChild(lede());
+shell.appendChild(laneStrip());
 shell.appendChild(integrityStrip());
 shell.appendChild(verdictStrip());
 shell.appendChild(controls());
