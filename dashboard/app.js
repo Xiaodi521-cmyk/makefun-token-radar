@@ -214,6 +214,22 @@ A70 density>=0.05&age>=730:29=16F/7W/6S vs age<365:
 F12 'provide' steps20=11F/9W/0S vs 'supply'28=6F/3W/19S:
 provide verb never Skip,supply verb mostly Skip.
 NO-GO16 oddsgate/peergate/readyvalue/breadth/densityage/verb.
+ORACLE17(C1-C3;C excl.;zero-delete,coverage kept)
+A71 odds>=0.35&tvl>=100M:11=11F/0W/0S vs tvl<25M:
+20=5F/10W/5S:top odds certify only at giant size.
+A72 peer0.1-0.25&tvl<15M:12=0F/0W/12S vs tvl>=50M:
+24=5F/7W/12S:mid peer on small base is pure Skip.
+V29 density0.02-0.05&tvl<15M:19=0F/0W/19S vs tvl>=50M:
+15=7F/6W/2S:same density,small base refuses,value needs mass.
+A73 age<180d&chg>=+5%:11=0F/0W/11S:young pump never
+farms,no Watch hedge,momentum on youth is exclusion.
+A74 chg<=-10%&width<=40:8=7F/0W/1S vs width>=100:
+8=1F/2W/5S:crash farms only when rank range narrow.
+V30 ready>=60&density>=0.1:9=8F/1W/0S vs density<0.02:
+9=2F/2W/5S:top readiness needs priced density.
+F13 'twice' steps40=40F/0W/0S vs 'leave'32=1F/31W/0S:
+repeat verb is Farm template,leave verb is Watch template.
+NO-GO17 giantsize/midpeer/densitymass/youngpump/crashwidth/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
