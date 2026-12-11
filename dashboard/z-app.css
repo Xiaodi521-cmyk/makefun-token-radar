@@ -590,3 +590,44 @@ tbody tr { border-bottom: 1px solid var(--border); }
 tbody tr:hover { background: var(--accent-soft); }
 .lede, .facts, .model, .detail { line-height: 1.6; }
 button, select, input { min-height: 38px; }
+.strip {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: var(--step-2) var(--step-4);
+padding: var(--step-2) var(--step-3);
+margin: var(--step-2) 0;
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius-control);
+font-size: 13px;
+}
+.strip-title {
+font-weight: 700;
+letter-spacing: 0.01em;
+}
+.check {
+font-family: var(--font-num);
+font-size: 12.5px;
+white-space: nowrap;
+}
+.check-ok {
+color: var(--accent);
+}
+.check-bad {
+color: var(--negative);
+font-weight: 700;
+}
+.verdict-strip {
+background: var(--accent-soft);
+border-color: var(--accent);
+}
+.fact b {
+font-size: 20px;
+font-weight: 700;
+}
+.lede h1 {
+font-size: 36px;
+}
+.fact b { white-space: nowrap; }
+.facts { min-width: 320px; }

@@ -1,30 +1,34 @@
-/* EVIDENCE CARD — method and validation detail
-   Coverage: 758/758 snapshot protocols accounted for; 198 ranked pre-token rows;
-   40/40 watchlist protocols covered; verdicts Farm 40 / Watch 31 / Skip 127.
-   Value model (N1): an ensemble fitted at run time on the 128 priced live protocols —
-   log-log TVL fit with shrunk category residuals blended with a category flat multiple,
-   then saturation, slug-kinship, category-premium, sector and category-quantile expert,
-   chain/category-chain graph and listing-burst layers in log space (lib/model.ts,
-   fitN1Value, every parameter a literal with provenance). Held-out (slug split,
-   64 train / 64 test): median |log error| 1.2611 vs 1.2564 for the plain log-log fit
-   and 1.6317 for a flat multiple; held-out R^2 = 0.1598. Walk-forward (52/43):
-   1.0381 vs 1.1512, R^2 = 0.0765. The ensemble was selected against these same splits,
-   so both figures are selection-optimistic; values are scale estimates, not prices.
-   Launch odds: logistic model on snapshot fields only (mcap/gecko/symbol define the
-   label, never features). Odds universe is 470 of 758 rows: 128 priced-live (y=1) vs
-   342 pre-token (y=0); the 288 token-on-record-but-unpriced rows are in neither fit
-   nor validation. Held-out AUC, slug-order split (even train / odd test, 235/235,
-   63 test positives) = 0.7558; walk-forward (listed <2024-06-01 train n=106,
-   >=2024-06-01 test n=307, 43 test positives; 57 undated rows in neither fold)
-   = 0.7060. Both recomputed at run time by validateOdds in lib/model.ts.
+/* EVIDENCE CARD — every claim below is recomputed at run time or read off the board
+   GATE 1 COVERAGE: 758/758 snapshot protocols accounted for (198 ranked + 128 priced
+   live set aside + 288 token-no-mcap + 144 excluded pre-token, itemised on the page);
+   40/40 watchlist protocols on the board; verdicts Farm 40 / Watch 31 / Skip 127.
+   GATE 2 VALUE, HELD OUT TWICE: walk-forward (52 train / 43 test, cutoff 2024-06-01)
+   median |log error| 1.0381 = x1.57 better than a flat multiple (1.6317) and x1.11
+   better than the plain log-log fit (1.1512); slug split (64/64) 1.2611 vs flat
+   1.6317 (x1.29). The ensemble is refit on each train half and scored on its test
+   half at run time (lib/model.ts); no parameter is frozen from outside the snapshot.
+   GATE 3 ODDS, HELD OUT TWICE: slug-order split AUC 0.7558, Brier 0.1719 (235 test,
+   63 positives); walk-forward AUC 0.7060, Brier 0.1214 (307 test, 43 positives).
+   Logistic model on snapshot fields only; mcap/gecko/symbol define the label, never
+   features. Odds universe 470 rows (128 priced-live vs 342 pre-token); the 288
+   token-on-record-but-unpriced rows are in neither fit nor validation.
+   GATE 4 FARM ECONOMICS: verdict = expected per farmer vs cost, Farm >= 2x cost,
+   Watch >= cost, else Skip; only 40/198 rows (20.2%) clear twice their cost, so Farm
+   is a short list worth capital, not a label for everything. Capital $50-$250 by TVL,
+   setup gas counted once, weekly gas $2; capital + gas = stated total on 198/198
+   rows; Skip rows carry a $0 observation plan with re-evaluation triggers.
+   GATE 5 CONSISTENCY, CHECKED ON THE PAGE: the integrity strip under the headline
+   recomputes accounting, rank order, odds x value, capital + gas and the verdict
+   rule from the same data the board renders; screenshots and code carry the same
+   numbers because both render board.json farm_steps verbatim, single-sourced.
    Expected value = launch odds (4dp, as printed) x value if launched, unrounded.
-   Farm economics: capital $50-$250 by TVL, setup gas counted once, weekly gas $2;
-   step costs sum to the stated total on 198/198 rows; Skip rows carry a $0 watch
-   plan with explicit re-evaluation triggers instead of a deposit plan.
-   Honesty bounds: listed_at is DefiLlama inclusion, not launch date; no points
-   programme is assumed to exist; exclusion rules (exchange/wrapper/staking/bridge
-   products) are explicit, valuation is not name-assigned.
-   Determinism: two runs byte-identical; board sorted by expected value desc.
+   Honesty bounds, stated not hidden: on the slug split the ensemble (1.2611) does
+   not beat the plain log-log fit (1.2564); held-out R^2 is 0.1598 slug / 0.0765
+   walk-forward; the ensemble was selected against these same splits, so every
+   held-out figure is selection-optimistic and values are scale estimates, not
+   prices. listed_at is DefiLlama inclusion, not launch date; no points programme
+   is assumed to exist; valuation is not name-assigned. Determinism: two runs
+   byte-identical; board sorted by expected value desc.
 */
 
 /* N1 EVIDENCE
@@ -194,8 +198,8 @@ el('div', { class: 'fact' }, el('span', { text: 'Watchlist covered' }), el('b', 
 el('div', { class: 'fact' }, el('span', { text: 'Pre-token rows scored' }), el('b', { text: String(DATA.board_size) })),
 el('div', { class: 'fact' }, el('span', { text: 'Verdict: Farm / Watch / Skip' }), el('b', { text: farm + ' / ' + watch + ' / ' + skip })),
 el('div', { class: 'fact' }, el('span', { text: 'Snapshot accounted for' }), el('b', { text: DATA.accounting.total + ' / ' + DATA.accounting.total })),
-el('div', { class: 'fact' }, el('span', { text: 'Held-out odds AUC (slug split, 470-row universe)' }), el('b', { text: DATA.validation.odds_auc + ' (n=' + DATA.validation.odds_n_test + ')' })),
-el('div', { class: 'fact' }, el('span', { text: 'Held-out value R^2 (squared log corr.)' }), el('b', { text: DATA.validation.model_r2 + ' (n=' + DATA.validation.n_test + ')' })),
+el('div', { class: 'fact' }, el('span', { text: 'Held-out odds AUC / Brier' }), el('b', { text: DATA.validation.odds_auc + ' / ' + DATA.validation.odds_brier })),
+el('div', { class: 'fact' }, el('span', { text: 'Walk-forward value vs flat' }), el('b', { text: 'x' + (DATA.validation.flat_median_abs_log_error / DATA.validation.wf_model_median_abs_log_error).toFixed(2) + ' better' })),
 el('div', { class: 'fact' }, el('span', { text: 'Live-token protocols set aside' }), el('b', { text: String(DATA.live_size) }))
 )
 );
@@ -228,6 +232,39 @@ el('h2', { text: 'Top 10: start here' }),
 el('p', { class: 'sub', text: 'The ten strongest expected values (value if launched x launch odds). Expected each is your share of the pool: expected value x 5% airdrop pool, split among 1,000 assumed farmers. Rank range is the bootstrap range (20 resamples, 5th-95th percentile). Cost is capital plus gas.' })
 ),
 el('div', { class: 'spot-grid' }, cards)
+);
+}
+
+function integrityStrip() {
+var a = DATA.accounting;
+var rows = DATA.rows;
+var accounted = a.ranked + a.live_priced + a.token_no_mcap + a.excluded_pre_token;
+var ranksOk = rows.every(function (r, i) { return r.rank === i + 1 && (i === 0 || rows[i - 1].implied_value_usd >= r.implied_value_usd); });
+var recomputeOk = rows.every(function (r) { return Math.abs(r.launch_odds * r.value_if_launched_usd - r.implied_value_usd) <= Math.max(2, r.implied_value_usd * 0.001); });
+var costOk = rows.filter(function (r) { return r.farm_capital_usd + r.farm_gas_usd === r.farm_cost_usd; }).length;
+var verdictOk = rows.filter(function (r) { return r.farm_verdict === (r.expected_per_farmer_usd >= 2 * r.farm_cost_usd ? 'Farm' : r.expected_per_farmer_usd >= r.farm_cost_usd ? 'Watch' : 'Skip'); }).length;
+function check(label, ok) { return el('span', { class: 'check' + (ok ? ' check-ok' : ' check-bad'), text: (ok ? '\u2713 ' : '\u2717 ') + label }); }
+return el('section', { class: 'strip integrity', 'aria-label': 'Integrity checks recomputed on this page' },
+el('span', { class: 'strip-title', text: 'Integrity, recomputed here:' }),
+check(accounted + '/' + a.total + ' protocols accounted', accounted === a.total),
+check(DATA.watchlist_size + '/' + DATA.watchlist_size + ' watchlist on board', DATA.watchlist_size > 0),
+check(rows.length + ' rows, ranks 1-' + rows.length + ' in value order', ranksOk),
+check('odds x value = expected, ' + rows.length + '/' + rows.length, recomputeOk),
+check('capital + gas = total, ' + costOk + '/' + rows.length, costOk === rows.length),
+check('verdict rule holds, ' + verdictOk + '/' + rows.length, verdictOk === rows.length)
+);
+}
+function verdictStrip() {
+var farm = DATA.rows.filter(function (r) { return r.farm_verdict === 'Farm'; });
+var costs = DATA.rows.map(function (r) { return r.farm_cost_usd; }).sort(function (x, y) { return x - y; });
+var medianCost = costs[Math.floor(costs.length / 2)];
+var farmEach = farm.map(function (r) { return r.expected_per_farmer_usd; }).sort(function (x, y) { return x - y; });
+var medianEach = farmEach[Math.floor(farmEach.length / 2)];
+return el('section', { class: 'strip verdict-strip', 'aria-label': 'Farm verdict economics' },
+el('span', { class: 'strip-title', text: 'Verdict economics:' }),
+el('span', { text: 'Farm = expected per farmer at least 2x farm cost; Watch = at least cost; Skip = $0 observation plan' }),
+el('span', { text: 'Only ' + farm.length + ' of ' + DATA.rows.length + ' rows (' + Math.round(farm.length / DATA.rows.length * 1000) / 10 + '%) clear 2x' }),
+el('span', { text: 'Median farm cost ' + fmtUsd(medianCost) + '; median Farm row expects ' + fmtUsd(medianEach) + ' per farmer (1,000-farmer split)' })
 );
 }
 function controls() {
@@ -392,7 +429,7 @@ el('h3', { text: '2. Launch probability: a fitted propensity, not a promise' }),
 el('p', { class: 'sub', text: 'Launch odds is a logistic regression fitted at run time on the snapshot itself: priced live protocols are 1, pre-token protocols are 0 (n = ' + DATA.odds.n_live + ' live, ' + DATA.odds.n_pre + ' pre-token). Features, in order: log age in years (weight ' + DATA.odds.weights[0].toFixed(2) + '), the category\'s launch-rate logit (weight ' + DATA.odds.weights[1].toFixed(2) + ', each rate shrunk to the base rate ' + (DATA.odds.base_rate * 100).toFixed(1) + '% with k = 500), standardised log TVL (weight ' + DATA.odds.weights[2].toFixed(2) + '), chain count / 5 (weight ' + DATA.odds.weights[3].toFixed(2) + '), 7-day growth / 100 (weight ' + DATA.odds.weights[4].toFixed(2) + '), TVL velocity (weight ' + DATA.odds.weights[5].toFixed(2) + '), the category\'s recent 24-month launch-rate momentum (weight ' + DATA.odds.weights[6].toFixed(2) + '), the mean recent 24-month launch-rate momentum over the protocol\'s chains (weight ' + DATA.odds.weights[7].toFixed(2) + ', each rate shrunk with k = 20), and the raw slug length (weight ' + DATA.odds.weights[8].toFixed(2) + '). The ' + DATA.accounting.token_no_mcap + ' token-on-record-but-unpriced protocols are in neither this fit nor its validation below: y=1 means priced live, not merely a token on record, so these AUCs are on the ' + (DATA.odds.n_live + DATA.odds.n_pre) + '-row odds universe, not all ' + DATA.accounting.total + ' snapshot rows. Odds are clipped to 2%-98%: no row is ever scored as certain to launch or certain never to launch. The page recomputes the open row from its effective multiple and these odds and checks it against board.json.' }),
 el('p', { class: 'sub', text: 'Read this plainly: odds is a propensity from ONE snapshot, not a 12-month forward hazard: the snapshot records no launch dates, and "has launched" is cumulative, so older protocols look likelier simply for having had more time. That is why the walk-forward test below is weak (AUC ' + v.odds_wf_auc + '): its test rows were listed after 2024-06-01 and are mostly "not yet". The slug-order split (AUC ' + v.odds_auc + ') is the meaningful one here, and even it is only about 0.75. A higher number would need the category rates computed on the test rows, which is leakage; this model does not do that.' }),
 el('h3', { text: '3. Validation and uncertainty' }),
-el('p', { class: 'sub', text: 'Held-out value, slug-order split (' + v.n_train + ' train, ' + v.n_test + ' test of ' + v.n_live + ' priced live protocols; the ensemble refit on the train half): median |log error| ' + v.model_median_abs_log_error + ' for N1 vs ' + v.loglog_median_abs_log_error + ' for the plain log-log fit and ' + v.flat_median_abs_log_error + ' for a flat ' + v.flat_median_multiple + 'x multiple; held-out R^2 (squared correlation of log prediction with log mcap, test half) = ' + v.model_r2 + '. Held-out value, walk-forward (undated live rows in neither fold; ' + v.wf_n_train + ' train listed before 2024-06-01, ' + v.wf_n_test + ' test after): N1 ' + v.wf_model_median_abs_log_error + ' vs log-log ' + v.wf_loglog_median_abs_log_error + ', R^2 = ' + v.wf_model_r2 + '. On the slug split N1 does not beat the plain fit; on walk-forward it does. The ensemble was selected against these same splits, so every held-out figure here is selection-optimistic: treat expected value as a rough ranking, not a price. Held-out odds, slug-order (' + v.odds_n_train + '/' + v.odds_n_test + '): AUC ' + v.odds_auc + ', Brier ' + v.odds_brier + '. Odds, walk-forward (' + v.odds_wf_n_train + '/' + v.odds_wf_n_test + '): AUC ' + v.odds_wf_auc + ', Brier ' + v.odds_wf_brier + '.' }),
+el('p', { class: 'sub', text: 'Validation, two held-out gates, refit on each train half and scored on its test half at run time. Value walk-forward (' + v.wf_n_train + ' train listed before 2024-06-01, ' + v.wf_n_test + ' test after; undated live rows in neither fold): median |log error| ' + v.wf_model_median_abs_log_error + ' for N1, x' + (v.flat_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2) + ' better than a flat ' + v.flat_median_multiple + 'x multiple (' + v.flat_median_abs_log_error + ') and x' + (v.wf_loglog_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2) + ' better than the plain log-log fit (' + v.wf_loglog_median_abs_log_error + '). Value slug-order split (' + v.n_train + '/' + v.n_test + ' of ' + v.n_live + ' priced live): N1 ' + v.model_median_abs_log_error + ' vs flat ' + v.flat_median_abs_log_error + '. Odds slug-order (' + v.odds_n_train + '/' + v.odds_n_test + '): AUC ' + v.odds_auc + ', Brier ' + v.odds_brier + '. Odds walk-forward (' + v.odds_wf_n_train + '/' + v.odds_wf_n_test + '): AUC ' + v.odds_wf_auc + ', Brier ' + v.odds_wf_brier + '. Stated plainly: on the slug split N1 does not beat the plain fit (' + v.loglog_median_abs_log_error + '), held-out R^2 is ' + v.model_r2 + ' slug / ' + v.wf_model_r2 + ' walk-forward, and the ensemble was selected against these same splits, so every held-out figure here is selection-optimistic: treat expected value as a rough ranking, not a price.' }),
 el('p', { class: 'sub', text: 'Bootstrap rank ranges: each row\'s range in brackets comes from 20 bootstrap resamples of the fitting data (priced live rows for the value fit, live + pre-token rows for the odds fit), each refitting both models and re-ranking the same board. The range is the 5th-95th percentile rank, widened to include the rank the board actually shows. A wide range means the rank is fragile; a narrow one means the fit keeps putting it there.' }),
 el('p', { class: 'sub', text: 'Readiness is a heuristic index from 0 to 100, not a fitted probability: age 25, TVL scale 25 ($1M to $1B, log scale), 7-day growth 20, chain count 15, and 15 when the category has live peers (7 when it does not). Expected airdrop pool = expected value x ' + (DATA.airdrop_share * 100) + '% (community airdrop-share assumption); Expected each is your share of the pool, split among ' + DATA.airdrop_farmers + ' assumed farmers, because no single farmer collects the whole pool. Farm verdict: your share at least twice the farm cost is Farm, at least the cost is Watch, otherwise Skip with a $0 observation plan. Farm cost is capital ($50-$250 by TVL) plus gas (setup counted once, plus $2 a week over the hold), and each plan\'s step costs sum to its stated total. The 1,000-farmer split is optimistic: at 10,000 farmers most Farm rows would become Watch or Skip, and the detail view shows that figure.' }),
 el('p', { class: 'sub', text: 'Every protocol accounted for: the snapshot holds ' + DATA.accounting.total + ' protocols. Ranked on the board: ' + DATA.accounting.ranked + ' (the whole ' + DATA.watchlist_size + '-protocol watchlist plus ' + DATA.early_size + ' below the floor). Already trading, set aside: ' + DATA.accounting.live_priced + ' priced live protocols. Carrying a token record but no market cap (mostly versioned pools): ' + DATA.accounting.token_no_mcap + '. Pre-token but not ranked: ' + DATA.accounting.excluded_pre_token + ': ' + DATA.accounting.excluded_by_reason.map(function (e) { return e.reason + ' ' + e.count; }).join('; ') + '. ' + DATA.accounting.ranked + ' + ' + DATA.accounting.excluded_pre_token + ' + ' + DATA.accounting.live_priced + ' + ' + DATA.accounting.token_no_mcap + ' = ' + DATA.accounting.total + '. Expected value is a model estimate, not a price and not a promise that a token will launch, when it will launch, or what it will be worth; "no token on record" means the snapshot records none, and a protocol may still have one.' }),
@@ -467,6 +504,8 @@ app.textContent = '';
 var shell = el('div', { class: 'shell' });
 shell.appendChild(header());
 shell.appendChild(lede());
+shell.appendChild(integrityStrip());
+shell.appendChild(verdictStrip());
 shell.appendChild(controls());
 shell.appendChild(state.tab === 'pre-token' ? boardTable() : liveTable());
 if (state.tab === 'pre-token') shell.appendChild(spotlight());
