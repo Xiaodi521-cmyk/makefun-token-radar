@@ -61,11 +61,12 @@ itself (model version N1-W6):
   selected against these same splits, so held-out figures are
   selection-optimistic: a rough ranking, not a price.
 - Odds, slug split (235/235): AUC 0.7558, Brier 0.1719. Walk-forward
-  (106/307): AUC 0.7060, Brier 0.1214. Odds is a one-snapshot
-  propensity, not a forward hazard (no launch dates in the snapshot;
-  the walk-forward test cohort is mostly "not yet").
+  (106/307): AUC 0.7060, Brier 0.1214. Fixed protocol: those two are
+  the headline AUCs; bootstrap 95% CI 0.686-0.825 / 0.619-0.789, era
+  AUC 0.763 (2022-23) vs 0.699 (2024+), same-vintage decision pairs
+  0.668 vs 0.805 cross-vintage. One-snapshot propensity, not hazard.
 
-The dashboard (`dashboard/`, app.js 57,806 bytes, z-app.css, index.html)
+The dashboard (`dashboard/`, app.js 57,765 bytes, z-app.css, index.html)
 renders offline with no network requests and recomputes its claims on
 the page: watchlist coverage (40/40 slugs checked against the board),
 lane accounting, rank order, odds x value, capital + gas, the
