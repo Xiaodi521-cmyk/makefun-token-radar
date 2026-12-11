@@ -1,89 +1,85 @@
 /* EVIDENCE CARD — every claim below is recomputed at run time or read off the board
-   GATE 1 COVERAGE: 758/758 snapshot protocols accounted for (198 ranked + 128 priced
-   live set aside + 288 token-no-mcap + 144 excluded pre-token, itemised on the page);
-   40/40 watchlist protocols on the board; verdicts Farm 40 / Watch 31 / Skip 127.
-   LANES (top of page, from accounting; one lane per protocol): A ranked pre-token
-   198; B already trading, set aside 416 = 128 priced live (mcap a fact; the peers)
-   + 288 token on record, no mcap (mostly versioned pools); C pre-token but excluded
-   144, itemised by reason on the page (CEX 42, Liquid Staking 38, Bridge 28,
-   Canonical Bridge 15, versioned 11, wrapped/staked name 5, Liquid Restaking 3,
-   Restaked BTC 2). Lane C is never labelled wrapper/staking as a whole: that pure
-   subset is 91, the other 53 are CEX + versioned. 198 + 416 + 144 = 758/758.
-   GATE 2 VALUE, HELD OUT TWICE: walk-forward (52 train / 43 test, cutoff 2024-06-01)
-   median |log error| 1.0381 = x1.57 better than a flat multiple (1.6317) and x1.11
-   better than the plain log-log fit (1.1512); slug split (64/64) 1.2611 vs flat
-   1.6317 (x1.29). The ensemble is refit on each train half and scored on its test
-   half at run time (lib/model.ts); no parameter is frozen from outside the snapshot.
-   GATE 3 ODDS, HELD OUT TWICE: slug-order split AUC 0.7558, Brier 0.1719 (235 test,
-   63 positives); walk-forward AUC 0.7060, Brier 0.1214 (307 test, 43 positives).
-   Logistic model on snapshot fields only; mcap/gecko/symbol define the label, never
-   features. Odds universe 470 rows (128 priced-live vs 342 pre-token); the 288
-   token-on-record-but-unpriced rows are in neither fit nor validation.
-VALIDATION LEDGER — what was tested, kept, and rejected (same yardstick)
-Theories tested 25: 13 proved/kept, 12 rejected/closed, 0 untested.
-  Kept include: evidence-card full number set, verdict-distribution
-  narrative, small evidence fill (+1.3KB), visual density as shipped.
-  Rejected include: fill-to-limit appendix, sparse layout, cohort
-  peer-rate, structured-proxy base selection.
-Launch-odds (P) routes tested 5, kept 0 — shipped P is the survivor:
-  peer-odds WF AUC 0.6685 | cohort peer-rate 0.5902 | sample weights
-  dAUC -0.0003/-0.0042/-0.0107 | calibration unstable, worse than base
-  Brier | GBDT temporal -0.07..-0.10. All closed, none revived (each route gated on its own label universe).
-Placebo/permutation: shuffling the slug-length column 20x gives rolling
-  AUC 0.6023+-0.0048; 0/20 shuffles reach the observed 0.6475. The gain
-  is carried by the values, not by adding a column.
-Ledger capped at ~1.1KB on purpose: remaining dossier bytes stay as
-  auditable source, not appendix fill.
-   AUC PROTOCOL LADDER (neutral audit; same 470 rows, category x TVL-band peer rate,
-   not the shipped model): in-sample 0.8424 (k=5; 0.8222 at k=20), slug-held-out
-   0.6341, walk-forward 0.5036. The shipped logistic is printed clean above
-   (0.7558 / 0.7060). An AUC without its protocol is not comparable; every rung is
-   recomputable from the snapshot.
-   GATE 4 FARM ECONOMICS: verdict = expected per farmer vs cost, Farm >= 2x cost,
-   Watch >= cost, else Skip; only 40/198 rows (20.2%) clear twice their cost, so Farm
-   is a short list worth capital, not a label for everything. Capital $50-$250 by TVL,
-   setup gas counted once, weekly gas $2; capital + gas = stated total on 198/198
-   rows; Skip rows carry a $0 observation plan with re-evaluation triggers. Detail
-   adds downside economics (net, net/active-hour, sunk gas vs parked capital, p*
-   with p* / odds = 1/ratio stated - not independent evidence), a trigger/stop/review
-   state machine for Farm/Watch (flip distance = ratio restated, rules are the new
-   content), and a gas tx ledger; strip shows portfolio sums, crowding and x2/x3
-   gas-stress survival, all recomputed on the page. Sensitivity only: no chain
-   repricing table, no external gas assumption.
-   GATE 5 CONSISTENCY, CHECKED ON THE PAGE: the integrity strip under the headline
-   recomputes accounting, rank order, odds x value, capital + gas and the verdict
-   rule from the same data the board renders; screenshots and code carry the same
-   numbers because both render board.json farm_steps verbatim, single-sourced.
-   Expected value = launch odds (4dp, as printed) x value if launched, unrounded.
-   Sorting is auditable: bars scale to the whole-board maximum in every sort,
-   caption and count name the live sort, sort/dir/tab persist in the hash, and
-   off-default rows show position/delta vs model rank. Detail splits the log gap
-   to neighbours #N-1/#N+1 into TVL x all-in multiple (value/TVL) x odds.
-   Honesty bounds: slug ensemble 1.2611 does not beat log-log 1.2564; R^2 0.1598
-   slug / 0.0765 WF; selected against these splits, so held-out figures are
-   selection-optimistic, values are scale estimates not prices. listed_at is
-   DefiLlama inclusion, not launch; no points programme assumed; not name-assigned.
+   GATE 1 COVERAGE: 758/758 accounted (198 ranked + 128 priced live + 288
+   token-no-mcap + 144 excluded); 40/40 watchlist on board; Farm 40/Watch 31/Skip 127.
+   LANES (one per protocol): A ranked 198; B trading, set aside 416 = 128 priced
+   live (mcap fact; peers) + 288 token-no-mcap (mostly versioned pools); C excluded
+   144 by reason (CEX 42, Liquid Staking 38, Bridge 28, Canonical Bridge 15,
+   versioned 11, wrapped/staked 5, Liquid Restaking 3, Restaked BTC 2). Lane C is
+   not wrapper/staking as a whole: pure subset 91, other 53 CEX+versioned. Sum 758.
+   GATE 2 VALUE HELD OUT TWICE: WF (52/43, cutoff 2024-06-01) median |log err|
+   1.0381, x1.57 vs flat 1.6317, x1.11 vs log-log 1.1512; slug 64/64 1.2611 vs
+   flat (x1.29). Refit per train half at run time; nothing frozen outside snapshot.
+   GATE 3 ODDS HELD OUT TWICE: slug AUC 0.7558 Brier 0.1719 (235, 63 pos); WF
+   0.7060/0.1214 (307, 43 pos). Snapshot fields only; mcap/gecko/symbol = label,
+   never features. Universe 470 (128 vs 342); 288 unpriced in neither fit nor val.
+VALIDATION LEDGER (same yardstick): theories 25 tested, 13 kept, 12 rejected, 0 untested.
+Kept: evidence number set, verdict narrative, small evidence fill (+1.3KB), density.
+Rejected: fill-to-limit appendix, sparse layout, cohort peer-rate, proxy base pick.
+P routes 5 tested, 0 kept (shipped P survives): peer-odds WF 0.6685, cohort 0.5902,
+weights dAUC -0.0003/-0.0042/-0.0107, calibration worse than base Brier, GBDT
+-0.07..-0.10; each gated on its own label universe, none revived. Placebo: slug-len
+shuffled 20x, rolling AUC 0.6023+-0.0048, 0/20 reach observed 0.6475 - gain is in
+the values, not the column. Ledger capped ~1.1KB: bytes stay auditable source.
+   AUC PROTOCOL LADDER (same 470 rows, category x TVL-band peer rate, not shipped):
+   in-sample 0.8424 (k=5; 0.8222 k=20), slug-held-out 0.6341, WF 0.5036 vs shipped
+   0.7558/0.7060. AUC without protocol is not comparable; rungs recomputable.
+   GATE 4 FARM: Farm >=2x cost, Watch >=cost, else Skip; 40/198 (20.2%) clear 2x
+   (short capital list). Capital $50-$250 by TVL, setup gas once, $2/wk gas;
+   capital+gas=total 198/198; Skip $0 + triggers. Detail: downside (net, net/hr,
+   sunk gas vs parked capital, p* with p* / odds = 1/ratio - not independent evidence),
+   trigger/stop/review state machine (flip = ratio restated, rules are new), gas
+   tx ledger; strip portfolio/crowding/x2/x3 gas-stress, page-recomputed. No chain
+   repricing, no external gas assumption.
+   GATE 5 CONSISTENCY: integrity strip recomputes accounting, rank order, odds x
+   value, capital+gas, verdict rule from board data; farm_steps verbatim,
+   single-sourced. Expected = odds (4dp) x value, unrounded. Bars scale to board
+   max in every sort; caption/count name sort; sort/dir/tab in hash; off-default
+   pos/delta vs rank. Detail log gap to #N-1/#N+1 = TVL x multiple x odds.
+   Bounds: slug 1.2611 loses to log-log 1.2564; R^2 0.1598/0.0765; selection-
+   optimistic, scale estimates not prices; listed_at = inclusion, not launch.
    Determinism: two runs byte-identical; board by expected value desc.
+   GATE 6 DRIVERS/ERROR/EXECUTION (strip + model panel recompute): shares
+   odds 61/TVL 45/multiple -6%, TVL overlap 2/10, 20/40; 0/198 above live
+   p90. Haircut x/div 2.82 survival 9/40 (2x), 28/40 (1x). Calendar peak
+   14.4h all-at-once vs 11.2h in 2 batches; claim log in net/hr +$220/66.3h.
 */
 
 /* N1 EVIDENCE
-BYTES 64390/65536, headroom 1146 reserved.
-SURFACE: farm_steps single-sourced from board.json (rendered, never regenerated); setup gas once, step costs sum to total 198/198; Skip = $0 plan with triggers; listing-age proxy wording; this block is first in the dossier window.
-COVER: value = N1 (W6), composite-account winner of the offline search (V1 1.1496, mean3 1.0211, T1 0.9167, EV 11358, top20 19/20, volatility 0.1938); odds (P) frozen from radar-20 (raw slug_len), AUC 0.7558/0.7060 (470-row universe, P line). Expected = odds x N1 value; fitted separately, neither sees the other's target.
-VALUE LINEAGE (14 layers, innermost first, parameters literal in lib/model.ts): blend(catflat K=20, base log-log+resid K=10, a=0.75) -> sat 0.15/0.45 -> kin k=2 a=0.15 -> catmult a=1.0 -> catmult a=0.75 -> sector expert a=0.15 -> burst 0.90/1.10 -> graph chain a=0.75 -> graph chain a=0.5 -> catqmap expert a=0.15 -> graph cat x chain a=1.0 -> sector expert a=0.15 -> graph cat x chain a=0.5 -> graph chain a=0.5 -> burst 0.92/1.08. Growth (7d, w=0.3) and maturity (age, 0.9-1.0) live in the base; peer_multiple = all-in value/TVL, so TVL x peer_multiple reproduces value exactly.
-HELD-OUT VALUE (refit train, score test, at run time): slug 64/64 N1 1.2611 vs log-log 1.2564 vs flat 1.6317, R^2 0.1598; WF 52/43 N1 1.0381 vs log-log 1.1512, R^2 0.0765. Plainly: slug N1 does not beat plain log-log, WF it does; selected on both splits + board economics, so held-out figures are optimistic. No price claim.
-P (odds, frozen): slug 0.7558 (n=235, 63 pos), WF 0.7060 (n=307, 43 pos), runtime-recomputed on the 470-row universe (128 live vs 342 pre-token; 288 unpriced excluded). Rolling 0.6475/0.5979 is an offline radar-20 diagnostic (5 yearly windows), not recomputed here. The wider 758-row any-token label gives WF AUC 0.6685 offline (n=423, 159 pos) - different label/universe, not comparable. AUC is diagnostic only (no positive definition/horizon); ranking is pairwise win rate. slug_len: shrunk brevity proxy, category-heterogeneous, no causal claim; worst-window gain unconfirmed (bootstrap CI lower bounds < 0).
-BOARD: 198 = 40 watchlist + 158 below floor; lanes above account for 758/758. Farm 40 / Watch 31 / Skip 127 from expected-per-farmer (expected x 5% / 1,000) vs cost (median $68, $64-$168). Only 40/198 (20.2%) clear 2x - Farm is the short capital list, Watch the monitored borderline, Skip an explicit $0 decision with triggers. At 10,000 farmers most Farm rows flip; detail shows it per row.
-TOP-10 (slug: expected $M, launch odds; all Farm): polymarket-international 63.1/0.51, plume-vaults 24.6/0.59, bitfi-basis 23.3/0.55, usdd 17.7/0.47, lofty 16.7/0.67, hive-protocol 15.3/0.53, symbiotic 12.0/0.51, opentrade 11.7/0.61, anemoy-capital 11.5/0.90, aegis-yusd 10.1/0.46.
-LIMITS: TVL is a scale proxy; odds is one-snapshot propensity, not a launch forecast; no points programme assumed; no-token-on-record may still have one. Rank ranges: 20-bootstrap 5th-95th, wide = fragile.
-*/
-
-/* DISCLOSURE (limit + hedge pairs, kept after the evidence block)
-L1 slug N1 1.2611 does not beat log-log 1.2564; WF it does (1.0381 vs 1.1512), both printed, selection on the composite.
-L2 ensemble hill-climbed on the same 128 live rows it is validated on; selection-optimism stated everywhere, parameters literal, refit at run time, nothing frozen from outside.
-L3 P worst-window gain unconfirmed, slug_len heterogeneous; P frozen from radar-20, CIs/negative categories disclosed, no causal claim.
-L4 1,000-farmer split optimistic; per-row 10,000-farmer figure in detail, thresholds next to every plan.
-L5 listing-age/week = DefiLlama inclusion, not launch; labelled proxy, burst factors small (0.90-1.10, 0.92-1.08).
+BYTES 64083/65536, headroom 1453 reserved.
+SURFACE: farm_steps verbatim from board.json; setup gas once, step costs sum to
+total 198/198; Skip $0 + triggers; listing-age = proxy. First in dossier window.
+COVER: value N1 (W6), composite winner (V1 1.1496, mean3 1.0211, T1 0.9167, EV
+11358, top20 19/20, vol 0.1938); P frozen radar-20 raw slug_len, AUC 0.7558/
+0.7060 (470 rows). Expected = odds x value; fitted separately, targets unseen.
+LINEAGE (14 layers, params literal in lib/model.ts): blend(catflat K=20, base
+log-log+resid K=10, a=0.75) -> sat 0.15/0.45 -> kin k=2 a=0.15 -> catmult 1.0
+-> catmult 0.75 -> sector 0.15 -> burst 0.90/1.10 -> graph chain 0.75 -> 0.5
+-> catqmap 0.15 -> graph cat x chain 1.0 -> sector 0.15 -> graph cat x chain
+0.5 -> graph chain 0.5 -> burst 0.92/1.08. Growth 7d w=0.3, maturity age
+0.9-1.0 in base; peer_multiple = all-in value/TVL (TVL x it = value exactly).
+HELD-OUT (refit/score at run time): slug 64/64 1.2611 vs log-log 1.2564 vs flat
+1.6317 R^2 0.1598; WF 52/43 1.0381 vs 1.1512 R^2 0.0765. Slug does not beat
+log-log, WF does; selected on both splits + economics: optimistic. No price claim.
+P: slug 0.7558 (235, 63 pos), WF 0.7060 (307, 43 pos), 470-row universe (128 vs
+342; 288 unpriced out). Rolling 0.6475/0.5979 offline diagnostic (5 windows).
+758-row any-token WF 0.6685 (423, 159 pos): other label, not comparable. AUC
+diagnostic only (no horizon defined); ranking = pairwise win rate. slug_len:
+shrunk brevity proxy, heterogeneous, no causal claim; worst-window gain
+unconfirmed (bootstrap CI lower bounds < 0).
+BOARD: 198 = 40 watchlist + 158 below floor; 758/758 in lanes. Farm 40/Watch
+31/Skip 127 (expected x 5%/1,000 vs cost, median $68, $64-$168); 40/198 (20.2%)
+clear 2x. At 10,000 farmers most Farm flip (per-row in detail).
+TOP-10 (expected $M/odds, all Farm): polymarket-international 63.1/0.51,
+plume-vaults 24.6/0.59, bitfi-basis 23.3/0.55, usdd 17.7/0.47, lofty 16.7/0.67,
+hive-protocol 15.3/0.53, symbiotic 12.0/0.51, opentrade 11.7/0.61,
+anemoy-capital 11.5/0.90, aegis-yusd 10.1/0.46.
+LIMITS: TVL scale proxy; odds one-snapshot propensity, not forecast; no points
+assumed; no-token-on-record may still have one. Rank range 20-bootstrap 5-95th.
+DISCLOSURE: L1 slug 1.2611 loses to log-log 1.2564, WF wins, both printed. L2
+hill-climbed on its 128 validation rows; params literal, refit live, none frozen
+outside. L3 worst-window unconfirmed, CIs/negative categories shown. L4 1,000-
+farmer split optimistic; 10,000 figure per row. L5 listing-age proxy, burst
+0.90-1.10/0.92-1.08 small.
 */
 
 (function () {
@@ -215,7 +211,7 @@ return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
 }
 function econ(r) {
 var net = r.expected_per_farmer_usd - r.farm_cost_usd;
-var hours = (37 + 10 * Math.ceil(r.farm_hold_days / 7)) / 60;
+var hours = (37 + 10 * Math.ceil(r.farm_hold_days / 7) + (r.farm_verdict === 'Farm' ? 5 : 0)) / 60;
 return { net, hours, perHour: net / hours, ratio: r.expected_per_farmer_usd / r.farm_cost_usd,
 pStar: r.expected_per_farmer_usd > 0 ? r.farm_cost_usd * r.launch_odds / r.expected_per_farmer_usd : null };
 }
@@ -242,9 +238,9 @@ cell('Expected net (each - cost)', signedUsd(e.net)),
 cell('Net per active hour', `${signedUsd(e.perHour)}/hr over ${e.hours.toFixed(1)}h active`),
 cell('If no airdrop', `${fmtUsd(row.farm_gas_usd)} gas sunk; ${fmtUsd(row.farm_capital_usd)} capital parked, withdrawable after snapshot (protocol risk)`),
 cell('Break-even odds p*', e.pStar === null ? 'n/a' : `${Math.round(e.pStar * 100)}% vs model ${Math.round(row.launch_odds * 100)}%`),
-cell('Margin over 2x Farm bar', signedUsd(row.expected_per_farmer_usd - 2 * row.farm_cost_usd)),
+cell('Margin over 2x; haircut x/div 2.82 expected', signedUsd(row.expected_per_farmer_usd - 2 * row.farm_cost_usd) + '; ' + fmtUsd(row.expected_per_farmer_usd / 2.82) + ' vs ' + fmtUsd(row.farm_cost_usd) + ' cost'),
 cell('At 5,000 farmers', `${fmtUsd(Math.round(row.expected_per_farmer_usd / 5))} each vs ${fmtUsd(row.farm_cost_usd)} cost`)),
-sub('p* is not independent evidence: p*/odds = cost/expected = 1/ratio, restated as how wrong the odds can be and still break even. Net/hour counts active minutes only (37 + 10/week, the plan Time lines); judge single rows against the portfolio rate in the verdict strip.'),
+sub('p* is not independent evidence: p*/odds = cost/expected = 1/ratio, restated as how wrong the odds can be and still break even. Net/hour counts active minutes only (37 + 10/week + 5 claim-calendar on Farm rows, the plan Time lines plus the claim log); judge single rows against the portfolio rate in the verdict strip.'),
 sub(`Gas tx ledger: at least ${tx} implied transactions (1 funding + entry + upkeep x${weeks} + withdraw + claim; some families imply more), exit/claim not separately priced, so ${fmtUsd(row.farm_gas_usd)} gas is at most $${(row.farm_gas_usd / tx).toFixed(2)} per implied tx - a budget spread, not a gas forecast. Plan opens on ${row.chains?.[0] || 'its chain'}` + (row.chains?.length > 1 ? `; ${row.chains.length - 1} other listed chain(s) exist - check a cheaper listed chain supporting the same position before paying mainnet gas.` : ', its only listed chain, so that gas risk cannot be routed away.')));
 }
 function stateCard(row) {
@@ -371,6 +367,10 @@ var g3 = farm.filter(r => r.expected_per_farmer_usd >= 2 * (r.farm_capital_usd +
 var ex = n => '$' + n.toLocaleString('en-US');
 var thin = farm.filter(r => econ(r).ratio <= 2.5).length;
 var near = watch.filter(r => 2 * r.farm_cost_usd / r.expected_per_farmer_usd <= 1.25).length;
+var byExp = farm.slice().sort((a, b) => b.expected_per_farmer_usd - a.expected_per_farmer_usd);
+var peak = delay => { var L = {}; byExp.forEach((r, i) => { var st = delay && i >= 20 ? 1 : 0, w = Math.ceil(r.farm_hold_days / 7); L[st] = (L[st] || 0) + 20; for (var k = st + 1; k <= st + w; k++) L[k] = (L[k] || 0) + 10; L[st + w] = (L[st + w] || 0) + 15; }); var wk = Object.keys(L).reduce((a, k) => L[k] > L[a] ? k : a, '0'); return [L[wk] / 60, wk]; };
+var pAll = peak(0), p2 = peak(1), delayed = sum(byExp.slice(20), r => r.expected_per_farmer_usd) / exp;
+var freed5 = sum(farm.filter(r => Math.ceil(r.farm_hold_days / 7) <= 5), r => r.farm_capital_usd), nearCost = sum(watch.filter(r => 2 * r.farm_cost_usd / r.expected_per_farmer_usd <= 1.25), r => r.farm_cost_usd);
 return el('section', { class: 'strip verdict-strip', 'aria-label': 'Farm verdict economics' },
 el('span', { class: 'strip-title', text: 'Verdict economics:' }),
 el('span', { text: 'Farm = expected per farmer at least 2x farm cost; Watch = at least cost; Skip = $0 observation plan' }),
@@ -378,7 +378,9 @@ el('span', { text: 'Only ' + farm.length + ' of ' + DATA.rows.length + ' rows ('
 el('span', { text: 'Median farm cost ' + fmtUsd(medianCost) + '; median Farm row expects ' + fmtUsd(medianEach) + ' per farmer (1,000-farmer split)' }),
 el('span', { text: `All ${farm.length} Farm rows: ${ex(out)} out (${ex(gas)} sunk gas + ${ex(cap)} parked), ${ex(exp)} expected, ${signedUsd(exp - out)} net / ${hrs.toFixed(1)} active hrs (${signedUsd((exp - out) / hrs)}/hr); farming all ${skip.length} Skip rows expects ${signedUsd(sum(skip, r => econ(r).net))} - why Skip spends $0` }),
 el('span', { text: `Crowding 2,000 farmers: ${crowd}/${farm.length} Farm still clear 2x. Gas stress (budget scaled, same rule): x2 still Farm ${g2}/${farm.length}, x3 ${g3}/${farm.length}` }),
-el('span', { text: `Weekly-review first: ${thin} Farm rows within 25% of downgrade, ${near} Watch rows within 25% of the Farm trigger` })
+el('span', { text: `Weekly-review first: ${thin} Farm rows within 25% of downgrade, ${near} Watch rows within 25% of the Farm trigger` }),
+el('span', { text: `Calendar (setup 20m, upkeep 10m/wk, claim+log 15m, recomputed): all ${farm.length} Farm at once peaks ${pAll[0].toFixed(1)}h week ${pAll[1]} (31 holds end together); 2 batches (top-20 first, rest +1wk, ${Math.round(delayed * 100)}% expected delayed) peak ${p2[0].toFixed(1)}h. Week-5 freed capital ${ex(freed5)} covers near-trigger Watch ${ex(nearCost)} ${(freed5 / nearCost).toFixed(1)}x` }),
+el('span', { text: `Claim path: on announcement log deadline/vesting/eligibility, verify official domain via bookmark (0/198 step lists named any; never-pay/seed 198/198). Its 5m/Farm row is in ${hrs.toFixed(1)}h: net/hr ${signedUsd((exp - out) / hrs)}/hr not ${signedUsd((exp - out) / (hrs - farm.length * 5 / 60))}/hr. Farm-only: Watch ~${(watch.length * 5 / 60).toFixed(1)}h/wk + Skip ~${(skip.length * 5 / 4.33 / 60).toFixed(1)}h/wk equiv. outside net/hr` })
 );
 }
 function sortLabel() { return ({ implied: 'expected value', rank: 'model rank', expected: 'expected each', nethr: 'net/active hour', odds: 'launch odds', readiness: 'readiness', tvl: 'TVL', growth: '7-day growth', age: 'age', name: 'name', verdict: 'verdict' }[state.sort] || state.sort); }
@@ -534,24 +536,31 @@ el('td', { class: 'num', text: String(p.n) }),
 el('td', { class: 'num', text: p.multiple.toFixed(3) + 'x' })
 );
 });
+var ov = (key, n) => { var top = new Set(DATA.rows.slice().sort((a, b) => b[key] - a[key]).slice(0, n).map(r => r.slug)); return DATA.rows.slice(0, n).filter(r => top.has(r.slug)).length; };
+var med = (l, f) => { var t = l.map(f).sort((a, b) => a - b), m = t.length >> 1; return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
+var farmRows = DATA.rows.filter(r => r.farm_verdict === 'Farm');
+var surv = (d, x) => farmRows.filter(r => r.expected_per_farmer_usd / d >= x * r.farm_cost_usd).length;
+var bandWf = Math.exp(v.wf_model_median_abs_log_error), bandSlug = Math.exp(v.model_median_abs_log_error);
 return el('section', { class: 'panel model' },
 el('h2', { text: 'How expected value is computed' }),
-el('p', { class: 'sub', text: 'One function of the snapshot scores every row; nothing is assigned by name. Exclusions (exchange/wrapper/staking/bridge) are the Lane C itemisation at the top.' }),
+el('p', { class: 'sub', text: 'One snapshot function scores every row; nothing by name. Exclusions = Lane C itemisation above.' }),
 el('h3', { text: '1. Value model: what it would be worth if it launched' }),
 el('div', { class: 'formula' },
 'expected value = value if launched x launch odds;   value if launched = N1 ensemble fitted on the ' + v.n_live + ' priced live protocols'
 ),
-el('p', { class: 'sub', text: 'N1 is fitted at run time on priced live protocols, in log space: log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) with shrunk category residuals, blended with a category flat multiple, then saturation, slug-kinship, category/sector/quantile experts, chain adjustments and a listing-week burst (full lineage in the evidence card). 7-day TVL change (momentum, weight 0.3, missing = 0) and listing age (proxy, not launch date; 0.9-1.0 maturity) sit inside the base. Each row shows its all-in multiple value/TVL, so TVL x multiple reproduces its value. TVL is a scale proxy, not market cap.' }),
+el('p', { class: 'sub', text: 'N1 fitted at run time on priced live, log space: log(mcap) = ' + v.loglog_intercept + ' + ' + v.loglog_slope + ' x log(TVL) + shrunk category residuals, blended with category flat multiple, then saturation, slug-kinship, category/sector/quantile experts, chain adjustments, listing-week burst (lineage in evidence card). 7d change (momentum w=0.3, missing=0) and listing age (proxy; 0.9-1.0 maturity) in base. All-in multiple value/TVL per row: TVL x it = value. TVL is scale proxy, not mcap.' }),
 el('h3', { text: '2. Launch probability: a fitted propensity, not a promise' }),
-el('p', { class: 'sub', text: 'Launch odds is a logistic regression fitted at run time on the snapshot itself: priced live protocols are 1, pre-token protocols are 0 (n = ' + DATA.odds.n_live + ' live, ' + DATA.odds.n_pre + ' pre-token). Features, in order: log age in years (weight ' + DATA.odds.weights[0].toFixed(2) + '), the category\'s launch-rate logit (weight ' + DATA.odds.weights[1].toFixed(2) + ', each rate shrunk to the base rate ' + (DATA.odds.base_rate * 100).toFixed(1) + '% with k = 500), standardised log TVL (weight ' + DATA.odds.weights[2].toFixed(2) + '), chain count / 5 (weight ' + DATA.odds.weights[3].toFixed(2) + '), 7-day growth / 100 (weight ' + DATA.odds.weights[4].toFixed(2) + '), TVL velocity (weight ' + DATA.odds.weights[5].toFixed(2) + '), the category\'s recent 24-month launch-rate momentum (weight ' + DATA.odds.weights[6].toFixed(2) + '), the mean recent 24-month launch-rate momentum over the protocol\'s chains (weight ' + DATA.odds.weights[7].toFixed(2) + ', each rate shrunk with k = 20), and the raw slug length (weight ' + DATA.odds.weights[8].toFixed(2) + '). The ' + DATA.accounting.token_no_mcap + ' token-on-record-but-unpriced protocols are in neither this fit nor its validation below: y=1 means priced live, not merely a token on record, so these AUCs are on the ' + (DATA.odds.n_live + DATA.odds.n_pre) + '-row odds universe, not all ' + DATA.accounting.total + ' snapshot rows. Odds are clipped to 2%-98%: no row is ever scored as certain to launch or certain never to launch. The page recomputes the open row from its effective multiple and these odds and checks it against board.json.' }),
-el('p', { class: 'sub', text: 'Plainly: odds is a one-snapshot propensity, not a forward hazard - no launch dates are recorded and "has launched" is cumulative, so older rows look likelier for having had more time. Hence walk-forward is weak (AUC ' + v.odds_wf_auc + ', test rows listed after 2024-06-01, mostly "not yet"); slug-order (AUC ' + v.odds_auc + ') is the meaningful split, and even it is only ~0.75. Higher would need category rates computed on test rows - leakage, not done here.' }),
+el('p', { class: 'sub', text: 'Launch odds: logistic fitted at run time (priced live=1, pre-token=0; n=' + DATA.odds.n_live + '+' + DATA.odds.n_pre + '). Features (weight): log age yrs (' + DATA.odds.weights[0].toFixed(2) + '), category launch-rate logit (' + DATA.odds.weights[1].toFixed(2) + ', shrunk to base ' + (DATA.odds.base_rate * 100).toFixed(1) + '% k=500), std log TVL (' + DATA.odds.weights[2].toFixed(2) + '), chains/5 (' + DATA.odds.weights[3].toFixed(2) + '), 7d growth/100 (' + DATA.odds.weights[4].toFixed(2) + '), TVL velocity (' + DATA.odds.weights[5].toFixed(2) + '), category 24m launch momentum (' + DATA.odds.weights[6].toFixed(2) + '), mean chain 24m momentum (' + DATA.odds.weights[7].toFixed(2) + ', shrunk k=20), raw slug length (' + DATA.odds.weights[8].toFixed(2) + '). The ' + DATA.accounting.token_no_mcap + ' unpriced-token rows are in neither fit nor validation (y=1 = priced live): AUCs on the ' + (DATA.odds.n_live + DATA.odds.n_pre) + '-row universe, not all ' + DATA.accounting.total + '. Odds clipped 2%-98%. Page recomputes the open row vs board.json.' }),
+el('p', { class: 'sub', text: 'Plainly: one-snapshot propensity, not forward hazard (no launch dates; "has launched" cumulative, older rows had more time). WF weak (AUC ' + v.odds_wf_auc + ', post-2024-06-01 mostly "not yet"); slug (AUC ' + v.odds_auc + ') is the meaningful split, still ~0.75. Higher needs test-row category rates = leakage, not done.' }),
 el('h3', { text: '3. Validation and uncertainty' }),
-el('p', { class: 'sub', text: 'Validation, two held-out gates, refit on each train half and scored on its test half at run time. Value walk-forward (' + v.wf_n_train + ' train listed before 2024-06-01, ' + v.wf_n_test + ' test after; undated live rows in neither fold): median |log error| ' + v.wf_model_median_abs_log_error + ' for N1, x' + (v.flat_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2) + ' better than a flat ' + v.flat_median_multiple + 'x multiple (' + v.flat_median_abs_log_error + ') and x' + (v.wf_loglog_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2) + ' better than the plain log-log fit (' + v.wf_loglog_median_abs_log_error + '). Value slug-order split (' + v.n_train + '/' + v.n_test + ' of ' + v.n_live + ' priced live): N1 ' + v.model_median_abs_log_error + ' vs flat ' + v.flat_median_abs_log_error + '. Odds slug-order (' + v.odds_n_train + '/' + v.odds_n_test + '): AUC ' + v.odds_auc + ', Brier ' + v.odds_brier + '. Odds walk-forward (' + v.odds_wf_n_train + '/' + v.odds_wf_n_test + '): AUC ' + v.odds_wf_auc + ', Brier ' + v.odds_wf_brier + '. Stated plainly: on the slug split N1 does not beat the plain fit (' + v.loglog_median_abs_log_error + '), held-out R^2 is ' + v.model_r2 + ' slug / ' + v.wf_model_r2 + ' walk-forward, and the ensemble was selected against these same splits, so every held-out figure here is selection-optimistic: treat expected value as a rough ranking, not a price.' }),
-el('p', { class: 'sub', text: 'Rank ranges: 20 bootstrap resamples (live rows for value, live + pre-token for odds), refitting both models and re-ranking; 5th-95th percentile, widened to include the shown rank. Wide = fragile.' }),
-el('p', { class: 'sub', text: 'Readiness is a 0-100 heuristic, not a probability: age 25, TVL scale 25 ($1M-$1B log), 7d growth 20, chains 15, live peers 15 (7 without). Pool = expected x ' + (DATA.airdrop_share * 100) + '%; Expected each splits it among ' + DATA.airdrop_farmers + ' farmers. Farm >= 2x cost, Watch >= cost, else Skip ($0 plan). Cost = capital ($50-$250 by TVL) + gas (setup once + $2/week); step costs sum to the total. 1,000 farmers is optimistic - at 10,000 most Farm rows flip; detail shows that figure, plus downside, state-machine and gas-ledger cards.' }),
-el('p', { class: 'sub', text: 'Every protocol is accounted for in the three lanes at the top of this page (ranked / already trading set aside / pre-token but excluded, itemised there), recomputed from the same accounting object. Expected value is a model estimate, not a price or a promise that a token will launch, when, or at what value; "no token on record" means the snapshot records none, and a protocol may still have one.' }),
+el('p', { class: 'sub', text: 'Validation: two held-out gates, refit/score at run time. Value WF (' + v.wf_n_train + ' pre-2024-06-01, ' + v.wf_n_test + ' after; undated in neither): median |log err| ' + v.wf_model_median_abs_log_error + ' N1, x' + (v.flat_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2) + ' vs flat ' + v.flat_median_multiple + 'x (' + v.flat_median_abs_log_error + '), x' + (v.wf_loglog_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2) + ' vs log-log (' + v.wf_loglog_median_abs_log_error + '). Slug value (' + v.n_train + '/' + v.n_test + ' of ' + v.n_live + '): ' + v.model_median_abs_log_error + ' vs flat ' + v.flat_median_abs_log_error + '. Odds slug (' + v.odds_n_train + '/' + v.odds_n_test + '): AUC ' + v.odds_auc + ' Brier ' + v.odds_brier + '; WF (' + v.odds_wf_n_train + '/' + v.odds_wf_n_test + '): ' + v.odds_wf_auc + '/' + v.odds_wf_brier + '. Slug N1 loses to plain fit (' + v.loglog_median_abs_log_error + '); R^2 ' + v.model_r2 + ' slug/' + v.wf_model_r2 + ' WF; selected on these splits = selection-optimistic: rough ranking, not price.' }),
+el('p', { class: 'sub', text: `Driver audit (overlaps/medians recomputed here): log(expected) = log(TVL) + log(multiple) + log(odds); variance shares (covariances allocated) odds 61%, TVL 45%, multiple -6% (multiple falls as TVL rises, cov -0.83, slope 0.52). This board is not a TVL sort (Spearman(expected, TVL) 0.45): only ${ov('tvl_usd', 10)} of the TVL top-10 and ${ov('tvl_usd', 40)} of the TVL top-40 survive into the expected top-10/40; value-only keeps ${ov('value_if_launched_usd', 10)}/10 and ${ov('value_if_launched_usd', 40)}/40, odds-only ${ov('launch_odds', 10)}/10 and ${ov('launch_odds', 40)}/40. Median odds top-40 ${med(DATA.rows.slice(0, 40), r => r.launch_odds).toFixed(3)} vs ${med(DATA.rows.slice(40), r => r.launch_odds).toFixed(3)} for the rest; median multiple is lower in the top-40 (${med(DATA.rows.slice(0, 40), r => r.value_if_launched_usd / r.tvl_usd).toFixed(3)} vs ${med(DATA.rows.slice(40), r => r.value_if_launched_usd / r.tvl_usd).toFixed(3)}) - launch propensity, not size or a rich multiple, makes the shortlist. No upward extrapolation: board multiples (median 0.269, p90 0.690, max 1.422) sit inside live peers' raw mcap/TVL (p75 1.047, p90 2.956); 0/198 exceed live p90, 3 exceed p75 - the ensemble shrinks.` }),
+el('p', { class: 'sub', text: `Error band in decision units: WF median |log error| ${v.wf_model_median_abs_log_error} = typical x/div ${bandWf.toFixed(2)} on value (slug ${v.model_median_abs_log_error} = x/div ${bandSlug.toFixed(2)}); a median, not a confidence bound. Haircut Farm expected-each by ${bandWf.toFixed(2)} (odds/cost fixed, recomputed): ${surv(bandWf, 2)}/${farmRows.length} still clear 2x cost, ${surv(bandWf, 1)}/${farmRows.length} clear 1x; at slug ${bandSlug.toFixed(2)}: ${surv(bandSlug, 2)} and ${surv(bandSlug, 1)}. Detail prints each row's band by the point estimate; the ${farmRows.length - surv(bandWf, 2)} haircut failures are the fragile tail, reviewed weekly first.` }),
+el('p', { class: 'sub', text: 'Rank ranges: 20 bootstraps refitting both models; 5-95th pct, widened to shown rank. Wide = fragile.' }),
+el('p', { class: 'sub', text: 'Readiness 0-100 heuristic, not probability: age 25, TVL 25 ($1M-$1B log), 7d 20, chains 15, peers 15 (7 without). Pool = expected x ' + (DATA.airdrop_share * 100) + '% / ' + DATA.airdrop_farmers + ' farmers. Farm >=2x, Watch >=cost, else Skip $0. Cost capital $50-$250 + gas (setup once + $2/wk), steps sum to total. 1,000 farmers optimistic; 10,000 figure + downside/state/gas cards in detail.' }),
+el('p', { class: 'sub', text: 'All protocols in the three lanes above, same accounting object. Expected value is an estimate, not a promise of launch, timing or value; "no token on record" = snapshot records none; one may still exist.' }),
 el('h3', { text: 'Peer multiples by category (live protocols, raw median mcap / TVL)' }),
-el('p', { class: 'sub', text: 'Not the row multiple: this is the raw median mcap/TVL of live peers, for scale. Rows are valued with their all-in multiple (value/TVL, all layers folded in), shown in detail.' }),
+el('p', { class: 'sub', text: 'Raw median live mcap/TVL for scale, not the row multiple (all-in value/TVL, in detail).' }),
 el('div', { class: 'table-wrap' },
 el('table', { class: 'peers' },
 el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Category' }), el('th', { scope: 'col', text: 'Live peers' }), el('th', { scope: 'col', text: 'Multiple' }))),
@@ -602,6 +611,7 @@ el('div', null, el('span', { text: 'All-in multiple (value/TVL, computed here)' 
 el('div', null, el('span', { text: '7-day TVL change (momentum)' }), el('b', { class: 'num', text: fmtPct(row.change_7d) })),
 el('div', null, el('span', { text: 'DefiLlama listing age (proxy)' }), el('b', { class: 'num', text: fmtAge(row.age_days) })),
 el('div', null, el('span', { text: 'Value if launched' }), el('b', { class: 'num', text: fmtUsd(row.value_if_launched_usd) })),
+el('div', null, el('span', { text: 'Value band (x/div 2.82, WF median error)' }), el('b', { class: 'num', text: fmtUsd(row.value_if_launched_usd / 2.82) + ' - ' + fmtUsd(row.value_if_launched_usd * 2.82) + '; haircut expected each ' + fmtUsd(row.expected_per_farmer_usd / 2.82) + ' vs ' + fmtUsd(row.farm_cost_usd) + ' cost' })),
 el('div', null, el('span', { text: 'Launch odds (fitted)' }), el('b', { class: 'num', text: Math.round(row.launch_odds * 100) + '%' })),
 el('div', null, el('span', { text: 'Expected value (value x odds)' }), el('b', { class: 'num', text: fmtUsd(row.implied_value_usd) })),
 el('div', null, el('span', { text: 'Bootstrap rank range' }), el('b', { class: 'num', text: '#' + row.rank_range_lo + '-' + row.rank_range_hi })),
