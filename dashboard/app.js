@@ -24,10 +24,6 @@ N1-W6 blend+14 wraps lib/model.ts;board198=40watch+158(138<$50M);
 TOP3 polymarket63.1/0.51,plume24.6/0.59,bitfi23.3/0.55 ($M/odds,Farm).
 DEEP3 order pause>cap defer>warning;deployed$1615.
 ORACLE(A/B;C excl.)
-A1 change_7d null4/758 contango-v2,estate-protocol,kinetiq-elysium-bridge,swan-dao;
-board null2 estate/swan Skip.
-A2 extremes shift-defi+4448.5%Skip,monolith+162.9%Skip,nuva+160.8%Skip;
-anemoy-72.7%Farm(risk-stop):spike!=ticket,collapse=stop.
 A4 listed_at null113/758,watch2 lightning-network/noble,board7,Farm1 defi-saver;
 2021-10-20..2026-11-12:no age credit.B1 Farm40 RWA7+Basis7+Dexs6=20/40,Ethereum24/40,single19/40:cap cat+chain.
 B2 RiskCurators12watch,0Farm;RWA7watch,7Farm;LiquidStaking78,0/0:
@@ -49,9 +45,7 @@ A15 TVL left-truncated snap min5.007M,0<5M;board<10M44=1F/7W/36S:
 radar blind below5M,thin5-10M.A16 vintage cliff pre-2025 board44=
 21F/9W/14S vs2025+147=18F/19W/110S(snap322/323):old cohort farms.
 A17 rank-range width med F53/W83/S82,width>=100:54=8F/5W/41S:
-Farm narrower uncertainty.A18 implied mass top1=12.7%,top10=41.5%,
-Farm40=72.9%,Skip127=13.7%:cap top names.
-NO-GO4 sub5M/youth/width/concentration/clone.
+Farm narrower uncertainty.NO-GO4 sub5M/youth/width/concentration/clone.
 ORACLE5(C1/C2;C excl.)
 A20 excl.mass CEX48.2+Bridge12.6+LiqStake9.5+Canon2.4=72.7%snapTVL,
 221/758rows:radar=4.45%mass tail,not core.V1 peer-mult med F0.273/W0.275/S0.269,value/TVL same:value model
@@ -72,13 +66,11 @@ V7 cost only7tiers64/68/72/114/118/122/168,64-tier93rows:
 gas class,not measured cost.
 NO-GO6 ready/mass/breadth/newest/billion/divisor/gasclass.
 ORACLE7(C1/C2/C3;C excl.)
-A29 rank tail101-198:98=0F/0W/98S,41-100:60=4F/27W/29S:bottom
-half pure Skip.A31 age0-180d:50=6F/3W/41S,731+d:
+A31 age0-180d:50=6F/3W/41S,731+d:
 34=17F/6W/11S,age-null7=1F/3W/3S:youth Skip,age carries verdict.
 V8 perFarmer>=250:23=23F/0W/0S,>=100:56=40F/14W/2S,med314/96/20:
 per-farmer threshold=verdict gate.V9 expected mass top10=41.5%,
 top40=73.7%,Farm40=72.9% of496.1M:head value,tail audit filler.
-V10 implied/TVL med F0.109/W0.078/S0.016:Skip near-zero priced.
 F1 steps6:127=0F/0W/127S,steps7:71=40F/31W/0S:plan length
 encodes verdict,Skip truncated.
 NO-GO7 tail/month/youth/size/threshold/headmass/zeroprice/steps.
@@ -91,11 +83,6 @@ F2 plan chars med F2202/W2304/S1778,step1 med F274/S200:Skip
 plans shorter in text,not only step count.
 NO-GO8 weekday/longname/slots/floor/cushion/planlen/chart/tinytext.
 ORACLE9(C1-C5;C excl.)
-A38 corr age-readiness0.649,readiness-odds0.468,
-logTVL-odds0.044:size does not price odds.
-V13 readiness49 unique18-71,38/198 mult-of-5:coarse checklist.
-V14 odds172 unique/198,26 excess duplicates,29 rows tied:
-neighbours odds-equal,rank noise.
 F4 plan minutes template Farm/Watch47,Skip29 all rows:time is
 template,not measured.F5 'wallet' steps Farm40/40,Watch31/31,
 Skip0/127:plan text encodes verdict.
@@ -104,7 +91,6 @@ odds/exp/cost to radar.csv.
 NO-GO9 hyphen/size/chain/coarse/tie/template/wallet.
 ORACLE10(C1-C5;C excl.;replaces weekday/name/month trivia)
 A42 age>=1000d14=6F/5W/3S,listed<=2023 12=6F/3W/3S vs2025+147=18F/19W/110S.
-V15 peer_multiple>=1 only4=1F/1W/2S:rich peer!=Farm.
 P3 Top button in controls:one-click return to controls.
 NO-GO10 L2/labs/perp/calm/rich-peer.
 ORACLE11(C1-C3;C excl.;replaces slug/calm/family trivia)
@@ -147,6 +133,23 @@ never farms,size alone refuses.
 F8 'swap' steps34=21F/13W/0S,'deposit'153=12F/14W/127S:
 plan verb encodes verdict.
 NO-GO13 dipband/density/richpeer/quadrant/giant/verb.
+ORACLE14(C1-C3;C excl.;all-value)
+A54 implied>=10M:10=10F/0W/0S,<1M:108=0F/0W/108S:
+head certifies,tail pure Skip.
+A55 rank_hi>150:103=1F/2W/100S,lo>100:39=0F/0W/39S:
+uncertainty tail refuses.
+A56 odds>=0.4&ready>=55:21=15F/5W/1S vs ready<55:20=
+9F/5W/6S:odds needs readiness.
+V22 density .02-.05:47=7F/6W/34S,.05-.1:29=7F/6W/16S,
+.1-.2:26=14F/6W/6S:gradient,not cliff.
+V23 perFarmer50-99:34=0F/17W/17S,100-249:33=17F/14W/2S:
+mid band never farms.
+V24 age>=365&odds<0.1:34=0F/3W/31S:old without odds
+never farms;chains>=3&odds>=0.3:22=14F/6W/2S vs
+1-chain26=11F/9W/6S:breadth pays only with odds.
+F9 'liquidity'24=12F/9W/3S,'vote'13=9F/4W/0S,'mint'15=
+7F/7W/1S:action verbs encode verdict.
+NO-GO14 headtail/uncertainty/quadrant/gradient/midband/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
