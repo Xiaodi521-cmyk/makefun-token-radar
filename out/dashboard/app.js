@@ -284,6 +284,16 @@ A89 RWA&odds>=0.25:8=6F/2W/0S vs odds<0.15:
 F16 density>=0.08&'yet' steps11=0F/0W/11S vs no-'yet':
 42=27F/15W/0S:yet verb vetoes dense rows pure.
 NO-GO20 impliedmass/narrow/peerage/crashready/verb.
+ORACLE21s(C1-C3;zero-del)
+A90 odds<0.15&tvl<50M:77=0F/0W/77S vs tvl>=50M:
+30=1F/7W/22S:low+small pure Skip,giant Watch.
+A91 odds>=0.2&tvl>=100M:14=14F/0W/0S vs tvl<25M:
+35=7F/16W/12S:odds+giant pure Farm,small dilutes.
+V37 density<0.03&tvl<50M:61=0F/0W/61S vs density>=0.08:
+45=19F/15W/11S:thin+small pure Skip,density revives.
+F17 'parked'31=0F/31W/0S vs 'money'32=0F/31W/1S:
+parked=pure Watch marker.
+NO-GO21 oddssize/thin/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
