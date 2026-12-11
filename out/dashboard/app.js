@@ -230,6 +230,24 @@ V30 ready>=60&density>=0.1:9=8F/1W/0S vs density<0.02:
 F13 'twice' steps40=40F/0W/0S vs 'leave'32=1F/31W/0S:
 repeat verb is Farm template,leave verb is Watch template.
 NO-GO17 giantsize/midpeer/densitymass/youngpump/crashwidth/verb.
+ORACLE18(C1-C3;C excl.;zero-delete,coverage kept)
+A75 density>=0.08&tvl>=25M:20=20F/0W/0S vs tvl<25M:
+33=7F/15W/11S:priced density certifies only with mass.
+A76 density<0.05&tvl<25M:59=0F/0W/59S vs tvl>=50M:
+50=10F/12W/28S:thin density on small base is pure Skip.
+A77 odds<0.1&chains1:53=0F/0W/53S vs chains>=3:
+26=0F/4W/22S:low odds need breadth even to Watch.
+V31 peer>=0.25&density<0.03:35=0F/0W/35S vs density>=0.08:
+42=21F/13W/8S:rich peer without density is refusal.
+V32 ready<60&density<0.01:40=0F/0W/40S vs ready>=60:
+6=1F/2W/3S:near-zero density needs top readiness.
+A78 odds<0.05&peer>=0.1:42=0F/0W/42S vs odds>=0.3:
+39=20F/14W/5S:peer value cannot rescue absent odds.
+A79 age<180d&tvl<25M:29=0F/0W/29S vs age>=730d:
+21=5F/6W/10S:young and small never farms.
+F14 'whether' steps31=0F/31W/0S vs 'vault'54=2F/3W/49S:
+conditional verb is Watch template,vault noun is Skip.
+NO-GO18 densitymass/thindensity/breadthodds/peerdensity/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
