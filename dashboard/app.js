@@ -198,6 +198,22 @@ E66 'borrow' steps9=6F/3W/0S,'supply'28=6F/3W/19S.
 J66=E66+F9 conflict[verb-class].D66 borrow verb farms,
 supply verb mostly Skip.
 NO-GO17 oddswidth/peerdensity/readyvalue/sizedensity/oldnarrow/verb.
+ORACLE16(C1-C3;C excl.;zero-delete,coverage kept)
+A67 odds>=0.25&ready>=50:37=24F/10W/3S vs ready<40:
+11=2F/5W/4S:odds farms only through readiness gate.
+A68 peer>=0.25&ready<40:48=3F/7W/38S vs ready>=50:
+25=11F/5W/9S:rich peer without readiness mostly Skip.
+V27 odds<0.1&ready>=50:20=0F/3W/17S:checklist-ready
+never farms when odds gate shut.
+V28 implied<1M&ready>=50:19=0F/0W/19S:ready but
+valueless is pure Skip,no Watch hedge.
+A69 chains1&ready>=50:22=11F/4W/7S vs chains>=3&ready>=50:
+43=14F/9W/20S:single-chain readiness converts,breadth dilutes.
+A70 density>=0.05&age>=730:29=16F/7W/6S vs age<365:
+18=8F/2W/8S:priced density needs age to certify.
+F12 'provide' steps20=11F/9W/0S vs 'supply'28=6F/3W/19S:
+provide verb never Skip,supply verb mostly Skip.
+NO-GO16 oddsgate/peergate/readyvalue/breadth/densityage/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
