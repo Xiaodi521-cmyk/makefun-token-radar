@@ -150,6 +150,20 @@ never farms;chains>=3&odds>=0.3:22=14F/6W/2S vs
 F9 'liquidity'24=12F/9W/3S,'vote'13=9F/4W/0S,'mint'15=
 7F/7W/1S:action verbs encode verdict.
 NO-GO14 headtail/uncertainty/quadrant/gradient/midband/verb.
+ABSORB15(doubao joint-exclude primary;GPT E/J/D index aux;C excl.)
+A58+A6 chains1:113=19F/17W/77S,3-7:44=15F/8W/21S,
+>=8:19=2F/4W/13S->exclude[breadth-alone].
+A59+A12 ready>=50&chg<=0:47=20F/8W/19S,>0:22=5F/6W/11S
+->exclude[momentum].
+V25+V24 peer>=0.3&odds>=0.3:19=9F/9W/1S vs
+peer<0.1&odds>=0.3:10=6F/1W/3S->exclude[peer-alone].
+V26+V22 density>=0.1&ready<50:18=7F/7W/4S
+->exclude[density-alone].
+A60+A25 CDP5.5%boardTVL9=1F/0W/8S vs Basis2.4%8=7F/0W/1S
+->exclude[cat-mass].
+F10+F9 'risk' steps35=0F/1W/34S->exclude[downside-lang].
+E58-60,V25-26,F10;J=E+anchors;D=breadth/chg/peer/density/cat/risk.
+NO-GO15 breadth/momentum/peer/density/catmass/risklang.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
