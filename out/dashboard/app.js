@@ -28,8 +28,6 @@ A1 change_7d null4/758 contango-v2,estate-protocol,kinetiq-elysium-bridge,swan-d
 board null2 estate/swan Skip.
 A2 extremes shift-defi+4448.5%Skip,monolith+162.9%Skip,nuva+160.8%Skip;
 anemoy-72.7%Farm(risk-stop):spike!=ticket,collapse=stop.
-A3 labels(never features)mcap144 all gecko+symbol;gecko158=144+14;
-symbol416=144+272;342 neither:no symbol inference.
 A4 listed_at null113/758,watch2 lightning-network/noble,board7,Farm1 defi-saver;
 2021-10-20..2026-11-12:no age credit.B1 Farm40 RWA7+Basis7+Dexs6=20/40,Ethereum24/40,single19/40:cap cat+chain.
 B2 RiskCurators12watch,0Farm;RWA7watch,7Farm;LiquidStaking78,0/0:
@@ -38,10 +36,6 @@ fira+11.6,predict-fun+9.4:tail first.NO-GO spike/age/symbol/concentration.
 ORACLE2(A/B;C excl.)
 A6 cats53/758,board33,Farm17;RiskCur34board0Farm,OnchainAlloc1/18,
 Yield1/15 vs Basis7/8,Prediction2/2,LevFarm2/2:presence!=farmability.
-A7 chains Monad27/3Farm,Hyperliquid20/2,Robinhood14/2,Solana32/2 vs
-Binance36/12,Base39/9;single113/198,Farm19/40:breadth!=ticket.
-A8 momentum change_7d>0 113/754;board56pos/140neg/2null,
-median F-3.1/W-4.6/S-3.6%:odds x value.
 A9 watch14F/7W/19S;board>=floor60/198,Farm20/40,
 20Farm<$50M(syncswap7.3,predict10.7,bouncebit11.4):floor=watch gate.
 NO-GO2 zero-yield/breadth/momentum/recency/fam.
@@ -57,8 +51,7 @@ radar blind below5M,thin5-10M.A16 vintage cliff pre-2025 board44=
 A17 rank-range width med F53/W83/S82,width>=100:54=8F/5W/41S:
 Farm narrower uncertainty.A18 implied mass top1=12.7%,top10=41.5%,
 Farm40=72.9%,Skip127=13.7%:cap top names.
-B9 unseen cats20=263/758 rows(LiqStake78/CEX56/Bridge55/Canon32):
-excluded named.NO-GO4 sub5M/youth/width/concentration/clone.
+NO-GO4 sub5M/youth/width/concentration/clone.
 ORACLE5(C1/C2;C excl.)
 A20 excl.mass CEX48.2+Bridge12.6+LiqStake9.5+Canon2.4=72.7%snapTVL,
 221/758rows:radar=4.45%mass tail,not core.V1 peer-mult med F0.273/W0.275/S0.269,value/TVL same:value model
@@ -82,8 +75,6 @@ ORACLE7(C1/C2/C3;C excl.)
 A29 rank tail101-198:98=0F/0W/98S,41-100:60=4F/27W/29S:bottom
 half pure Skip.A31 age0-180d:50=6F/3W/41S,731+d:
 34=17F/6W/11S,age-null7=1F/3W/3S:youth Skip,age carries verdict.
-A32 medTVL F49.8M/W19.1M/S18.5M,medReady53/46/40:Watch/Skip same
-size,readiness splits.
 V8 perFarmer>=250:23=23F/0W/0S,>=100:56=40F/14W/2S,med314/96/20:
 per-farmer threshold=verdict gate.V9 expected mass top10=41.5%,
 top40=73.7%,Farm40=72.9% of496.1M:head value,tail audit filler.
@@ -112,8 +103,6 @@ P2 CSV export button in controls:filtered rows rank/slug/verdict/
 odds/exp/cost to radar.csv.
 NO-GO9 hyphen/size/chain/coarse/tie/template/wallet.
 ORACLE10(C1-C5;C excl.;replaces weekday/name/month trivia)
-A40 chains Arbitrum33=9F/9W/15S,Polygon11=2F/2W/7S,Avalanche16=3F/3W/10S,
-Optimism13=4F/2W/7S:L2 presence!=ticket.
 A42 age>=1000d14=6F/5W/3S,listed<=2023 12=6F/3W/3S vs2025+147=18F/19W/110S.
 V15 peer_multiple>=1 only4=1F/1W/2S:rich peer!=Farm.
 P3 Top button in controls:one-click return to controls.
@@ -144,6 +133,20 @@ A50 rank_range_hi<=40:9=9F/0W/0S,rank_lo<=20:46=34F/9W/3S,
 width<30:15=8F/0W/7S:upper bound certifies,lower only screens.
 F7 'weekly' steps158=0F/31W/127S:template cadence encodes verdict.
 NO-GO12 sizegate/costtier/knife/quadrant/rankbound.
+ORACLE13(C1-C3;C excl.;all-value,replaces label/breadth/momentum trivia)
+A51 odds0.3-0.4:8=2F/5W/1S vs0.2-0.3:29=12F/7W/10S:
+odds dip band,mid-odds stalls at Watch.
+A52 implied/TVL>=0.2:16=9F/7W/0S,<0.02:80=3F/6W/71S:
+priced-density gate,zero Skip above.
+A53 peer_multiple>=0.5:49=10F/5W/34S:rich peer mostly
+Skip,multiple is not ticket.
+V20 ready>=55&tvl>=25M29=16F/5W/8S vs<25M11=3F/4W/4S:
+readiness needs size to farm.
+V21 tvl>=100M&odds<0.1:16=0F/2W/14S:giant-no-odds
+never farms,size alone refuses.
+F8 'swap' steps34=21F/13W/0S,'deposit'153=12F/14W/127S:
+plan verb encodes verdict.
+NO-GO13 dipband/density/richpeer/quadrant/giant/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
