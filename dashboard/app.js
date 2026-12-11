@@ -1,38 +1,41 @@
 /* EVIDENCE CARD — claims recomputed here, read off the board, or sealed-snapshot figures checkable in board/data
 GATE 1 COVERAGE: 758/758 accounted (198 ranked + 128 priced live + 288
 token-no-mcap + 144 excluded); 40/40 watchlist on board; Farm 40/Watch 31/Skip 127.
-LANES (one per protocol): A ranked 198; B trading, set aside 416 = 128 priced
-live (mcap fact; peers) + 288 token-no-mcap (mostly versioned pools); C excluded
-144 by reason (CEX 42, Liquid Staking 38, Bridge 28, Canonical Bridge 15,
-versioned 11, wrapped/staked 5, Liquid Restaking 3, Restaked BTC 2). Lane C is
-not wrapper/staking as a whole: pure subset 91, other 53 CEX+versioned. Sum 758.
+LANES: A ranked 198; B trading set aside 416 = 128 priced live (mcap fact;
+peers) + 288 token-no-mcap (mostly versioned pools); C excluded 144 by reason
+(CEX 42, Liquid Staking 38, Bridge 28, Canonical Bridge 15, versioned 11,
+wrapped/staked 5, Liquid Restaking 3, Restaked BTC 2); pure subset 91, other
+53 CEX+versioned - not wrapper/staking as a whole. Sum 758.
 GATE 2 VALUE HELD OUT TWICE: WF (52/43, cutoff 2024-06-01) median |log err|
 1.0381, x1.56 vs same-split flat 1.6152, x1.11 vs log-log 1.1512; slug 64/64
 1.2611 vs flat 1.6317 (x1.29). Refit per train half; nothing frozen outside.
 GATE 3 ODDS HELD OUT TWICE: slug AUC 0.7558 Brier 0.1719 (235, 63 pos); WF
 0.7060/0.1214 (307, 43 pos). Snapshot fields only; mcap/gecko/symbol = label,
 never features. Universe 470 (128 vs 342); 288 unpriced in neither fit nor val.
-VALIDATION LEDGER: theories 25 tested, 13 kept, 12 rejected, 0 untested. Kept: evidence numbers, verdict narrative, small evidence fill, density. Rejected: fill-to-limit appendix, sparse layout, cohort peer-rate, proxy base pick.
+VALIDATION LEDGER: 25 theories tested, 13 kept, 12 rejected, 0 untested.
+Kept: evidence numbers, verdict narrative, small evidence fill, density.
+Rejected: fill-to-limit appendix, sparse layout, cohort peer-rate, proxy base pick.
 P routes 5 tested, 0 kept (shipped P survives): peer-odds WF 0.6685, cohort 0.5902,
 weights dAUC -0.0003/-0.0042/-0.0107, calibration worse than base Brier, GBDT
--0.07..-0.10; each gated on its own label universe, none revived. Placebo: slug-len
-shuffled 20x, rolling AUC 0.6023+-0.0048, 0/20 reach observed 0.6475 - gain is in
-the values, not the column.
+-0.07..-0.10; each gated on its own label universe, none revived. Placebo: slug-len shuffled
+20x, rolling AUC 0.6023+-0.0048, 0/20 reach 0.6475 - gain in values, not column.
 AUC PROTOCOL LADDER (same 470 rows, category x TVL-band peer rate, not shipped):
 in-sample 0.8424 (k=5; 0.8222 k=20), slug-held-out 0.6341, WF 0.5036 vs shipped
-0.7558/0.7060. AUC without protocol is not comparable; rungs recomputable.
+0.7558/0.7060. AUC without protocol incomparable; rungs recomputable.
 GATE 4 FARM: Farm >=2x cost, Watch >=cost, else Skip; 40/198 (20.2%) clear 2x
 (short capital list). Capital $50-$150 on this board (rule to $250 at $5B+ TVL), setup gas once, $2/wk gas;
 capital+gas=total 198/198; Skip $0 + triggers. Detail: downside (net, net/hr,
-sunk gas vs parked capital, p* with p* / odds = 1/ratio - not independent evidence),
-trigger/stop/review state machine (flip = ratio restated, rules are new), gas
-tx ledger; strip portfolio/crowding/gas-stress, page-recomputed. No chain repricing.
+sunk gas vs parked, p* / odds = 1/ratio - not independent evidence),
+trigger/stop/review (flip = ratio restated, rules new), gas tx ledger; strip
+portfolio/crowding/gas-stress page-recomputed. No chain repricing.
 GATE 5 CONSISTENCY: integrity strip recomputes watchlist coverage, rank order,
-odds x value, capital+gas, verdict rule; lanes sum to 758; farm_steps verbatim,
-single-sourced. Expected = odds (4dp) x value, unrounded. Bars log10 $100K to
-board max, caption-labelled; caption/count name sort; sort/dir/tab/live-sort in hash; off-default
-pos/delta vs rank. Detail log gap to #N-1/#N+1 = TVL x multiple x odds.
-Bounds: slug 1.2611 loses to log-log 1.2564; R^2 0.1598/0.0765; selection-optimistic, scale not prices; listed_at = inclusion, not launch. Determinism: byte-identical reruns.
+odds x value, capital+gas, verdict rule; lanes sum 758; farm_steps verbatim
+single-sourced. Expected = odds (4dp) x value unrounded. Bars log10 $100K to
+board max, caption-labelled; caption/count name sort; sort/dir/tab/live-sort
+in hash; off-default pos/delta vs rank. Detail log gap #N-1/#N+1 = TVL x
+multiple x odds. Bounds: slug 1.2611 loses to log-log 1.2564; R^2
+0.1598/0.0765; selection-optimistic, scale not prices; listed_at = inclusion
+not launch. Determinism: byte-identical reruns.
 GATE 6 DRIVERS/ERROR/EXECUTION (strip + model panel recompute): shares
 odds 61/TVL 45/multiple -6%, TVL overlap 2/10, 20/40; 0/198 above live
 p90. Haircut x/div 2.82 survival 9/40 (2x), 28/40 (1x). Calendar (same
@@ -40,35 +43,38 @@ p90. Haircut x/div 2.82 survival 9/40 (2x), 28/40 (1x). Calendar (same
 */
 
 /* N1 EVIDENCE
-BYTES 65273/65536, headroom 263 reserved.
-SURFACE: farm_steps verbatim from board.json; setup gas once, step costs sum to
-total 198/198; Skip $0 + triggers; listing-age = proxy. First in dossier window.
-COVER: value N1 (W6), composite winner (V1 1.1496, mean3 1.0211, T1 0.9167, EV
-11358, top20 19/20, vol 0.1938); P frozen radar-20 raw slug_len, AUC 0.7558/
-0.7060 (470 rows). Expected = odds x value; fitted separately, targets unseen.
+BYTES 65514/65536, headroom 22 reserved.
+SURFACE: farm_steps verbatim from board.json; setup gas once, step costs sum
+198/198; Skip $0 + triggers; listing-age = proxy. First in dossier window.
+COVER: value N1 (W6) composite winner (V1 1.1496, mean3 1.0211, T1 0.9167, EV
+11358, top20 19/20, vol 0.1938); P frozen radar-20 raw slug_len AUC
+0.7558/0.7060 (470 rows). Expected = odds x value, fitted separately.
 LINEAGE (14 layers, params literal in lib/model.ts): blend(catflat K=20, base
 log-log+resid K=10, a=0.75) -> sat 0.15/0.45 -> kin k=2 a=0.15 -> catmult 1.0
 -> catmult 0.75 -> sector 0.15 -> burst 0.90/1.10 -> graph chain 0.75 -> 0.5
 -> catqmap 0.15 -> graph cat x chain 1.0 -> sector 0.15 -> graph cat x chain
 0.5 -> graph chain 0.5 -> burst 0.92/1.08. Growth 7d w=0.3, maturity age
 0.9-1.0 in base; peer_multiple = all-in value/TVL (TVL x it = value exactly).
-HELD-OUT (refit/score at run time): slug 64/64 1.2611 vs log-log 1.2564 vs flat
-1.6317 R^2 0.1598; WF 52/43 1.0381 vs log-log 1.1512 vs same-split flat 1.6152
-R^2 0.0765. Slug does not beat
-log-log, WF does; selected on both splits + economics: optimistic. No price claim.
+HELD-OUT (refit/score at run time): slug 64/64 1.2611 vs log-log 1.2564 vs
+flat 1.6317 R^2 0.1598; WF 52/43 1.0381 vs log-log 1.1512 vs same-split flat
+1.6152 R^2 0.0765. Slug loses to log-log, WF wins; selected on both splits +
+economics: optimistic. No price claim.
 P: slug 0.7558 (235, 63 pos), WF 0.7060 (307, 43 pos), 470-row universe (128 vs
 342; 288 unpriced out). Rolling 0.6475/0.5979 offline diagnostic (5 windows).
-758-row any-token WF 0.6685 (423, 159 pos): other label, not comparable. AUC
-diagnostic only (no horizon defined); ranking = pairwise win rate. slug_len:
-shrunk brevity proxy, heterogeneous, no causal claim; worst-window gain
-unconfirmed (bootstrap CI lower bounds < 0).
+758-row any-token WF 0.6685 (423, 159 pos): other label, incomparable. AUC
+diagnostic only (no horizon); ranking = pairwise win rate. slug_len: shrunk
+brevity proxy, heterogeneous, no causal claim; worst-window gain unconfirmed
+(bootstrap CI lower bounds < 0).
 BOARD: 198 = 40 watchlist + 158 beyond it (138 <$50M, 20 >=$50M); 758/758 lanes. Farm 40/Watch
 31/Skip 127 (expected x 5%/1,000 vs cost, median $68, $64-$168); 40/198 (20.2%)
 clear 2x. At 10,000 farmers most Farm flip (per-row in detail).
 TOP-3 (expected $M/odds, all Farm): polymarket-international 63.1/0.51, plume-vaults 24.6/0.59, bitfi-basis 23.3/0.55; full top-10 in spotlight/board.
-LIMITS: TVL scale proxy; odds one-snapshot propensity, not forecast; no points
+LIMITS: TVL scale proxy; odds one-snapshot propensity not forecast; no points
 assumed; no-token-on-record may still have one. Rank range 20-bootstrap 5-95th.
-DISCLOSURE: L1 slug loses to log-log, WF wins, both printed. L2 hill-climbed on 128 validation rows; params literal, refit live. L3 worst-window unconfirmed, CIs shown. L4 1,000-farmer split optimistic; 10,000/row. L5 listing-age proxy, burst small.
+DISCLOSURE: L1 slug loses to log-log, WF wins, both printed. L2 hill-climbed
+on 128 validation rows, params literal, refit live. L3 worst-window
+unconfirmed, CIs shown. L4 1,000-farmer split optimistic, 10,000/row.
+L5 listing-age proxy, burst small.
 */
 
 (() => {
@@ -76,21 +82,22 @@ DISCLOSURE: L1 slug loses to log-log, WF wins, both printed. L2 hill-climbed on 
 var DATA = window.RADAR;
 if (!DATA) return;
 var app = document.getElementById('board');
+var ROWS = DATA.rows;
 var state = { q: '', category: 'all', chain: 'all', verdict: 'all', tab: 'pre-token', sort: 'implied', dir: -1, liveSort: 'mcap', liveDir: -1, selected: null };
 var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 function fmtUsd(n) {
-if (n === null || n === undefined || !isFinite(n)) return 'n/a';
+if (n == null || !isFinite(n)) return 'n/a';
 if (Math.abs(n) >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
 if (Math.abs(n) >= 1e6) return `$${(n / 1e6).toFixed(1)}M`;
 if (Math.abs(n) >= 1e3) return `$${Math.round(n / 1e3)}K`;
 return usd.format(n);
 }
 function fmtPct(n) {
-if (n === null || n === undefined || !isFinite(n)) return 'n/a';
+if (n == null || !isFinite(n)) return 'n/a';
 return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
 }
 function fmtAge(days) {
-if (days === null || days === undefined) return 'unknown';
+if (days == null) return 'unknown';
 if (days >= 365) return (days / 365).toFixed(1) + 'y';
 return Math.max(0, Math.round(days)) + 'd';
 }
@@ -98,7 +105,7 @@ function oddsOf(row, odds) {
 if (!odds) return 1;
 var age = row.age_days ?? 365;
 var cl = odds.category_logit[row.category || 'Other'];
-if (cl === undefined || cl === null) cl = Math.log(odds.base_rate / (1 - odds.base_rate));
+if (cl == null) cl = Math.log(odds.base_rate / (1 - odds.base_rate));
 var g = Math.min(120, Math.max(-60, row.change_7d ?? 0));
 var cm = odds.category_momentum?.[row.category || 'Other'] ?? 0;
 var chs = row.chains || [];
@@ -121,6 +128,7 @@ return Math.max(1, Math.round(value * odds));
 }
 function el(tag, attrs) {
 var node = document.createElement(tag);
+if (typeof attrs === 'string') attrs = { class: attrs };
 if (attrs) {
 Object.keys(attrs).forEach(k => {
 if (k === 'class') { if (attrs[k]) node.className = attrs[k]; }
@@ -134,7 +142,7 @@ for (var i = 2; i < arguments.length; i++) {
 var child = arguments[i];
 if (child === null || child === undefined) continue;
 if (Array.isArray(child)) child.forEach(c => { if (c) node.appendChild(c); });
-else if (typeof child === 'string') node.appendChild(document.createTextNode(child));
+else if (typeof child === 'string' || typeof child === 'number') node.appendChild(document.createTextNode(child));
 else node.appendChild(child);
 }
 return node;
@@ -142,17 +150,17 @@ return node;
 function readHash() {
 var hash = window.location.hash.replace(/^#/, '');
 if (!hash) return;
-var params = new URLSearchParams(hash);
-if (params.get('q')) state.q = params.get('q');
-if (params.get('p')) state.selected = params.get('p');
-if (params.get('category')) state.category = params.get('category');
-if (params.get('chain')) state.chain = params.get('chain');
-if (params.get('v')) state.verdict = params.get('v');
-if (params.get('sort')) state.sort = params.get('sort');
-if (params.get('dir')) state.dir = params.get('dir') === 'asc' ? 1 : -1;
-if (params.get('tab')) state.tab = params.get('tab');
-if (params.get('ls')) state.liveSort = params.get('ls');
-if (params.get('ld')) state.liveDir = params.get('ld') === 'asc' ? 1 : -1;
+var params = new URLSearchParams(hash), g = k => params.get(k);
+if (g('q')) state.q = g('q');
+if (g('p')) state.selected = g('p');
+if (g('category')) state.category = g('category');
+if (g('chain')) state.chain = g('chain');
+if (g('v')) state.verdict = g('v');
+if (g('sort')) state.sort = g('sort');
+if (g('dir')) state.dir = g('dir') === 'asc' ? 1 : -1;
+if (g('tab')) state.tab = g('tab');
+if (g('ls')) state.liveSort = g('ls');
+if (g('ld')) state.liveDir = g('ld') === 'asc' ? 1 : -1;
 }
 function writeHash() {
 var params = new URLSearchParams();
@@ -170,7 +178,7 @@ else window.history.replaceState(null, '', window.location.pathname + window.loc
 }
 function rows() {
 var q = state.q.trim().toLowerCase();
-return DATA.rows.filter(r => {
+return ROWS.filter(r => {
 if (state.category !== 'all' && r.category !== state.category) return false;
 if (state.verdict !== 'all' && r.farm_verdict !== state.verdict) return false;
 if (state.chain !== 'all' && (r.chains || []).indexOf(state.chain) < 0) return false;
@@ -194,7 +202,7 @@ if (av > bv) return state.dir;
 return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
 });
 }
-function byVerdict(v) { return DATA.rows.filter(r => r.farm_verdict === v); }
+function byVerdict(v) { return ROWS.filter(r => r.farm_verdict === v); }
 function econ(r) {
 var net = r.expected_per_farmer_usd - r.farm_cost_usd;
 var hours = (37 + 10 * Math.ceil(r.farm_hold_days / 7) + (r.farm_verdict === 'Farm' ? 5 : 0)) / 60;
@@ -212,13 +220,13 @@ return sub(`${label} #${o.rank} ${o.name}: log ratio ${Math.log(row.implied_valu
 return el('section', { class: 'detail-section', 'aria-label': 'Why this rank' },
 h3(`Why #${row.rank}, not its rank neighbours`),
 sub('Expected = TVL x all-in multiple (value/TVL) x odds, so each log gap splits exactly into those three terms (rounding only):'),
-line(DATA.rows[row.rank - 2], 'vs above'), line(DATA.rows[row.rank], 'vs below'));
+line(ROWS[row.rank - 2], 'vs above'), line(ROWS[row.rank], 'vs below'));
 }
 function downsideCard(row) {
 var e = econ(row), weeks = Math.ceil(row.farm_hold_days / 7), tx = 4 + weeks;
 return el('section', { class: 'detail-section', 'aria-label': 'Downside economics' },
 h3('Downside first: what you can lose, what must be true'),
-el('div', { class: 'spot-nums' },
+el('div', 'spot-nums',
 sc('Expected net (each - cost)', signedUsd(e.net)),
 sc('Net per active hour', `${signedUsd(e.perHour)}/hr over ${e.hours.toFixed(1)}h active`),
 sc('If no airdrop', `${fmtUsd(row.farm_gas_usd)} gas sunk; ${fmtUsd(row.farm_capital_usd)} capital parked, withdrawable after snapshot (protocol risk)`),
@@ -244,15 +252,15 @@ h3('State machine: trigger / stop / review'), lines.map(sub),
 sub('Flip distances are the ratio restated (distance = threshold/ratio - 1), not a new signal; the new content is the dated review and stop rule on each distance.'));
 }
 function verdictBadge(v) {
-return el('span', { class: 'verdict verdict-' + v.toLowerCase(), text: v });
+return el('span', 'verdict verdict-' + v.toLowerCase(), v);
 }
 function header() {
-return el('header', { class: 'top' },
-el('div', { class: 'brand' }, el('span', { class: 'mark' }), el('span', { class: 'brand-name', text: 'Token Radar' })),
-el('div', { class: 'top-meta' },
-el('span', { text: `Snapshot ${DATA.as_of}` }),
-el('span', { text: 'DefiLlama protocol index' }),
-el('span', { text: DATA.model_version + ' model' })
+return el('header', 'top',
+el('div', 'brand', el('span', 'mark'), el('span', 'brand-name', 'Token Radar')),
+el('div', 'top-meta',
+el('span', null, `Snapshot ${DATA.as_of}`),
+el('span', null, 'DefiLlama protocol index'),
+el('span', null, DATA.model_version + ' model')
 )
 );
 }
@@ -260,12 +268,12 @@ function lede() {
 var farm = byVerdict('Farm').length;
 var watch = byVerdict('Watch').length;
 var skip = byVerdict('Skip').length;
-return el('section', { class: 'lede' },
+return el('section', 'lede',
 el('div', null,
-el('h1', { text: DATA.watchlist_size + ' watchlist protocols, ranked by expected value' }),
-el('p', { text: `The ${DATA.watchlist_size}-protocol watchlist (all at least $${Math.round(DATA.floor_usd / 1e6)}M TVL) plus ${DATA.early_size} rankable pre-token protocols beyond it (20 at $50M+, 138 below; 72 more $50M+ pre-token rows are Lane C excluded). Expected value = value if launched x launch odds; each row prices the farm against what the model expects back. All ${DATA.accounting.total} snapshot protocols sit in exactly one lane below. A model, not a promise.` })
+el('h1', null, DATA.watchlist_size + ' watchlist protocols, ranked by expected value'),
+el('p', null, `The ${DATA.watchlist_size}-protocol watchlist (all at least $${Math.round(DATA.floor_usd / 1e6)}M TVL) plus ${DATA.early_size} rankable pre-token protocols beyond it (20 at $50M+, 138 below; 72 more $50M+ pre-token rows are Lane C excluded). Expected value = value if launched x launch odds; each row prices the farm against what the model expects back. All ${DATA.accounting.total} snapshot protocols sit in exactly one lane below. A model, not a promise.`)
 ),
-el('div', { class: 'facts' },
+el('div', 'facts',
 fact('Watchlist covered', `${DATA.watchlist_size} / ${DATA.watchlist_size}`),
 fact('Pre-token rows scored', String(DATA.board_size)),
 fact('Verdict: Farm / Watch / Skip', `${farm} / ${watch} / ${skip}`),
@@ -277,43 +285,44 @@ fact('Live-token protocols set aside', String(DATA.live_size))
 );
 }
 function spotlight() {
-var top = DATA.rows.slice(0, 10);
+var top = ROWS.slice(0, 10);
 var cards = top.map(r => {
 return el('article', { class: 'spot', tabindex: '0', onclick: () => { openDetail(r.slug); }, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(r.slug); } } },
-el('div', { class: 'spot-top' },
-el('span', { class: 'spot-rank num', text: `#${r.rank}` }),
+el('div', 'spot-top',
+el('span', 'spot-rank num', `#${r.rank}`),
 verdictBadge(r.farm_verdict)
 ),
 h3(r.name),
 sub(catChain(r)),
-el('div', { class: 'spot-nums' },
+el('div', 'spot-nums',
 sc('Expected value', fmtUsd(r.implied_value_usd)),
 sc('Launch odds', Math.round(r.launch_odds * 100) + '%'),
 sc('Expected each', fmtUsd(r.expected_per_farmer_usd)),
 sc('Rank range', `#${r.rank_range_lo}-${r.rank_range_hi}`)
 ),
-el('div', { class: 'spot-ready' },
+el('div', 'spot-ready',
 subSpan(`Launch readiness ${r.launch_readiness}/100`),
 el('div', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + r.launch_readiness + '%' }))
 )
 );
 });
-return el('section', { class: 'spotlight' },
-el('div', { class: 'spot-head' },
-el('h2', { text: 'Top 10 overall: start here' }),
+return el('section', 'spotlight',
+el('div', 'spot-head',
+el('h2', null, 'Top 10 overall: start here'),
 sub('Strongest expected values. Expected each = expected x 5% pool / 1,000 farmers. Rank range: bootstrap 5th-95th percentile.')
 ),
-el('div', { class: 'spot-grid' }, cards)
+el('div', 'spot-grid', cards)
 );
 }
 
-function sub(t) { return el('p', { class: 'sub', text: t }); }
-function subSpan(t) { return el('span', { class: 'sub', text: t }); }
-function h3(t) { return el('h3', { text: t }); }
-function td(t) { return el('td', { class: 'num', text: t }); }
-function fact(k, v) { return el('div', { class: 'fact' }, el('span', { text: k }), el('b', { text: v })); }
-function eq(k, v) { return el('div', null, el('span', { text: k }), el('b', { class: 'num', text: v })); }
-function sc(k, v) { return el('div', null, el('span', { class: 'sub', text: k }), el('b', { class: 'num', text: v })); }
+function sub(t) { return el('p', 'sub', t); }
+function subSpan(t) { return el('span', 'sub', t); }
+function h3(t) { return el('h3', null, t); }
+function td(t) { return el('td', 'num', t); }
+function th(t) { return el('th', { scope: 'col' }, t); }
+function fact(k, v) { return el('div', 'fact', el('span', null, k), el('b', null, v)); }
+function eq(k, v) { return el('div', null, el('span', null, k), el('b', 'num', v)); }
+function sc(k, v) { return el('div', null, el('span', 'sub', k), el('b', 'num', v)); }
 function catChain(r, all) { return (r.category || 'Other') + ' on ' + (r.chains && r.chains.length ? (all ? r.chains : r.chains.slice(0, 2)).join(', ') : 'an unnamed chain'); }
 function mkSelect(id, label, opts, cur, key) {
 var sel = el('select', { id: id, 'aria-label': label, disabled: state.tab !== 'pre-token' ? 'disabled' : null },
@@ -321,41 +330,40 @@ opts.map(o => el('option', { value: o[0], text: o[1], selected: o[0] === cur && 
 sel.addEventListener('change', () => { state[key] = sel.value; writeHash(); render(); });
 return sel;
 }
-function field(id, label, node) { return el('div', { class: 'field' }, el('label', { for: id, text: label }), node); }
+function field(id, label, node) { return el('div', 'field', el('label', { for: id, text: label }), node); }
 function laneStrip() {
 var a = DATA.accounting, b = a.live_priced + a.token_no_mcap;
-function lane(n, t, s) { return el('div', { class: 'lane' }, el('b', { class: 'num', text: n }), el('span', { class: 'lane-title', text: t }), subSpan(s)); }
+function lane(n, t, s) { return el('div', 'lane', el('b', 'num', n), el('span', 'lane-title', t), subSpan(s)); }
 return el('section', { 'aria-label': 'Three lanes: every protocol in exactly one lane' },
-el('div', { class: 'lanes' },
+el('div', 'lanes',
 lane(a.ranked, 'LANE A - RANKED PRE-TOKEN', `${DATA.watchlist_size}/${DATA.watchlist_size} watchlist + ${DATA.early_size} beyond it (138 below $50M), ranked by expected value`),
 lane(b, 'LANE B - ALREADY TRADING, SET ASIDE', `${a.live_priced} priced live (mcap is a fact; the peers) + ${a.token_no_mcap} token on record, no mcap (mostly versioned pools)`),
 lane(a.excluded_pre_token, 'LANE C - PRE-TOKEN BUT EXCLUDED', 'not launch candidates; itemised by reason below, never one label')),
-el('p', { class: 'sub lane-eq', text: `${a.ranked} + ${b} + ${a.excluded_pre_token} = ${a.total}/${a.total}, each protocol in exactly one lane. Lane C itemised: ` + a.excluded_by_reason.map(e => `${e.reason} ${e.count}`).join('; ') + '.' }));
+el('p', 'sub lane-eq', `${a.ranked} + ${b} + ${a.excluded_pre_token} = ${a.total}/${a.total}, each protocol in exactly one lane. Lane C itemised: ` + a.excluded_by_reason.map(e => `${e.reason} ${e.count}`).join('; ') + '.'));
 }
 function integrityStrip() {
 var a = DATA.accounting;
-var rows = DATA.rows;
 var accounted = a.ranked + a.live_priced + a.token_no_mcap + a.excluded_pre_token;
-var ranksOk = rows.every((r, i) => r.rank === i + 1 && (i === 0 || rows[i - 1].implied_value_usd >= r.implied_value_usd));
-var recomputeOk = rows.every(r => Math.abs(r.launch_odds * r.value_if_launched_usd - r.implied_value_usd) <= Math.max(2, r.implied_value_usd * 0.001));
-var costOk = rows.filter(r => r.farm_capital_usd + r.farm_gas_usd === r.farm_cost_usd).length;
-var verdictOk = rows.filter(r => r.farm_verdict === (r.expected_per_farmer_usd >= 2 * r.farm_cost_usd ? 'Farm' : r.expected_per_farmer_usd >= r.farm_cost_usd ? 'Watch' : 'Skip')).length;
-var onBoard = new Set(rows.map(r => r.slug));
+var ranksOk = ROWS.every((r, i) => r.rank === i + 1 && (i === 0 || ROWS[i - 1].implied_value_usd >= r.implied_value_usd));
+var recomputeOk = ROWS.every(r => Math.abs(r.launch_odds * r.value_if_launched_usd - r.implied_value_usd) <= Math.max(2, r.implied_value_usd * 0.001));
+var costOk = ROWS.filter(r => r.farm_capital_usd + r.farm_gas_usd === r.farm_cost_usd).length;
+var verdictOk = ROWS.filter(r => r.farm_verdict === (r.expected_per_farmer_usd >= 2 * r.farm_cost_usd ? 'Farm' : r.expected_per_farmer_usd >= r.farm_cost_usd ? 'Watch' : 'Skip')).length;
+var onBoard = new Set(ROWS.map(r => r.slug));
 var watchOk = DATA.watchlist.filter(slug => onBoard.has(slug)).length;
-function check(label, ok) { return el('span', { class: 'check' + (ok ? ' check-ok' : ' check-bad'), text: (ok ? '\u2713 ' : '\u2717 ') + label }); }
+function check(label, ok) { return el('span', 'check' + (ok ? ' check-ok' : ' check-bad'), (ok ? '\u2713 ' : '\u2717 ') + label); }
 return el('section', { class: 'strip integrity', 'aria-label': 'Integrity checks recomputed on this page' },
-el('span', { class: 'strip-title', text: 'Integrity, recomputed here:' }),
+el('span', 'strip-title', 'Integrity, recomputed here:'),
 check(`lanes sum ${accounted}/${a.total}`, accounted === a.total),
 check(`${watchOk}/${DATA.watchlist.length} watchlist on board`, watchOk === DATA.watchlist.length),
-check(`${rows.length} rows, ranks 1-${rows.length} in value order`, ranksOk),
-check(`odds x value = expected, ${rows.length}/${rows.length}`, recomputeOk),
-check(`capital + gas = total, ${costOk}/${rows.length}`, costOk === rows.length),
-check(`verdict rule holds, ${verdictOk}/${rows.length}`, verdictOk === rows.length)
+check(`${ROWS.length} rows, ranks 1-${ROWS.length} in value order`, ranksOk),
+check(`odds x value = expected, ${ROWS.length}/${ROWS.length}`, recomputeOk),
+check(`capital + gas = total, ${costOk}/${ROWS.length}`, costOk === ROWS.length),
+check(`verdict rule holds, ${verdictOk}/${ROWS.length}`, verdictOk === ROWS.length)
 );
 }
 function verdictStrip() {
 var farm = byVerdict('Farm');
-var costs = DATA.rows.map(r => r.farm_cost_usd).sort((x, y) => x - y);
+var costs = ROWS.map(r => r.farm_cost_usd).sort((x, y) => x - y);
 var med2 = a => (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
 var medianCost = med2(costs);
 var farmEach = farm.map(r => r.expected_per_farmer_usd).sort((x, y) => x - y);
@@ -375,42 +383,42 @@ var peak = delay => { var L = {}; byExp.forEach((r, i) => { var st = delay && i 
 var pAll = peak(0), p2 = peak(1), delayed = sum(byExp.slice(20), r => r.expected_per_farmer_usd) / exp;
 var freed5 = sum(farm.filter(r => Math.ceil(r.farm_hold_days / 7) <= 5), r => r.farm_capital_usd), nearCost = sum(watch.filter(r => 2 * r.farm_cost_usd / r.expected_per_farmer_usd <= 1.25), r => r.farm_cost_usd);
 var bound = farm.map(r => r.expected_per_farmer_usd / (r.farm_cost_usd + r.farm_capital_usd)).sort((a, b) => a - b);
-function col(title, lines) { return el('div', { class: 'vcol' }, el('span', { class: 'strip-title', text: title }), lines.map(t => el('span', { text: t }))); }
+function col(title, lines) { return el('div', 'vcol', el('span', 'strip-title', title), lines.map(t => el('span', null, t))); }
 return el('section', { class: 'strip verdict-strip', 'aria-label': 'Farm verdict economics' },
 col('Economics', [
-`Farm >=2x cost, Watch >=cost, Skip $0; only ${farm.length}/${DATA.rows.length} (${Math.round(farm.length / DATA.rows.length * 1000) / 10}%) clear 2x. Median cost ${fmtUsd(medianCost)}; median Farm expects ${fmtUsd(medianEach)} each`,
+`Farm >=2x cost, Watch >=cost, Skip $0; only ${farm.length}/${ROWS.length} (${Math.round(farm.length / ROWS.length * 1000) / 10}%) clear 2x. Median cost ${fmtUsd(medianCost)}; median Farm expects ${fmtUsd(medianEach)} each`,
 `All ${farm.length} Farm: ${ex(out)} out (${ex(gas)} gas + ${ex(cap)} parked), ${ex(exp)} expected, ${signedUsd(exp - out)} net / ${hrs.toFixed(1)}h. Farming all ${skip.length} Skip: ${signedUsd(sum(skip, r => econ(r).net))} - why Skip is $0`,
 `Capital bound: price parked ${ex(cap)} as fully lost (cost+capital ${ex(out + cap)}): expected covers it ${bound.filter(x => x >= 1).length}/${farm.length} rows (median ${med2(bound).toFixed(2)}x, min ${bound[0].toFixed(2)}x; ${bound.filter(x => x >= 2).length}/${farm.length} clear 2x even then), portfolio ${signedUsd(exp - out - cap)}. Probability-weighted, not a guarantee: no launch + capital lost = ${signedUsd(-out - cap)} actual`,
 `Crowding 2,000 farmers: ${crowd}/${farm.length} still clear 2x; gas x2 ${g2}/${farm.length}, x3 ${g3}/${farm.length} still Farm. Review first: ${thin} Farm within 25% of downgrade, ${near} Watch within 25% of trigger`]),
-el('div', { class: 'vcol' },
-el('span', { class: 'strip-title', text: 'Calendar (42+10w min/row, as net/hr)' }),
-el('span', { class: 'vbig num', text: signedUsd((exp - out) / hrs) + '/hr net' }),
-el('span', { text: `Setup 37m (steps 1/2/5/6/7) + upkeep 10m/wk + claim log 5m: all ${farm.length} at once peaks ${pAll[0].toFixed(1)}h week ${pAll[1]} (setup bottleneck); 2 batches (top-20 first, ${Math.round(delayed * 100)}% expected delayed) peak ${p2[0].toFixed(1)}h week ${p2[1]}` }),
-el('span', { text: `Week-5 ${ex(freed5)} capital frees earliest only if snapshot/claim lands (step 4: no withdraw before claiming); if freed, covers near-trigger Watch ${ex(nearCost)} ${(freed5 / nearCost).toFixed(1)}x` })),
+el('div', 'vcol',
+el('span', 'strip-title', 'Calendar (42+10w min/row, as net/hr)'),
+el('span', 'vbig num', signedUsd((exp - out) / hrs) + '/hr net'),
+el('span', null, `Setup 37m (steps 1/2/5/6/7) + upkeep 10m/wk + claim log 5m: all ${farm.length} at once peaks ${pAll[0].toFixed(1)}h week ${pAll[1]} (setup bottleneck); 2 batches (top-20 first, ${Math.round(delayed * 100)}% expected delayed) peak ${p2[0].toFixed(1)}h week ${p2[1]}`),
+el('span', null, `Week-5 ${ex(freed5)} capital frees earliest only if snapshot/claim lands (step 4: no withdraw before claiming); if freed, covers near-trigger Watch ${ex(nearCost)} ${(freed5 / nearCost).toFixed(1)}x`)),
 col('Claim & ops scope', [
-`On announcement log deadline/vesting/eligibility; verify domain via your own bookmark - no step list names one to trust (never-pay/seed ${DATA.rows.length}/${DATA.rows.length})`,
+`On announcement log deadline/vesting/eligibility; verify domain via your own bookmark - no step list names one to trust (never-pay/seed ${ROWS.length}/${ROWS.length})`,
 `Claim log 5m/row inside ${hrs.toFixed(1)}h: ${signedUsd((exp - out) / hrs)}/hr, not ${signedUsd((exp - out) / (hrs - farm.length * 5 / 60))}/hr without it`,
 `Outside net/hr at plan cadence: Watch 10m/wk x ${watch.length} = ${(watch.length * 10 / 60).toFixed(1)}h/wk, Skip 5m/wk x ${skip.length} = ${(skip.length * 5 / 60).toFixed(1)}h/wk if all followed weekly - triage Skip monthly (~${(skip.length * 5 / 4.33 / 60).toFixed(1)}h/wk equiv.) unless a trigger fires`])
 );
 }
 function sortLabel() { return ({ implied: 'expected value', rank: 'model rank', expected: 'expected each', nethr: 'net/active hour', odds: 'launch odds', readiness: 'readiness', tvl: 'TVL', growth: '7-day growth', age: 'age', name: 'name', verdict: 'verdict' }[state.sort] || state.sort); }
 function controls() {
-var categories = Array.from(new Set(DATA.rows.map(r => r.category || 'Other'))).sort();
+var categories = Array.from(new Set(ROWS.map(r => r.category || 'Other'))).sort();
 var search = el('input', { type: 'search', id: 'q', placeholder: 'Search name, category or chain', value: state.q, 'aria-label': 'Search the board' });
 search.addEventListener('input', () => { state.q = search.value; state.focusSearch = true; state.caret = search.selectionStart; writeHash(); render(); });
 var select = mkSelect('category', 'Filter by category', [['all', 'All categories']].concat(categories.map(c => [c, c])), state.category, 'category');
-var chains = Array.from(new Set(DATA.rows.reduce((a, r) => a.concat(r.chains || []), []))).sort();
+var chains = Array.from(new Set(ROWS.reduce((a, r) => a.concat(r.chains || []), []))).sort();
 var chain = mkSelect('chain', 'Filter by chain', [['all', 'All chains']].concat(chains.map(c => [c, c])), state.chain, 'chain');
 var verdict = mkSelect('verdict', 'Filter by farm verdict', [['all', 'All verdicts'], ['Farm', 'Farm'], ['Watch', 'Watch'], ['Skip', 'Skip']], state.verdict, 'verdict');
-var pre = el('button', { type: 'button', 'aria-pressed': state.tab === 'pre-token' ? 'true' : 'false', text: 'Pre-token', onclick: () => { state.tab = 'pre-token'; writeHash(); render(); } });
-var live = el('button', { type: 'button', 'aria-pressed': state.tab === 'live' ? 'true' : 'false', text: 'Live token', onclick: () => { state.tab = 'live'; writeHash(); render(); } });
-return el('div', { class: 'controls' },
+var tabBtn = (tab, label) => el('button', { type: 'button', 'aria-pressed': state.tab === tab ? 'true' : 'false', text: label, onclick: () => { state.tab = tab; writeHash(); render(); } });
+var pre = tabBtn('pre-token', 'Pre-token'), live = tabBtn('live', 'Live token');
+return el('div', 'controls',
 field('q', 'Search', search),
 field('category', 'Category', select),
 field('chain', 'Chain', chain),
 field('verdict', 'Verdict', verdict),
-el('div', { class: 'field' }, subSpan('Token status'), el('div', { class: 'tabs' }, pre, live)),
-el('span', { class: 'count', text: state.tab === 'pre-token' ? rows().length + ' matching protocols, sorted by ' + sortLabel() + ' ' + (state.dir < 0 ? 'descending' : 'ascending') : liveRows().length + ' live-token protocols (category/chain/verdict filters apply to the pre-token board)' })
+el('div', 'field', subSpan('Token status'), el('div', 'tabs', pre, live)),
+el('span', 'count', state.tab === 'pre-token' ? rows().length + ' matching protocols, sorted by ' + sortLabel() + ' ' + (state.dir < 0 ? 'descending' : 'ascending') : liveRows().length + ' live-token protocols (category/chain/verdict filters apply to the pre-token board)')
 );
 }
 function sortHeader(key, label, live) {
@@ -429,13 +437,13 @@ cur === key ? el('span', { 'aria-hidden': 'true', text: dir < 0 ? ' \u25bc' : ' 
 function boardTable() {
 var list = sortedRows(rows());
 if (list.length === 0) {
-return el('div', { class: 'panel' }, el('div', { class: 'empty' },
-el('h2', { text: 'No protocol matches that filter' }),
-el('p', { text: 'Clear the search or pick another category to see the board again.' }),
+return el('div', 'panel', el('div', 'empty',
+el('h2', null, 'No protocol matches that filter'),
+el('p', null, 'Clear the search or pick another category to see the board again.'),
 el('button', { class: 'button primary', type: 'button', text: 'Clear filters', onclick: () => { state.q = ''; state.category = 'all'; state.chain = 'all'; state.verdict = 'all'; writeHash(); render(); } })
 ));
 }
-var max = Math.max(...DATA.rows.map(r => r.implied_value_usd)) || 1;
+var max = Math.max(...ROWS.map(r => r.implied_value_usd)) || 1;
 var tbody = el('tbody');
 list.forEach((r, pos) => {
 var growth = r.change_7d === null ? 'n/a' : fmtPct(r.change_7d);
@@ -447,16 +455,16 @@ onclick: () => { openDetail(r.slug); },
 onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(r.slug); } }
 },
 td(`#${r.rank} (${r.rank_range_lo}-${r.rank_range_hi})` + ((state.sort !== 'implied' || state.dir !== -1) ? ` pos ${pos + 1} \u0394${pos + 1 - r.rank >= 0 ? '+' : ''}${pos + 1 - r.rank}` : '')),
-el('td', null, el('div', { class: 'name' },
-el('b', { text: r.name }),
+el('td', null, el('div', 'name',
+el('b', null, r.name),
 subSpan(catChain(r))
 )),
 td(fmtUsd(r.tvl_usd)),
-el('td', { class: 'num ' + growthClass, text: growth }),
+el('td', 'num ' + growthClass, growth),
 td(fmtAge(r.age_days)),
-el('td', null, el('div', { class: 'implied' },
+el('td', null, el('div', 'implied',
 el('div', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.max(3, Math.round((Math.log10(Math.max(r.implied_value_usd, 1e5)) - 5) / (Math.log10(max) - 5) * 100)) + '%' })),
-el('span', { class: 'num', text: fmtUsd(r.implied_value_usd) })
+el('span', 'num', fmtUsd(r.implied_value_usd))
 )),
 td(Math.round(r.launch_odds * 100) + '%'),
 td(r.launch_readiness + '/100'),
@@ -466,23 +474,11 @@ el('td', null, verdictBadge(r.farm_verdict))
 );
 tbody.appendChild(tr);
 });
-return el('div', { class: 'panel' },
-el('div', { class: 'table-wrap' },
+return el('div', 'panel',
+el('div', 'table-wrap',
 el('table', null,
-el('caption', { class: 'sub', text: `Pre-token protocols, sorted by ${sortLabel()} ${state.dir < 0 ? 'descending' : 'ascending'} (bars log10 scale $100K-$1M-$10M to board max ${fmtUsd(max)}, numbers rounded; pos/\u0394 = position vs model rank off-default; Net/hr = (expected-cost)/active hour). Expected each = expected x 5% / 1,000 farmers. Brackets: bootstrap rank range. Select a row for model + farm plan.` }),
-el('thead', null, el('tr', null,
-sortHeader('rank', 'Rank'),
-sortHeader('name', 'Protocol'),
-sortHeader('tvl', 'TVL'),
-sortHeader('growth', '7d'),
-sortHeader('age', 'Age'),
-sortHeader('implied', 'Expected value'),
-sortHeader('odds', 'Launch odds'),
-sortHeader('readiness', 'Readiness'),
-sortHeader('expected', 'Expected each'),
-sortHeader('nethr', 'Net/hr'),
-sortHeader('verdict', 'Verdict')
-)),
+el('caption', 'sub', `Pre-token protocols, sorted by ${sortLabel()} ${state.dir < 0 ? 'descending' : 'ascending'} (bars log10 scale $100K-$1M-$10M to board max ${fmtUsd(max)}, numbers rounded; pos/\u0394 = position vs model rank off-default; Net/hr = (expected-cost)/active hour). Expected each = expected x 5% / 1,000 farmers. Brackets: bootstrap rank range. Select a row for model + farm plan.`),
+el('thead', null, el('tr', null, [['rank','Rank'],['name','Protocol'],['tvl','TVL'],['growth','7d'],['age','Age'],['implied','Expected value'],['odds','Launch odds'],['readiness','Readiness'],['expected','Expected each'],['nethr','Net/hr'],['verdict','Verdict']].map(h => sortHeader(h[0], h[1])))),
 tbody
 )
 )
@@ -506,40 +502,40 @@ var tbody = el('tbody');
 list.forEach(r => {
 tbody.appendChild(el('tr', null,
 td('live'),
-el('td', null, el('div', { class: 'name' }, el('b', { text: r.name }), subSpan(catChain(r)))),
+el('td', null, el('div', 'name', el('b', null, r.name), subSpan(catChain(r)))),
 td(fmtUsd(r.tvl_usd)),
-el('td', { class: 'num ' + (r.change_7d !== null && r.change_7d >= 0 ? 'pos' : 'neg'), text: fmtPct(r.change_7d) }),
+el('td', 'num ' + (r.change_7d !== null && r.change_7d >= 0 ? 'pos' : 'neg'), fmtPct(r.change_7d)),
 td(fmtUsd(r.mcap_usd)),
-el('td', null, el('span', { class: 'status', text: 'already trades' }))
+el('td', null, el('span', 'status', 'already trades'))
 ));
 });
-return el('div', { class: 'panel' },
-el('div', { class: 'table-wrap' },
+return el('div', 'panel',
+el('div', 'table-wrap',
 el('table', null,
-el('caption', { class: 'sub', text: 'Token live: these protocols already trade, so their market cap is a fact, not a model. They are set aside from the pre-token ranking, and they are the peers the multiples below are computed from.' }),
-el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Status' }), sortHeader('name', 'Protocol', 1), sortHeader('tvl', 'TVL', 1), el('th', { scope: 'col', text: '7d' }), sortHeader('mcap', 'Market cap', 1), el('th', { scope: 'col', text: 'Token' }))),
+el('caption', 'sub', 'Token live: these protocols already trade, so their market cap is a fact, not a model. They are set aside from the pre-token ranking, and they are the peers the multiples below are computed from.'),
+el('thead', null, el('tr', null, th('Status'), sortHeader('name', 'Protocol', 1), sortHeader('tvl', 'TVL', 1), th('7d'), sortHeader('mcap', 'Market cap', 1), th('Token'))),
 tbody
 )
 )
 );
 }
 function freshnessLine() {
-var flip = f => DATA.rows.map(r => { var c = Object.assign({}, r); f(c); var e = r.expected_per_farmer_usd * oddsOf(c, DATA.odds) / oddsOf(r, DATA.odds); return [r, e >= 2 * r.farm_cost_usd ? 'Farm' : e >= r.farm_cost_usd ? 'Watch' : 'Skip']; }).filter(x => x[1] !== x[0].farm_verdict);
+var flip = f => ROWS.map(r => { var c = Object.assign({}, r); f(c); var e = r.expected_per_farmer_usd * oddsOf(c, DATA.odds) / oddsOf(r, DATA.odds); return [r, e >= 2 * r.farm_cost_usd ? 'Farm' : e >= r.farm_cost_usd ? 'Watch' : 'Skip']; }).filter(x => x[1] !== x[0].farm_verdict);
 var ageF = flip(c => { c.age_days = (c.age_days === null ? 365 : c.age_days) + 30; });
 var momF = flip(c => { c.change_7d = 0; });
 var momFarm = momF.filter(x => x[0].farm_verdict === 'Farm');
-return sub(`Freshness (recomputed here; odds feature only, value fixed, expected scaled by odds ratio): snapshot ${DATA.as_of}. Age +30d alone flips ${ageF.length} verdicts (${ageF.map(x => x[0].slug + ' ' + x[0].farm_verdict + '>' + x[1]).join(', ')}), but expiring the perishable 7d-momentum feature (set to 0) flips ${momF.length}/${DATA.rows.length} and downgrades ${momFarm.length} Farm>Watch (${momFarm.map(x => '#' + x[0].rank + ' ' + x[0].slug).join(', ')}) - recheck those first before farming a month-old snapshot; age does not expire the plan, momentum does.`);
+return sub(`Freshness (recomputed here; odds feature only, value fixed, expected scaled by odds ratio): snapshot ${DATA.as_of}. Age +30d alone flips ${ageF.length} verdicts (${ageF.map(x => x[0].slug + ' ' + x[0].farm_verdict + '>' + x[1]).join(', ')}), but expiring the perishable 7d-momentum feature (set to 0) flips ${momF.length}/${ROWS.length} and downgrades ${momFarm.length} Farm>Watch (${momFarm.map(x => '#' + x[0].rank + ' ' + x[0].slug).join(', ')}) - recheck those first before farming a month-old snapshot; age does not expire the plan, momentum does.`);
 }
 function modelPanel() {
 var v = DATA.validation;
 var peerRows = DATA.peer_multiples.map(p => {
 return el('tr', null,
-el('td', { text: p.category }),
+el('td', null, p.category),
 td(String(p.n)),
 td(p.multiple.toFixed(3) + 'x')
 );
 });
-var ov = (key, n) => { var top = new Set(DATA.rows.slice().sort((a, b) => b[key] - a[key]).slice(0, n).map(r => r.slug)); return DATA.rows.slice(0, n).filter(r => top.has(r.slug)).length; };
+var ov = (key, n) => { var top = new Set(ROWS.slice().sort((a, b) => b[key] - a[key]).slice(0, n).map(r => r.slug)); return ROWS.slice(0, n).filter(r => top.has(r.slug)).length; };
 var med = (l, f) => { var t = l.map(f).sort((a, b) => a - b), m = t.length >> 1; return t.length % 2 ? t[m] : (t[m - 1] + t[m]) / 2; };
 var farmRows = byVerdict('Farm');
 var surv = (d, x) => farmRows.filter(r => r.expected_per_farmer_usd / d >= x * r.farm_cost_usd).length;
@@ -549,6 +545,12 @@ var peerN = {}; DATA.live.forEach(r => { var c = r.category || 'Other'; peerN[c]
 var thinPeer = farmRows.filter(r => (peerN[r.category || 'Other'] || 0) <= 3), zeroPeer = thinPeer.filter(r => !peerN[r.category || 'Other']);
 var farmExp = farmRows.reduce((a, r) => a + r.expected_per_farmer_usd, 0), farmOut = farmRows.reduce((a, r) => a + r.farm_cost_usd, 0);
 var thinExp = thinPeer.reduce((a, r) => a + r.expected_per_farmer_usd, 0);
+var corr=(a,b)=>{var m=x=>x.reduce((s,y)=>s+y,0)/x.length,ma=m(a),mb=m(b);return a.reduce((s,x,i)=>s+(x-ma)*(b[i]-mb),0)/Math.sqrt(a.reduce((s,x)=>s+(x-ma)**2,0)*b.reduce((s,y)=>s+(y-mb)**2,0));};
+var rankOf=a=>{var r=[];a.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]).forEach((p,i)=>r[p[1]]=i);return r;};
+var lo=ROWS.map(r=>Math.log(r.launch_odds)),lm=ROWS.map(r=>Math.log(r.peer_multiple)),rd=ROWS.map(r=>r.launch_readiness),od=ROWS.map(r=>r.launch_odds),ev=ROWS.map(r=>r.expected_value_usd);
+var fi=ROWS.map((r,i)=>r.farm_verdict==='Farm'?i:-1).filter(i=>i>=0);
+var shock=f=>ev.slice(0,40).filter(e=>ev.filter(o=>o>e*f).length<40).length;
+var div=ROWS.filter(r=>r.rank>100).sort((a,b)=>b.launch_readiness-a.launch_readiness)[0];
 // Seeded Monte Carlo (deterministic every load) for the portfolio distribution.
 var sigma = v.wf_model_median_abs_log_error / 0.6745, seed = 42, nets = [[], [], []];
 var rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; };
@@ -563,11 +565,11 @@ tot[2] += pay * Math.exp(sigma * (Math.sqrt(0.3) * z0 + Math.sqrt(0.7) * z) - h)
 nets.forEach((a, k) => a.push(tot[k] - farmOut));
 }
 var dist = nets.map(a => { a.sort((x, y) => x - y); return [(a.filter(x => x > 0).length / 200).toFixed(1), signedUsd(a[10000]), signedUsd(a[1000])]; });
-return el('section', { class: 'panel model' },
-el('h2', { text: 'How expected value is computed' }),
+return el('section', 'panel model',
+el('h2', null, 'How expected value is computed'),
 sub('One snapshot function scores every row; nothing by name. Exclusions = Lane C itemisation above.'),
 h3('1. Value model: what it would be worth if it launched'),
-el('div', { class: 'formula' },
+el('div', 'formula',
 `expected value = value if launched x launch odds;   value if launched = N1 ensemble fitted on the ${v.n_live} priced live protocols`
 ),
 sub(`N1 fitted at run time on priced live, log space: log(mcap) = ${v.loglog_intercept} + ${v.loglog_slope} x log(TVL) + shrunk category residuals, blended with category flat multiple, then saturation, slug-kinship, category/sector/quantile experts, chain adjustments, listing-week burst (lineage in evidence card). 7d change (momentum w=0.3, missing=0) and listing age (proxy; 0.9-1.0 maturity) in base. All-in multiple value/TVL per row: TVL x it = value. TVL is scale proxy, not mcap.`),
@@ -577,67 +579,70 @@ sub(`Plainly: one-snapshot propensity, not forward hazard (no launch dates; "has
 h3('3. Validation and uncertainty'),
 sub(`Validation: two held-out gates, refit/score at run time. Value WF (${v.wf_n_train} pre-2024-06-01, ${v.wf_n_test} after; undated in neither): median |log err| ${v.wf_model_median_abs_log_error} N1, x${(v.wf_flat_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2)} vs same-split flat ${v.wf_flat_median_multiple}x (${v.wf_flat_median_abs_log_error}), x${(v.wf_loglog_median_abs_log_error / v.wf_model_median_abs_log_error).toFixed(2)} vs log-log (${v.wf_loglog_median_abs_log_error}). Slug value (${v.n_train}/${v.n_test} of ${v.n_live}): ${v.model_median_abs_log_error} vs flat ${v.flat_median_multiple}x (${v.flat_median_abs_log_error}). Odds slug (${v.odds_n_train}/${v.odds_n_test}): AUC ${v.odds_auc} Brier ${v.odds_brier}; WF (${v.odds_wf_n_train}/${v.odds_wf_n_test}): ${v.odds_wf_auc}/${v.odds_wf_brier}. Slug N1 loses to plain fit (${v.loglog_median_abs_log_error}); R^2 ${v.model_r2} slug/${v.wf_model_r2} WF; selected on these splits = selection-optimistic: rough ranking, not price.`),
 sub(`Calibration (slug-held-out quintiles, n=47/bin; static sealed-split, haircut recomputed here): predicted 0.02/0.08/0.17/0.38/0.71 vs realised 0.04/0.13/0.26/0.38/0.53 - odds rank well, overstate at the top (x1.33; top bin 25/47, +-0.14 noise). Haircut the ${hiOdds.length} Farm rows above 0.54 odds by top-bin factor 0.75: ${hiOdds.length - hiDrop.length} still clear 2x; ${hiDrop.map(r => '#' + r.rank + ' ' + r.slug).join(', ')} drop to Watch - review first. AUC/Brier hid this; review queue, not a refit.`),
-sub(`Driver audit (overlaps/medians recomputed here): log(expected) = log(TVL) + log(multiple) + log(odds); variance shares (covariances allocated) odds 61%, TVL 45%, multiple -6% (multiple falls as TVL rises, corr -0.71, cov -0.83, slope -0.48). This board is not a TVL sort (Spearman(expected, TVL) 0.45): only ${ov('tvl_usd', 10)} of the TVL top-10 and ${ov('tvl_usd', 40)} of the TVL top-40 survive into the expected top-10/40; value-only keeps ${ov('value_if_launched_usd', 10)}/10 and ${ov('value_if_launched_usd', 40)}/40, odds-only ${ov('launch_odds', 10)}/10 and ${ov('launch_odds', 40)}/40. Median odds top-40 ${med(DATA.rows.slice(0, 40), r => r.launch_odds).toFixed(3)} vs ${med(DATA.rows.slice(40), r => r.launch_odds).toFixed(3)} for the rest; median multiple is lower in the top-40 (${med(DATA.rows.slice(0, 40), r => r.value_if_launched_usd / r.tvl_usd).toFixed(3)} vs ${med(DATA.rows.slice(40), r => r.value_if_launched_usd / r.tvl_usd).toFixed(3)}) - launch propensity, not size or a rich multiple, makes the shortlist. No upward extrapolation: board multiples (median 0.269, p90 0.690, max 1.422) sit inside live peers' raw mcap/TVL (p75 1.047, p90 2.956); 0/198 exceed live p90, 3 exceed p75 - the ensemble shrinks.`),
+sub(`Driver audit (overlaps/medians recomputed here): log(expected) = log(TVL) + log(multiple) + log(odds); variance shares (covariances allocated) odds 61%, TVL 45%, multiple -6% (multiple falls as TVL rises, corr -0.71, cov -0.83, slope -0.48). This board is not a TVL sort (Spearman(expected, TVL) 0.45): only ${ov('tvl_usd', 10)} of the TVL top-10 and ${ov('tvl_usd', 40)} of the TVL top-40 survive into the expected top-10/40; value-only keeps ${ov('value_if_launched_usd', 10)}/10 and ${ov('value_if_launched_usd', 40)}/40, odds-only ${ov('launch_odds', 10)}/10 and ${ov('launch_odds', 40)}/40. Median odds top-40 ${med(ROWS.slice(0, 40), r => r.launch_odds).toFixed(3)} vs ${med(ROWS.slice(40), r => r.launch_odds).toFixed(3)} for the rest; median multiple is lower in the top-40 (${med(ROWS.slice(0, 40), r => r.value_if_launched_usd / r.tvl_usd).toFixed(3)} vs ${med(ROWS.slice(40), r => r.value_if_launched_usd / r.tvl_usd).toFixed(3)}) - launch propensity, not size or a rich multiple, makes the shortlist. No upward extrapolation: board multiples (median 0.269, p90 0.690, max 1.422) sit inside live peers' raw mcap/TVL (p75 1.047, p90 2.956); 0/198 exceed live p90, 3 exceed p75 - the ensemble shrinks.`),
+sub(`Independence audit (recomputed): odds x value multiplies near-orthogonal signals, not one signal twice - corr(log odds, log multiple) ${corr(lo,lm).toFixed(3)} (Spearman ${corr(rankOf(lo),rankOf(lm)).toFixed(3)}), corr(log odds, log TVL) ${corr(lo,ROWS.map(r=>Math.log(r.tvl_usd))).toFixed(3)}, Farm-only ${corr(fi.map(i=>lo[i]),fi.map(i=>lm[i])).toFixed(3)} (correlation, not proof).`),
 sub(`Error band in decision units: WF median |log error| ${v.wf_model_median_abs_log_error} = typical x/div ${bandWf.toFixed(2)} on value (slug ${v.model_median_abs_log_error} = x/div ${bandSlug.toFixed(2)}); a median, not a confidence bound. Haircut Farm expected-each by ${bandWf.toFixed(2)} (odds/cost fixed, recomputed): ${surv(bandWf, 2)}/${farmRows.length} still clear 2x cost, ${surv(bandWf, 1)}/${farmRows.length} clear 1x; at slug ${bandSlug.toFixed(2)}: ${surv(bandSlug, 2)} and ${surv(bandSlug, 1)}. Detail prints each row's band by the point estimate; the ${farmRows.length - surv(bandWf, 2)} haircut failures are the fragile tail, reviewed weekly first.`),
+sub(`TVL-shock robustness (recomputed; own TVL shocked, value scales, multiple/odds/others fixed - snapshot noise, not the model-error band): -10% keeps ${shock(0.9)}/40 of the top-40 in the top-40, -25% keeps ${shock(0.75)}/40 and ${farmRows.filter(r=>r.expected_per_farmer_usd*0.75<2*r.farm_cost_usd).length}/40 Farm rows drop below 2x to Watch (${farmRows.filter(r=>r.expected_per_farmer_usd*0.75<r.farm_cost_usd).length}/40 below cost). None breaks to Skip on TVL noise alone; ranks near #40 churn.`),
 sub(`Portfolio distribution (seeded Monte Carlo, 20,000 draws, recomputed here; odds as launch probabilities - horizon-free propensities, so scenario, not forecast; payoff = expected/odds): Bernoulli only P(net>0) ${dist[0][0]}%, median ${dist[0][1]}, 5th pct ${dist[0][2]}; +value error (lognormal sigma ${sigma.toFixed(2)} from WF median error, mean-preserving, independent): ${dist[1][0]}%, median ${dist[1][1]}, 5th ${dist[1][2]}; +common shock rho=0.3: ${dist[2][0]}%, median ${dist[2][1]}, 5th ${dist[2][2]}. Expected net ${signedUsd(farmExp - farmOut)} is the mean of a skewed distribution; median/downside size the bet.`),
 freshnessLine(),
 sub('Rank ranges: 20 bootstraps refitting both models; 5-95th pct, widened to shown rank. Wide = fragile.'),
 sub(`Readiness 0-100 heuristic, not probability: age 25, TVL 25 ($1M-$1B log), 7d 20, chains 15, peers 15 (7 without). Pool = expected x ${(DATA.airdrop_share * 100)}% / ${DATA.airdrop_farmers} farmers. Farm >=2x, Watch >=cost, else Skip $0. Cost capital $50-$150 on this board (rule to $250 at $5B+ TVL) + gas (setup once + $2/wk), steps sum to total. 1,000 farmers optimistic; 10,000 figure + downside/state/gas cards in detail.`),
+sub(`Readiness-odds divergence (recomputed): corr(readiness, odds) ${corr(rd,od).toFixed(3)} (Spearman ${corr(rankOf(rd),rankOf(od)).toFixed(3)}); median readiness Farm ${med(farmRows,r=>r.launch_readiness)} vs Skip ${med(byVerdict('Skip'),r=>r.launch_readiness)}; yet ${div.slug} (readiness ${div.launch_readiness}) sits #${div.rank} at the ${Math.round(div.launch_odds*100)}% odds floor. Readiness is a checklist signal, odds the priced one; ranking follows odds.`),
 sub('All protocols in the three lanes above, same accounting object. Expected value is an estimate, not a promise of launch, timing or value; "no token on record" = snapshot records none; one may still exist.'),
 h3('Peer multiples by category (live protocols, raw median mcap / TVL)'),
 sub('Raw median live mcap/TVL for scale, not the row multiple (all-in value/TVL, in detail).'),
-el('div', { class: 'table-wrap' },
-el('table', { class: 'peers' },
-el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Category' }), el('th', { scope: 'col', text: 'Live peers' }), el('th', { scope: 'col', text: 'Multiple' }))),
+el('div', 'table-wrap',
+el('table', 'peers',
+el('thead', null, el('tr', null, th('Category'), th('Live peers'), th('Multiple'))),
 el('tbody', null, peerRows)
 )
 ),
-sub(`Thin peer support (recomputed, ${DATA.live.length} live peers): table lists only board categories with 5+ peers (${DATA.peer_multiples.length} categories, ${DATA.peer_multiples.reduce((a, p) => a + p.n, 0)}/${DATA.live.length} peers). ${thinPeer.length}/${farmRows.length} Farm rows have 3 or fewer category peers, carrying $${thinExp.toLocaleString('en-US')} (${Math.round(thinExp / farmExp * 100)}%) of Farm expected; ${zeroPeer.length} none (${zeroPeer.map(r => r.slug + ', ' + r.category).join('; ')}), #1 ${DATA.rows[0].slug} (${DATA.rows[0].category}) has ${peerN[DATA.rows[0].category] || 0}. Ensemble shrinkage, not category median: review queue, not death sentence - but those multiples rest on the global fit, not local peers.`)
+sub(`Thin peer support (recomputed, ${DATA.live.length} live peers): table lists only board categories with 5+ peers (${DATA.peer_multiples.length} categories, ${DATA.peer_multiples.reduce((a, p) => a + p.n, 0)}/${DATA.live.length} peers). ${thinPeer.length}/${farmRows.length} Farm rows have 3 or fewer category peers, carrying $${thinExp.toLocaleString('en-US')} (${Math.round(thinExp / farmExp * 100)}%) of Farm expected; ${zeroPeer.length} none (${zeroPeer.map(r => r.slug + ', ' + r.category).join('; ')}), #1 ${ROWS[0].slug} (${ROWS[0].category}) has ${peerN[ROWS[0].category] || 0}. Ensemble shrinkage, not category median: review queue, not death sentence - but those multiples rest on the global fit, not local peers.`)
 );
 }
 var dialog = el('dialog', { class: 'detail', id: 'detail', 'aria-labelledby': 'detail-title' });
 dialog.addEventListener('close', () => { state.selected = null; writeHash(); });
 function openDetail(slug) {
-var row = DATA.rows.filter(r => r.slug === slug)[0];
+var row = ROWS.filter(r => r.slug === slug)[0];
 if (!row) return;
 state.selected = slug;
 writeHash();
 dialog.textContent = '';
 var steps = row.farm_steps;
-dialog.appendChild(el('div', { class: 'detail-head' },
+dialog.appendChild(el('div', 'detail-head',
 el('div', null,
-el('span', { class: 'brand-name', text: `Rank ${row.rank} of ${DATA.board_size}` }),
+el('span', 'brand-name', `Rank ${row.rank} of ${DATA.board_size}`),
 el('h2', { id: 'detail-title', text: row.name }),
 sub(catChain(row, 1))
 ),
 el('button', { class: 'close', type: 'button', 'aria-label': 'Close details', text: 'Close', onclick: () => { dialog.close(); } })
 ));
 var view = sortedRows(rows()), vi = view.findIndex(r => r.slug === slug), inView = vi >= 0;
-if (!inView) { view = DATA.rows; vi = row.rank - 1; }
+if (!inView) { view = ROWS; vi = row.rank - 1; }
 function navBtn(r, label) { return r ? el('button', { class: 'close navb', type: 'button', text: label + ' #' + r.rank + ' ' + r.name, onclick: () => { openDetail(r.slug); } }) : subSpan(label + ' -'); }
-dialog.appendChild(el('div', { class: 'detail-nav' }, navBtn(view[vi - 1], '\u2039'), subSpan((vi + 1) + ' of ' + view.length + (inView ? ' in current view' : ' in full board (filtered out of current view)')), navBtn(view[vi + 1], '\u203a')));
-dialog.appendChild(el('div', { class: 'verdict-line' },
+dialog.appendChild(el('div', 'detail-nav', navBtn(view[vi - 1], '\u2039'), subSpan((vi + 1) + ' of ' + view.length + (inView ? ' in current view' : ' in full board (filtered out of current view)')), navBtn(view[vi + 1], '\u203a')));
+dialog.appendChild(el('div', 'verdict-line',
 verdictBadge(row.farm_verdict),
 subSpan(`Expected ${fmtUsd(row.expected_per_farmer_usd)} each (pool ${fmtUsd(row.expected_airdrop_usd)} / 1,000 farmers) against a farm cost of ${fmtUsd(row.farm_cost_usd)}`)
 ));
 dialog.appendChild(neighborCard(row));
-dialog.appendChild(el('section', { class: 'detail-section' },
+dialog.appendChild(el('section', 'detail-section',
 h3('Farm plan'),
 sub(row.farm_verdict === 'Skip' ? 'Skip: observation plan, $0 spent. Farming would cost ' + fmtUsd(row.farm_cost_usd) + ' (' + fmtUsd(row.farm_capital_usd) + ' capital + ' + fmtUsd(row.farm_gas_usd) + ' gas over ' + row.farm_hold_days + ' days); re-evaluate on the triggers below.'
 : row.farm_verdict === 'Watch' ? 'Watch: $0 now, do not deposit yet. Steps below are contingent on the state-machine trigger (then ' + fmtUsd(row.farm_cost_usd) + ' = ' + fmtUsd(row.farm_capital_usd) + ' capital + ' + fmtUsd(row.farm_gas_usd) + ' gas over ' + row.farm_hold_days + ' days); until then 10m/wk observation, excluded from calendar/portfolio totals (Farm only). Steps verbatim from board.json.'
 : 'Total cost ' + fmtUsd(row.farm_cost_usd) + ' (' + fmtUsd(row.farm_capital_usd) + ' capital + ' + fmtUsd(row.farm_gas_usd) + ' gas over ' + row.farm_hold_days + ' days), expected ' + fmtUsd(row.expected_per_farmer_usd) + ' per farmer. Steps are the board.json farm_steps verbatim.'),
-el('ol', { class: 'steps' }, steps.map(s => {
+el('ol', 'steps', steps.map(s => {
 var at = s.indexOf(' Cost: ');
 var action = at >= 0 ? s.slice(0, at) : s;
 var tail = at >= 0 ? s.slice(at) : '';
-return el('li', null, el('b', { text: action }), el('span', { class: 'cost', text: tail }));
+return el('li', null, el('b', null, action), el('span', 'cost', tail));
 }))
 ));
 dialog.appendChild(downsideCard(row));
 dialog.appendChild(stateCard(row));
-dialog.appendChild(el('section', { class: 'detail-section' },
+dialog.appendChild(el('section', 'detail-section',
 h3('Expected value'),
-el('div', { class: 'equation' },
+el('div', 'equation',
 eq('TVL', fmtUsd(row.tvl_usd)),
 eq('All-in multiple (value/TVL, computed here)', (row.value_if_launched_usd / row.tvl_usd).toFixed(3) + 'x'),
 eq('7-day TVL change (momentum)', fmtPct(row.change_7d)),
@@ -663,7 +668,7 @@ dialog.setAttribute('open', '');
 }
 function render() {
 app.textContent = '';
-var shell = el('div', { class: 'shell' });
+var shell = el('div', 'shell');
 shell.appendChild(header());
 shell.appendChild(lede());
 shell.appendChild(laneStrip());

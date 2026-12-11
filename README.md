@@ -76,15 +76,18 @@ the farm calendar, driver audit, error-band survival, odds calibration
 named), a seeded Monte Carlo portfolio distribution (Bernoulli
 P(net>0) 100.0%, +value error 98.6%, +common shock rho=0.3 86.8%),
 thin peer support (13/40 Farm rows in categories with 3 or fewer live
-peers, $7,930 = 44% of Farm expected) and snapshot freshness (age +30d
+peers, $7,930 = 44% of Farm expected), odds x value independence
+(corr(log odds, log multiple) -0.089), TVL-shock robustness (-25% own
+TVL: 29/40 top-40 stay, 11/40 Farm drop to Watch, 0/40 below cost), readiness-odds divergence
+(corr 0.468; readiness-69 row at #179) and snapshot freshness (age +30d
 flips 2 verdicts; expiring 7d momentum flips 20/198 and downgrades 8
 Farm rows, named in the model panel). Watch rows are $0 observation
 until their trigger: the plan steps are contingent, excluded from the
 calendar and portfolio totals. The open
 detail row recomputes to the same implied value board.json carries.
 `screenshots/` holds four views (board 1280x1440, detail 1280x1440,
-filtered 1280x1000, model 1280x1440). Dossier text is 65,273 / 65,536
-bytes (CSS fully inside the window); the whole dossier is 835,867
+filtered 1280x1000, model 1280x1440). Dossier text is 65,514 / 65,536
+bytes (CSS fully inside the window); the whole dossier is 848,551
 bytes (cap 1.5 MB). Running
 `main.ts` twice produces byte-identical board, data, dashboard and
 dossier; the committed `out/` is that rebuilt output, not a stale copy.
