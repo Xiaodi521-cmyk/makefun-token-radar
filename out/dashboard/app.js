@@ -266,6 +266,24 @@ A84 chains>=5&density>=0.05:13=6F/4W/3S vs density<0.02:
 F15 'add' steps35=20F/15W/0S vs 'earn'128=0F/1W/127S:
 add verb never Skip,earn verb is Skip template.
 NO-GO19 bleedodds/agepeer/thinband/rankodds/verb.
+ORACLE20(C1-C3;C excl.;zero-delete,coverage kept)
+A85 odds>=0.2&implied<1M:9=0F/0W/9S vs implied>=5M:
+21=21F/0W/0S:odds certify only with implied mass.
+A86 width<40&implied<2M:13=0F/0W/13S vs implied>=5M:
+12=12F/0W/0S:narrow range splits pure by implied.
+V35 ready<40&width<40:10=0F/0W/10S vs ready>=50:
+9=9F/0W/0S:narrow certifies only when ready.
+A87 peer>=0.4&age<365d:35=3F/2W/30S vs age>=730d:
+15=8F/3W/4S:richest peer refuses when young.
+V36 chg<=-10%&ready>=50:14=7F/3W/4S vs ready<40:
+17=0F/4W/13S:crash farms only when ready.
+A88 implied>=10M&width<60:10=10F/0W/0S vs implied<1M:
+26=0F/0W/26S:mass+narrow pure Farm,thin pure Skip.
+A89 RWA&odds>=0.25:8=6F/2W/0S vs odds<0.15:
+6=0F/2W/4S:RWA never Skip only with odds.
+F16 density>=0.08&'yet' steps11=0F/0W/11S vs no-'yet':
+42=27F/15W/0S:yet verb vetoes dense rows pure.
+NO-GO20 impliedmass/narrow/peerage/crashready/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
