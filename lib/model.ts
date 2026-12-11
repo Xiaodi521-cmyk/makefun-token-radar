@@ -245,6 +245,10 @@ export interface Validation {
    *  2024-06-01, test on those listed on or after it. */
   wf_n_train: number;
   wf_n_test: number;
+  /** Flat median multiple fitted on the WF train half, scored on the WF test half:
+   *  the same-split flat baseline for the WF model error (never the slug-split flat). */
+  wf_flat_median_multiple: number;
+  wf_flat_median_abs_log_error: number;
   wf_loglog_median_abs_log_error: number;
   wf_model_median_abs_log_error: number;
   wf_model_r2: number;
@@ -1820,6 +1824,8 @@ export function validateModel(protocols: SnapshotProtocol[], asOf: string): Vali
   const wfModelErr = wfTest.map((p) => Math.abs(Math.log(p.mcap_usd!) - Math.log(wfPred(p))));
   const wfModelR2 = r2Of(wfTest, wfPred);
   const wfLogErr = wfTest.map((p) => Math.abs(Math.log(p.mcap_usd!) - (wfFit.a + wfFit.b * Math.log(p.tvl_usd))));
+  const wfFlat = median(wfTrain.map((p) => p.mcap_usd! / p.tvl_usd));
+  const wfFlatErr = wfTest.map((p) => Math.abs(Math.log(p.mcap_usd!) - Math.log(wfFlat * p.tvl_usd)));
   const oddsVal = validateOdds(protocols, asOf);
   return {
     n_live: live.length,
@@ -1835,6 +1841,8 @@ export function validateModel(protocols: SnapshotProtocol[], asOf: string): Vali
     model_r2: round4(modelR2),
     wf_n_train: wfTrain.length,
     wf_n_test: wfTest.length,
+    wf_flat_median_multiple: round4(wfFlat),
+    wf_flat_median_abs_log_error: round4(median(wfFlatErr)),
     wf_loglog_median_abs_log_error: round4(median(wfLogErr)),
     wf_model_median_abs_log_error: round4(median(wfModelErr)),
     wf_model_r2: round4(wfModelR2),

@@ -6,10 +6,10 @@
 //   2. Scores every pre-token protocol with the model in lib/model.ts and
 //      ranks the board by implied value after launch.
 //   3. Writes board.json + data.js into the output directory, copies the
-//      static dashboard and the three screenshots there, then writes the
+//      static dashboard and the four screenshots there, then writes the
 //      dossier.json the judge reads (built by vendor/makefun-board.ts).
 //
-// The dashboard itself needs no network: dashboard/index.html, app.css and
+// The dashboard itself needs no network: dashboard/index.html, z-app.css and
 // app.js read the data.js this program writes from the same board.
 //
 // Run it outside the grader like this:
