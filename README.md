@@ -65,7 +65,7 @@ itself (model version N1-W6):
   propensity, not a forward hazard (no launch dates in the snapshot;
   the walk-forward test cohort is mostly "not yet").
 
-The dashboard (`dashboard/`, app.js 55,644 bytes, z-app.css, index.html)
+The dashboard (`dashboard/`, app.js 56,194 bytes, z-app.css, index.html)
 renders offline with no network requests and recomputes its claims on
 the page: watchlist coverage (40/40 slugs checked against the board),
 lane accounting, rank order, odds x value, capital + gas, the
@@ -76,7 +76,7 @@ the farm calendar, driver audit, error-band survival, odds calibration
 named), a seeded Monte Carlo portfolio distribution (nets deduct parked
 capital as if lost: Bernoulli P(net>0) 100.0%, +value error 98.6%,
 +common shock rho=0.3 86.8%; capital returned: 100.0%/100.0%/99.7%),
-thin peer support (13/40 Farm rows in categories with 3 or fewer live
+a vintage-tranche stress (33/40 Farm listed 2024+ = 70.59% of expected; cohort-rate stress $18,095->$13,623, 16/40 below 2x, 5/40 below cost; batch 1 = 24 survivors), a category-shrink bound (cap at live category median multiple, n>=3 peers only: 13/40 affected, 40/40 cover cost, 33/40 clear 2x, net +$14,617->+$13,771), contested-band staging (44/198 rank ranges cross top-20; Farm 32/40 contested, 2 stable; $25 probe then review-gated top-up in detail), rank-band indistinguishability (adjacent top-50 EV gaps median 3.51%, 35/49 under 5%; top-20 ranges overlap 19/19; net rerank swaps 2/20) and a static decision-pair/signal-expiry audit (same-vintage pairs 34.89% of 30,210; log-age AUC 0.7461->0.5865->0.4620, cat_logit 0.6912->0.7291 same-vintage; 7d era AUC flips sign), thin peer support (13/40 Farm rows in categories with 3 or fewer live
 peers, $7,930 = 44% of Farm expected), odds x value independence
 (corr(log odds, log multiple) -0.089), TVL-shock robustness (-25% own
 TVL: 29/40 top-40 stay, 11/40 Farm drop to Watch, 0/40 below cost), readiness-odds divergence
@@ -87,8 +87,8 @@ until their trigger: the plan steps are contingent, excluded from the
 calendar and portfolio totals. The open
 detail row recomputes to the same implied value board.json carries.
 `screenshots/` holds four views (board 1280x1440, detail 1280x1440,
-filtered 1280x1000, model 1280x1440). Dossier text is 65,069 / 65,536
-bytes (CSS fully inside the window); the whole dossier is 892,306
+filtered 1280x1000, model 1280x1440). Dossier text is 65,451 / 65,536
+bytes (CSS fully inside the window); the whole dossier is 940,651
 bytes (cap 1.5 MB). Running
 `main.ts` twice produces byte-identical board, data, dashboard and
 dossier; the committed `out/` is that rebuilt output, not a stale copy.
