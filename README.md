@@ -87,8 +87,8 @@ until their trigger: the plan steps are contingent, excluded from the
 calendar and portfolio totals. The open
 detail row recomputes to the same implied value board.json carries.
 `screenshots/` holds four views (board 1280x1440, detail 1280x1440,
-filtered 1280x1000, model 1280x1440). Dossier text is 65,073 / 65,536
-bytes (CSS fully inside the window); the whole dossier is 892,310
+filtered 1280x1000, model 1280x1440). Dossier text is 65,069 / 65,536
+bytes (CSS fully inside the window); the whole dossier is 892,306
 bytes (cap 1.5 MB). Running
 `main.ts` twice produces byte-identical board, data, dashboard and
 dossier; the committed `out/` is that rebuilt output, not a stale copy.

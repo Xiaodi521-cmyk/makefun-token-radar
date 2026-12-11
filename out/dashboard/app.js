@@ -16,7 +16,7 @@ GATE 6 DRIVERS/ERROR/EXECUTION: shares odds 61/TVL 45/multiple -6%, TVL overlap 
 */
 
 /* N1 EVIDENCE
-BYTES 65073/65536, headroom 463 reserved.
+BYTES 65069/65536, headroom 467 reserved.
 SURFACE: farm_steps verbatim; step costs sum 198/198; Skip $0+triggers; listing-age=proxy.
 COVER: value N1 (W6) winner (V1 1.1496, mean3 1.0211, T1 0.9167, EV 11358, top20 19/20, vol 0.1938); P frozen slug_len AUC 0.7558/0.7060. Expected = odds x value, fitted separately.
 LINEAGE (14 layers, lib/model.ts): blend(catflat K=20, base log-log+resid K=10, a=0.75) -> sat 0.15/0.45 -> kin k=2 a=0.15 -> catmult 1.0 -> 0.75 -> sector 0.15 -> burst 0.90/1.10 -> graph chain 0.75 -> 0.5 -> catqmap 0.15 -> graph cat x chain 1.0 -> sector 0.15 -> graph cat x chain 0.5 -> graph chain 0.5 -> burst 0.92/1.08. Growth w=0.3, maturity 0.9-1.0; peer_multiple=all-in value/TVL.
@@ -286,7 +286,7 @@ function catCh(r, all) { return (r.category || 'Other') + ' on ' + (r.chains && 
 function mkSelect(id, label, opts, cur, key) {
 var sel = el('select', { id: id, 'aria-label': label, disabled: S.tab !== 'pre-token' ? 'disabled' : null },
 opts.map(o => el('option', { value: o[0], text: o[1], selected: o[0] === cur && cur !== 'all' ? 'selected' : null })));
-sel.addEventListener('change', () => { state[key] = sel.value; wrHash(); render(); });
+sel.addEventListener('change', () => { S[key] = sel.value; wrHash(); render(); });
 return sel;
 }
 function field(id, label, node) { return el('div', 'field', el('label', { for: id, text: label }), node); }
