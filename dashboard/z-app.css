@@ -66,9 +66,9 @@ tbody tr[data-selected=true]{background:color-mix(in srgb,#0f7a5a 8%,#fff)}.name
 .close{flex:none;min-width:32px;padding:0 8px}
 .detail-section{margin-top:8px;padding-top:6px;border-top:var(--b)}.detail-section h3{margin-bottom:4px}
 .equation{gap:8px}.equation div{gap:12px}.steps{padding-left:24px;gap:2px}
-.steps li{padding-left:4px;line-height:1.28}.steps b{display:inline;font-weight:500}
+.steps li{padding-left:4px;line-height:1.45}.steps b{display:inline;font-weight:500}
 .strip{gap:4px 16px;padding:3px 12px;margin:3px 0}.strip-title{letter-spacing:.01em}
-.verdict-strip{font-size:12px;line-height:1.15;grid-template-columns:1.25fr 1fr 1fr;align-items:start}
+.verdict-strip{font-size:12px;line-height:1.35;grid-template-columns:1.25fr 1fr 1fr;align-items:start}
 .lanes{grid-template-columns:repeat(3,1fr);gap:8px}
 .lane{border-top:3px solid #0f7a5a;padding:6px 12px;gap:1px}.lane b{line-height:1.1}
 .detail .spot-nums b{white-space:normal;line-height:1.28}.lane-eq{margin:4px 0}
