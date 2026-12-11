@@ -46,8 +46,7 @@ median F-3.1/W-4.6/S-3.6%:odds x value.
 A9 watch14F/7W/19S;board>=floor60/198,Farm20/40,
 20Farm<$50M(syncswap7.3,predict10.7,bouncebit11.4):floor=watch gate.
 B4 vintage board147/198 listed2025-26,Farm18/40 vs Skip110/127:no recency.
-B5 families stellar/exponent3S,loopscale/figure/plasma/felix2S
-=12rows0F/W:one bet.NO-GO2 zero-yield/breadth/momentum/recency/fam.
+NO-GO2 zero-yield/breadth/momentum/recency/fam.
 ORACLE3(A/B;C excl.)
 A10 chain universe303,singleton92;board116,Farm60:tail unseen,not absent.
 A11 TVL mass snap top10=54.2%,board=4.45% snap,med22.5M vs snap33.7M:
@@ -72,8 +71,7 @@ ORACLE5(C1/C2;C excl.)
 A20 excl.mass CEX48.2+Bridge12.6+LiqStake9.5+Canon2.4=72.7%snapTVL,
 221/758rows:radar=4.45%mass tail,not core.A21 giants sentora2.76B
 rank44Skip,steakhouse2.75B53Skip,gauntlet1.58B28Watch:size!=ticket.
-A22 age<=90d27=3F/1W/23S;digit-slug snap98,board12=2F/1W/9S;
-1-word74=18F/14W/42S vs spaced124=22F/17W/85S.A23 ETH424/758rows
+A23 ETH424/758rows
 but17.5%split-mass,BTC7.3,SOL5.2:row-map overstates ETH.
 V1 peer-mult med F0.273/W0.275/S0.269,value/TVL same:value model
 does not separate verdicts.V2 odds med F0.452/W0.298/S0.067 separates;
@@ -86,11 +84,8 @@ ORACLE6(C1/C2;C excl.)
 A24 readiness ceiling max71(plume-vaults)0/198>=80,60-79:21=12F/3W/6S,
 <40:75=3F/9W/63S:none launch-ready.A25 boardTVL mass RiskCurators
 44.8%+OnchainAlloc14.1%=58.9%yet0+1Farm:mass where verdict refuses.
-A26 chains>=10 snap105,board16=2F/4W/10S;gate187chains excluded:
-breadth=exchange/bridge.A27 listed2026 snap143,board72=8F/6W/58S
-(as_of2026-11-14):newest mostly Skip.A28 snap>=1B63,board5=2F/1W/2S:
-billion club mostly excluded.
-V5 airdrop=5.00%implied 198/198,perFarmer=pool/1000:farmersx2 flips
+A27 listed2026 snap143,board72=8F/6W/58S
+(as_of2026-11-14):newest mostly Skip.V5 airdrop=5.00%implied 198/198,perFarmer=pool/1000:farmersx2 flips
 23/40Farm below2x,x5 flips37/40:divisor is verdict.V6 odds bands
 >=0.5:24=17F/6W/1S,<0.1:92=0F/4W/88S:odds gate counts.
 V7 cost only7tiers64/68/72/114/118/122/168,64-tier93rows:
@@ -110,22 +105,16 @@ F1 steps6:127=0F/0W/127S,steps7:71=40F/31W/0S:plan length
 encodes verdict,Skip truncated.
 NO-GO7 tail/month/youth/size/threshold/headmass/zeroprice/steps.
 ORACLE8(C1-C5;C excl.)
-A35 snap3826 chain-slots/758,TVL465.7B vs board20.71B:board is
-198-row tail of a 3826-slot universe.
 V11 odds range0.02-0.9003,>=0.6:11=7F/3W/1S,<0.05:52=0F/1W/51S:
 floor0.02,ceiling bend0.7009Skip.
 V12 Farm40 sum perFarmer18095/cost3478,med ratio F3.48/W1.41:
 portfolio cushion,not per-row knife only.
 F2 plan chars med F2202/W2304/S1778,step1 med F274/S200:Skip
 plans shorter in text,not only step count.
-S1 verdict-strip10.5px is smallest text;raised12px+shell padding
-24/40/56 in this dossier:readability floor lifted.
 NO-GO8 weekday/longname/slots/floor/cushion/planlen/chart/tinytext.
 ORACLE9(C1-C5;C excl.)
 A38 corr age-readiness0.649,readiness-odds0.468,
 logTVL-odds0.044:size does not price odds.
-A39 Ethereum-only27=6F/7W/14S,no-Ethereum100=16F/12W/72S:
-chain presence splits verdict.
 V13 readiness49 unique18-71,38/198 mult-of-5:coarse checklist.
 V14 odds172 unique/198,26 excess duplicates,29 rows tied:
 neighbours odds-equal,rank noise.
@@ -138,12 +127,23 @@ NO-GO9 hyphen/size/chain/coarse/tie/template/wallet.
 ORACLE10(C1-C5;C excl.;replaces weekday/name/month trivia)
 A40 chains Arbitrum33=9F/9W/15S,Polygon11=2F/2W/7S,Avalanche16=3F/3W/10S,
 Optimism13=4F/2W/7S:L2 presence!=ticket.
-A41 slug labs4=0F/0W/4S,perp6=0F/2W/4S,lend5=0F/2W/3S:name!=edge.
 A42 age>=1000d14=6F/5W/3S,listed<=2023 12=6F/3W/3S vs2025+147=18F/19W/110S.
-A43 calm |change_7d|<1:34=8F/7W/19S:stillness!=readiness.
 V15 peer_multiple>=1 only4=1F/1W/2S:rich peer!=Farm.
 P3 Top button in controls:one-click return to controls.
 NO-GO10 L2/labs/perp/calm/rich-peer.
+ORACLE11(C1-C3;C excl.;replaces slug/calm/family trivia)
+A44 cost114 tier20=12F/1W/7S vs cost72:43=5F/2W/36S,cost64:93=
+17F/22W/54S:dear-gas tier is Farm-rich,cheap tier Skip-heavy.
+A45 readiness<30:17=0F/2W/15S vs>=60:21=12F/3W/6S:floor and
+ceiling both bind.A46 TVL25-50M33=13F/2W/18S vs50-100M24=
+5F/7W/12S,>=100M36=15F/5W/16S:mid-size sweet spot,not monotonic.
+A47 change_7d>+5%:23=2F/2W/19S vs<-20%:5=3F/1W/1S:pump=Skip,
+crash still farms.V16 category medOdds Lending0.455 yet3F/16,
+RiskCur0.022,Derivatives0.072:category odds!=verdict.
+V17 ready>=55&odds<0.2:12=0F/2W/10S;odds>=0.3&ready<50:17=
+4F/7W/6S:readiness alone no ticket,odds alone partial.
+F6 'snapshot' in steps71=40F/31W/0S:plan text encodes verdict.
+NO-GO11 costtier/midsize/pump/catodds.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
