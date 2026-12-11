@@ -310,6 +310,7 @@ export interface RadarData {
   airdrop_share: number;
   airdrop_farmers: number;
   watchlist_size: number;
+  watchlist: string[];
   board_size: number;
   early_size: number;
   live_size: number;
@@ -1911,6 +1912,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
     airdrop_share: AIRDROP_SHARE,
     airdrop_farmers: AIRDROP_FARMERS,
     watchlist_size: snapshot.watchlist.length,
+    watchlist: snapshot.watchlist,
     board_size: board.length,
     early_size: early,
     live_size: live.length,
