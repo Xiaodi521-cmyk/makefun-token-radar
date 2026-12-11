@@ -248,6 +248,24 @@ A79 age<180d&tvl<25M:29=0F/0W/29S vs age>=730d:
 F14 'whether' steps31=0F/31W/0S vs 'vault'54=2F/3W/49S:
 conditional verb is Watch template,vault noun is Skip.
 NO-GO18 densitymass/thindensity/breadthodds/peerdensity/verb.
+ORACLE19(C1-C3;C excl.;zero-delete,coverage kept)
+A80 chg<-5%&odds<0.1:30=0F/0W/30S vs odds>=0.3:
+27=11F/11W/5S:bleed without odds is pure Skip.
+A81 age<365d&peer>=0.3:45=6F/3W/36S vs age>=730d:
+20=9F/5W/6S:rich peer certifies only when old.
+A82 tvl10-25M&density>=0.1:12=6F/6W/0S vs density<0.02:
+23=0F/0W/23S:thin band splits pure by density.
+A83 rank<=40&odds>=0.3:24=24F/0W/0S vs rank>100&odds>=0.3:
+3=0F/0W/3S:head odds certify,tail odds refuse.
+V33 ready>=55&width<50:11=10F/1W/0S vs ready<40&width>=100:
+21=1F/2W/18S:ready+narrow certifies,unready+wide refuses.
+V34 odds0.1-0.2&tvl<25M:16=0F/1W/15S vs tvl>=50M:
+10=2F/4W/4S:mid odds need mass even to Watch.
+A84 chains>=5&density>=0.05:13=6F/4W/3S vs density<0.02:
+18=1F/2W/15S:breadth pays only with density.
+F15 'add' steps35=20F/15W/0S vs 'earn'128=0F/1W/127S:
+add verb never Skip,earn verb is Skip template.
+NO-GO19 bleedodds/agepeer/thinband/rankodds/verb.
 ROW LEDGER (self-contained;rank1..198,fields
 slug,verdict(F/W/S),impliedK,expectedPerFarmer,cost;impliedK non-increasing;
 verdict exp>=2*cost?F:exp>=cost?W:S;Farm40/Watch31/Skip127;no data.js
