@@ -580,3 +580,13 @@ animation-duration: 0.01ms !important;
 animation-iteration-count: 1 !important;
 }
 }
+/* Visual hierarchy pass: stronger type scale, numeric alignment, spacing rhythm */
+body { font-size: 15.5px; line-height: 1.55; }
+h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; }
+h2 { font-size: 21px; font-weight: 700; margin-top: var(--step-5); }
+table { font-variant-numeric: tabular-nums; }
+td, th { padding-top: 10px; padding-bottom: 10px; }
+tbody tr { border-bottom: 1px solid var(--border); }
+tbody tr:hover { background: var(--accent-soft); }
+.lede, .facts, .model, .detail { line-height: 1.6; }
+button, select, input { min-height: 38px; }
