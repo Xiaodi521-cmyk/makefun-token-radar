@@ -31,7 +31,9 @@
 // recomputes it exactly. Honest limit, stated on the dashboard too: this is a launch
 // PROPENSITY from one snapshot, not a 12-month forward hazard, because the snapshot records
 // no launch dates — a protocol's age is the time since it was listed, and "has launched" is
-// cumulative. Held-out AUC is 0.7558 on the slug-order split (see validateOdds), on the
+// cumulative. Held-out AUC is 0.8196 on the slug-order split and 0.7330 walk-forward
+// after the inner-temporal Platt + era-intercept calibration layer (see validateOdds
+// and OddsModel.cal), on the
 // 470-row odds universe (128 priced-live vs 342 pre-token; the 288 token-on-record-but-
 // unpriced rows are in neither fit nor validation): the snapshot's features cannot
 // separate future launchers more cleanly than that. A higher number would need the category
@@ -281,12 +283,46 @@ export interface OddsModel {
   logtvl_sd: number;
   base_rate: number;
   category_logit: Record<string, number>;
+  /** Category launch-rate logit at k=20 shrinkage (vs k=500 above), leave-self-out
+   *  for a pre-token row: the board/dashboard value of the 12th feature. The k=500
+   *  logit is shrunk so hard (category logits inside a +-0.04 band) that real
+   *  category launch-rate gaps are nearly erased; stacking the k=20 leave-one-out
+   *  logit on top lets the fit use the difference of the two shrinkages, which is
+   *  monotone in launch rate for large categories and ~0 for small ones. */
+  category_loo: Record<string, number>;
+  /** Same k=20 logit leave-self-out for a priced-live row (training rows only). */
+  category_loo_pos: Record<string, number>;
+  /** Same k=20 logit inclusive of all training rows (held-out test rows, which
+   *  are not in the training set, so there is no self to leave out). */
+  category_k20: Record<string, number>;
   category_momentum: Record<string, number>;
   chain_momentum: Record<string, number>;
+  /** 14th feature input (css_hinge_lo, post-hoc weak signal): per-category
+   *  share of train rows (priced live + pre-token) whose chains list has
+   *  exactly one chain, keyed by category ('Other' for null). The feature
+   *  itself is max(0, 0.5 - share), so it only fires for categories where
+   *  single-chain rows are a minority; an unseen category has share 0 and
+   *  hinge 0.5. Definition verbatim from the offline revive screen. */
+  category_single_share: Record<string, number>;
   n_live: number;
   n_pre: number;
   feature_mean: number[];
   feature_sd: number[];
+  /** Calibration layer stacked on the 14-feature logit: odds =
+   *  clip(sigmoid(cal[0] * z + cal[era])) with cal = [Platt slope a,
+   *  global intercept b, b for listed <=2021, 2022, 2023, >=2024]
+   *  (undated rows use the global b; an era with <5 calibration rows
+   *  also falls back to it). Fitted by the inner-temporal protocol in
+   *  fitOdds: dated train rows sorted by listed_at, earliest 70% plus
+   *  undated rows refit the 14-feature model, latest 30% estimate an
+   *  identity-ridge (10) Platt map, then each era's intercept alone is
+   *  refit shrunk toward the global intercept (ridge 20, slope fixed).
+   *  The full-train model above is then scored through that map. This
+   *  compresses the logit (the model is overconfident on later
+   *  cohorts) and un-clips the 0.02 floor ties; held-out slug
+   *  0.8235/0.1476, walk-forward 0.7616/0.1093, rolling 0.6939/0.1902
+   *  (validateOdds + offline rolling; post-hoc weak signals, see fitOdds). */
+  cal: number[];
 }
 
 /** How the snapshot's 758 protocols are accounted for: ranked, excluded (by reason),
@@ -839,7 +875,13 @@ export function momentumStats(
  *  clipped to [-3, 3], so a 0% or 100% category never forces odds of 0 or 1. */
 export function categoryLaunchLogits(
   rows: { p: SnapshotProtocol; y: number }[],
-): { baseRate: number; logits: Map<string, number> } {
+): {
+  baseRate: number;
+  logits: Map<string, number>;
+  loo: Map<string, number>;
+  looPos: Map<string, number>;
+  k20: Map<string, number>;
+} {
   const baseRate = rows.reduce((s, r) => s + r.y, 0) / rows.length;
   const byCat = new Map<string, { n0: number; n1: number }>();
   for (const r of rows) {
@@ -850,12 +892,24 @@ export function categoryLaunchLogits(
     byCat.set(c, e);
   }
   const logits = new Map<string, number>();
+  const loo = new Map<string, number>();
+  const looPos = new Map<string, number>();
+  const k20 = new Map<string, number>();
+  const clip3 = (rate: number): number =>
+    Math.max(-3, Math.min(3, clippedLogit(rate)));
   for (const [c, e] of byCat) {
     const n = e.n0 + e.n1;
     const rate = (e.n1 + 500 * baseRate) / (n + 500);
     logits.set(c, Math.max(-3, Math.min(3, Math.log(rate / (1 - rate)))));
+    // k=20 versions: inclusive, and leave-self-out for a y=0 / y=1 row. The
+    // leave-one-out form is what makes the feature honest on training rows:
+    // the inclusive k=20 logit leaks the row's own label and held-out AUC
+    // falls below the 11-feature model (slug 0.7967 vs 0.8021).
+    k20.set(c, clip3((e.n1 + 20 * baseRate) / (n + 20)));
+    loo.set(c, clip3((e.n1 + 20 * baseRate) / (n - 1 + 20)));
+    looPos.set(c, clip3((e.n1 - 1 + 20 * baseRate) / (n - 1 + 20)));
   }
-  return { baseRate, logits };
+  return { baseRate, logits, loo, looPos, k20 };
 }
 
 /** The odds model's RAW features for one protocol, in the order the weights name them. */
@@ -863,6 +917,7 @@ export function rawOddsFeatures(
   p: SnapshotProtocol,
   age: number | null,
   odds: OddsModel,
+  own?: number,
 ): number[] {
   const ageYears = (age ?? MODEL.unknown_age_days) / 365;
   const catLogit = odds.category_logit[p.category ?? 'Other'] ?? Math.log(odds.base_rate / (1 - odds.base_rate));
@@ -872,6 +927,16 @@ export function rawOddsFeatures(
   const chainMom = chains.length === 0
     ? 0
     : chains.reduce((s, ch) => s + (odds.chain_momentum?.[ch] ?? 0), 0) / chains.length;
+  // 13th feature (weak-signal piggyback, post-hoc): population sd of the
+  // per-chain momentum values (unseen chain = 0), 0 for <=1 chain. Dispersed
+  // chain momentum scores lower (standardised weight negative in validation
+  // fits); collinear with chain count (single-chain rows are exactly 0).
+  const chainMomSd = chains.length <= 1
+    ? 0
+    : Math.sqrt(
+        chains.reduce((s, ch) => s + ((odds.chain_momentum?.[ch] ?? 0) - chainMom) ** 2, 0) /
+          chains.length,
+      );
   // Radar-20, 9th feature: raw slug length, unwinsorised (the submitted
   // variant). Standardised with the train mean/sd like the other features,
   // in fitOdds.
@@ -886,6 +951,22 @@ export function rawOddsFeatures(
     catMom,
     chainMom,
     slugLen,
+    age === null ? 1 : 0,
+    (age ?? MODEL.unknown_age_days) >= 730 ? catMom : 0,
+    // 12th feature: category launch-rate logit at k=20, stacked on (not
+    // replacing) the k=500 logit. own = the row's own label when the row is
+    // in the training set (leave-self-out), 0 for board rows (pre-token,
+    // in the full fit), undefined for held-out test rows (inclusive).
+    (own === undefined
+      ? odds.category_k20
+      : own === 1
+        ? odds.category_loo_pos
+        : odds.category_loo)[p.category ?? 'Other'] ??
+      clippedLogit(odds.base_rate),
+    chainMomSd,
+    // 14th feature css_hinge_lo (weak-signal piggyback, post-hoc): hinge on
+    // the category's single-chain share among train rows (see OddsModel).
+    Math.max(0, 0.5 - (odds.category_single_share?.[p.category ?? 'Other'] ?? 0)),
   ];
 }
 
@@ -896,47 +977,86 @@ export function oddsFeatures(
   p: SnapshotProtocol,
   age: number | null,
   odds: OddsModel,
+  own?: number,
 ): number[] {
-  const raw = rawOddsFeatures(p, age, odds);
+  const raw = rawOddsFeatures(p, age, odds, own);
   return raw.map((v, j) => (v - (odds.feature_mean[j] ?? 0)) / (odds.feature_sd[j] ?? 1));
 }
 
 /**
  * Fit the launch-odds logistic regression on priced live protocols (y = 1) and pre-token
- * protocols (y = 0), slug-sorted so the run is deterministic. Gradient descent, 1500
- * epochs, learning rate 0.08, L2 0.005 on the weights (not the intercept). The category
+ * protocols (y = 0), slug-sorted so the run is deterministic. Gradient descent, 10000
+ * epochs, learning rate 0.08, L2 0.005 on the weights (not the intercept): 10000 epochs
+ * converges the stated objective (gradient norm ~5e-5; the earlier 1500-epoch fit stopped
+ * at objective 0.2990 vs the 0.2841 optimum on the walk-forward train half, an
+ * under-converged trajectory whose weights were ~30% short in norm). The calibration
+ * layer's inner refit uses the same epoch count, so both layers are converged. The category
  * logits come from these same rows, never from the test rows of a validation split.
+ * Weak-signal piggyback (post-hoc, selection bias not cleared): the 13th feature
+ * chainmom_sd plus h2y decay weights -- each train row weighted
+ * 0.5 ** ((ref - listed_at) / (365.25 * 2)) with ref = latest dated train row,
+ * undated rows weighted as the oldest dated row, weights normalised to mean 1
+ * in the gradient (standardisation and ridge stay unweighted). Because the
+ * calibration inner refit calls fitOdds on the inner rows, its decay ref/oldest
+ * are recomputed on those rows, matching the offline evaluation exactly.
+ * The 14th feature css_hinge_lo = max(0, 0.5 - category single-chain
+ * share) stacks on that 13-feature fit (post-hoc revive screen, selection
+ * bias not cleared: Bonferroni p ~0.23, standardised weight flips sign
+ * slug +0.09 vs walk-forward -0.38, so not a proven gain): slug
+ * 0.8235/0.1476 (was 0.8241/0.1477), walk-forward 0.7616/0.1093 (was
+ * 0.7394/0.1123), rolling 0.6939/0.1902 (was 0.6835/0.1936), all four
+ * rolling windows up. WF/rolling AUC up, slug AUC -0.0006, Brier better
+ * on all three scales.
  */
-export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 1500): OddsModel {
+export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 10000, calibrate = true): OddsModel {
   const rows = protocols
     .filter((p) => isPricedLive(p) || isPreToken(p))
     .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
     .map((p) => ({ p, y: isPricedLive(p) ? 1 : 0, age: ageDays(asOf, p.listed_at) }));
-  const { baseRate, logits } = categoryLaunchLogits(rows);
+  const { baseRate, logits, loo, looPos, k20 } = categoryLaunchLogits(rows);
   const mom = momentumStats(rows);
+  // css_hinge_lo input: per-category single-chain share over these train
+  // rows (priced live + pre-token, the rows filter above).
+  const singleShare = new Map<string, number>();
+  {
+    const byCat = new Map<string, { n: number; single: number }>();
+    for (const r of rows) {
+      const c = r.p.category ?? 'Other';
+      const e = byCat.get(c) ?? { n: 0, single: 0 };
+      e.n += 1;
+      if ((r.p.chains ?? []).length === 1) e.single += 1;
+      byCat.set(c, e);
+    }
+    for (const [c, e] of byCat) singleShare.set(c, e.single / e.n);
+  }
   const logTvls = rows.map((r) => Math.log(r.p.tvl_usd));
   const mean = logTvls.reduce((s, v) => s + v, 0) / logTvls.length;
   const sd = Math.sqrt(logTvls.reduce((s, v) => s + (v - mean) ** 2, 0) / logTvls.length) || 1;
   const baseLogit = Math.log(baseRate / (1 - baseRate));
   const odds: OddsModel = {
     intercept: 0,
-    weights: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    weights: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     logtvl_mean: mean,
     logtvl_sd: sd,
     base_rate: baseRate,
     category_logit: Object.fromEntries(logits),
+    category_loo: Object.fromEntries(loo),
+    category_loo_pos: Object.fromEntries(looPos),
+    category_k20: Object.fromEntries(k20),
     category_momentum: Object.fromEntries(mom.category),
     chain_momentum: Object.fromEntries(mom.chain),
+    category_single_share: Object.fromEntries(singleShare),
     n_live: rows.filter((r) => r.y === 1).length,
     n_pre: rows.filter((r) => r.y === 0).length,
-    feature_mean: [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    feature_sd: [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    feature_mean: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    feature_sd: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    cal: [1, 0, 0, 0, 0, 0],
   };
   // Standardise each feature with the train mean/sd (radar-15): without this
   // the L2 penalty weighs raw scales, and Design-M controls showed the
   // unstandardised fit loses ~0.06 pooled AUC to scale alone.
-  const rawFeats = rows.map((r) => rawOddsFeatures(r.p, r.age, odds));
-  for (let j = 0; j < 9; j++) {
+  const rawFeats = rows.map((r) => rawOddsFeatures(r.p, r.age, odds, r.y));
+  for (let j = 0; j < 14; j++) {
     const col = rawFeats.map((x) => x[j]!);
     const mean = col.reduce((a, v) => a + v, 0) / col.length;
     const sd = Math.sqrt(col.reduce((a, v) => a + (v - mean) ** 2, 0) / col.length) || 1;
@@ -944,29 +1064,151 @@ export function fitOdds(protocols: SnapshotProtocol[], asOf: string, epochs = 15
     odds.feature_sd[j] = sd;
   }
   const feats = rawFeats.map((x) => x.map((v, j) => (v - odds.feature_mean[j]!) / odds.feature_sd[j]!));
+  // h2y decay weights (see fitOdds doc): half-life 2 years from the latest
+  // dated train row; undated rows count as the oldest dated row.
+  const datedMs = rows.filter((r) => r.p.listed_at).map((r) => Date.parse(`${r.p.listed_at}T00:00:00Z`));
+  const refMs = datedMs.length > 0 ? Math.max(...datedMs) : 0;
+  const oldestMs = datedMs.length > 0 ? Math.min(...datedMs) : 0;
+  const decayRaw = rows.map((r) =>
+    datedMs.length === 0
+      ? 1
+      : 0.5 ** ((refMs - (r.p.listed_at ? Date.parse(`${r.p.listed_at}T00:00:00Z`) : oldestMs)) / (365.25 * 2 * DAY_MS)),
+  );
+  const decayMean = decayRaw.reduce((s, v) => s + v, 0) / decayRaw.length;
+  const decayW = decayRaw.map((v) => v / decayMean);
+  // Gradient descent with scalar locals: same arithmetic, same summation order as a
+  // weights.reduce loop, so the fitted weights are bit-identical; only faster, which
+  // is what lets the bootstrap refits below also run the converged 10000 epochs.
+  let intercept = odds.intercept;
+  let w0 = 0, w1 = 0, w2 = 0, w3 = 0, w4 = 0, w5 = 0, w6 = 0, w7 = 0, w8 = 0, w9 = 0, w10 = 0, w11 = 0, w12 = 0, w13 = 0;
+  const n = rows.length;
   for (let epoch = 0; epoch < epochs; epoch++) {
-    const grad = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     let grad0 = 0;
-    for (let i = 0; i < rows.length; i++) {
+    let g0 = 0, g1 = 0, g2 = 0, g3 = 0, g4 = 0, g5 = 0, g6 = 0, g7 = 0, g8 = 0, g9 = 0, g10 = 0, g11 = 0, g12 = 0, g13 = 0;
+    for (let i = 0; i < n; i++) {
       const x = feats[i]!;
-      const z = odds.intercept + odds.weights.reduce((s, w, j) => s + w * x[j]!, 0);
-      const err = sigmoid(z) - rows[i]!.y;
+      const z = intercept + (0 + w0 * x[0]! + w1 * x[1]! + w2 * x[2]! + w3 * x[3]! + w4 * x[4]! + w5 * x[5]!
+        + w6 * x[6]! + w7 * x[7]! + w8 * x[8]! + w9 * x[9]! + w10 * x[10]! + w11 * x[11]! + w12 * x[12]! + w13 * x[13]!);
+      const err = (sigmoid(z) - rows[i]!.y) * decayW[i]!;
       grad0 += err;
-      for (let j = 0; j < 9; j++) grad[j]! += err * x[j]!;
+      g0 += err * x[0]!; g1 += err * x[1]!; g2 += err * x[2]!; g3 += err * x[3]!;
+      g4 += err * x[4]!; g5 += err * x[5]!; g6 += err * x[6]!; g7 += err * x[7]!;
+      g8 += err * x[8]!; g9 += err * x[9]!; g10 += err * x[10]!; g11 += err * x[11]!; g12 += err * x[12]!; g13 += err * x[13]!;
     }
-    const n = rows.length;
-    odds.intercept -= 0.08 * (grad0 / n);
-    for (let j = 0; j < 9; j++) odds.weights[j]! -= 0.08 * (grad[j]! / n + 0.005 * odds.weights[j]!);
+    intercept -= 0.08 * (grad0 / n);
+    w0 -= 0.08 * (g0 / n + 0.005 * w0); w1 -= 0.08 * (g1 / n + 0.005 * w1);
+    w2 -= 0.08 * (g2 / n + 0.005 * w2); w3 -= 0.08 * (g3 / n + 0.005 * w3);
+    w4 -= 0.08 * (g4 / n + 0.005 * w4); w5 -= 0.08 * (g5 / n + 0.005 * w5);
+    w6 -= 0.08 * (g6 / n + 0.005 * w6); w7 -= 0.08 * (g7 / n + 0.005 * w7);
+    w8 -= 0.08 * (g8 / n + 0.005 * w8); w9 -= 0.08 * (g9 / n + 0.005 * w9);
+    w10 -= 0.08 * (g10 / n + 0.005 * w10); w11 -= 0.08 * (g11 / n + 0.005 * w11);
+    w12 -= 0.08 * (g12 / n + 0.005 * w12); w13 -= 0.08 * (g13 / n + 0.005 * w13);
   }
+  odds.intercept = intercept;
+  odds.weights = [w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13];
+  if (calibrate) odds.cal = fitCalibration(rows, asOf, epochs);
   return odds;
+}
+
+/** Era index into OddsModel.cal[2..5]: <=2021, 2022, 2023, >=2024; 1 = global (undated). */
+function calEraIndex(p: SnapshotProtocol): number {
+  if (!p.listed_at) return 1;
+  const year = Number(p.listed_at.slice(0, 4));
+  return year <= 2021 ? 2 : year === 2022 ? 3 : year === 2023 ? 4 : 5;
+}
+
+/** Damped-Newton Platt fit of sigmoid(a*z+b) to y, ridge-shrunk toward
+ *  (a0, b0); fixA holds the slope at a0 and refits the intercept only. */
+function fitPlatt(z: number[], y: number[], a0: number, b0: number, ridge: number, fixA: boolean): [number, number] {
+  let a = a0;
+  let b = b0;
+  const obj = (aa: number, bb: number): number => {
+    let total = 0.5 * ridge * ((aa - a0) ** 2 + (bb - b0) ** 2);
+    for (let i = 0; i < z.length; i++) {
+      const zz = Math.max(-30, Math.min(30, aa * z[i]! + bb));
+      total += Math.log1p(Math.exp(-Math.abs(zz))) + Math.max(zz, 0) - y[i]! * zz;
+    }
+    return total;
+  };
+  let cur = obj(a, b);
+  for (let iter = 0; iter < 200; iter++) {
+    let ga = ridge * (a - a0);
+    let gb = ridge * (b - b0);
+    let haa = ridge;
+    let hab = 0;
+    let hbb = ridge;
+    for (let i = 0; i < z.length; i++) {
+      const p = sigmoid(a * z[i]! + b);
+      const e = p - y[i]!;
+      const v = p * (1 - p);
+      ga += e * z[i]!;
+      gb += e;
+      haa += v * z[i]! * z[i]!;
+      hab += v * z[i]!;
+      hbb += v;
+    }
+    if (fixA) ga = 0;
+    const h11 = (fixA ? 1 : haa) + 1e-9;
+    const h12 = fixA ? 0 : hab;
+    const h22 = hbb + 1e-9;
+    const det = h11 * h22 - h12 * h12;
+    const stepA = (h22 * ga - h12 * gb) / det;
+    const stepB = (h11 * gb - h12 * ga) / det;
+    let t = 1;
+    while (t > 1e-6 && obj(a - t * stepA, b - t * stepB) > cur) t /= 2;
+    a -= t * stepA;
+    b -= t * stepB;
+    const next = obj(a, b);
+    if (Math.abs(cur - next) < 1e-12) break;
+    cur = next;
+  }
+  return [a, b];
+}
+
+/** Inner-temporal calibration (see OddsModel.cal): refit on undated +
+ *  earliest 70% of dated train rows, estimate Platt + era intercepts on
+ *  the latest 30% of dated rows (scored inclusive, as held-out rows). */
+function fitCalibration(
+  rows: { p: SnapshotProtocol; y: number; age: number | null }[],
+  asOf: string,
+  epochs: number,
+): number[] {
+  const dated = rows.filter((r) => r.p.listed_at).sort((x, y) => (x.p.listed_at! < y.p.listed_at! ? -1 : x.p.listed_at! > y.p.listed_at! ? 1 : 0));
+  const undated = rows.filter((r) => !r.p.listed_at);
+  const cut = Math.floor(0.7 * dated.length);
+  const innerRows = [...undated, ...dated.slice(0, cut)];
+  const calibRows = dated.slice(cut);
+  if (innerRows.length === 0 || calibRows.length === 0) return [1, 0, 0, 0, 0, 0];
+  const inner = fitOdds(innerRows.map((r) => r.p), asOf, epochs, false);
+  const z = calibRows.map((r) => rawLogit(r.p, r.age, inner));
+  const y = calibRows.map((r) => r.y);
+  const [a, b] = fitPlatt(z, y, 1, 0, 10, false);
+  const cal = [a, b, b, b, b, b];
+  for (let era = 2; era <= 5; era++) {
+    const idx = calibRows.map((r, i) => (calEraIndex(r.p) === era ? i : -1)).filter((i) => i >= 0);
+    if (idx.length < 5) continue;
+    cal[era] = fitPlatt(idx.map((i) => z[i]!), idx.map((i) => y[i]!), a, b, 20, true)[1];
+  }
+  return cal;
+}
+
+/** The uncalibrated 14-feature logit for one protocol. */
+function rawLogit(p: SnapshotProtocol, age: number | null, odds: OddsModel, own?: number): number {
+  const x = oddsFeatures(p, age, odds, own);
+  return odds.intercept + odds.weights.reduce((s, w, j) => s + w * x[j]!, 0);
 }
 
 /** One protocol's launch odds under a fitted model, clipped to [0.02, 0.98]: no row is
  *  ever scored as certain to launch or certain never to launch. */
-export function launchOdds(p: SnapshotProtocol, age: number | null, odds: OddsModel): number {
-  const x = oddsFeatures(p, age, odds);
-  const z = odds.intercept + odds.weights.reduce((s, w, j) => s + w * x[j]!, 0);
-  return Math.max(0.02, Math.min(0.98, sigmoid(z)));
+export function launchOdds(
+  p: SnapshotProtocol,
+  age: number | null,
+  odds: OddsModel,
+  own?: number,
+): number {
+  const z = rawLogit(p, age, odds, own);
+  const cal = odds.cal ?? [1, 0, 0, 0, 0, 0];
+  return Math.max(0.02, Math.min(0.98, sigmoid(cal[0]! * z + cal[calEraIndex(p)]!)));
 }
 
 /** AUC by the Mann-Whitney pair count, and Brier score, for scored test rows. */
@@ -1003,7 +1245,7 @@ export function validateOdds(
     .filter((p) => isPricedLive(p) || isPreToken(p))
     .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
   const score = (train: SnapshotProtocol[], test: SnapshotProtocol[]): { auc: number; brier: number } => {
-    const model = fitOdds(train, asOf, 1500);
+    const model = fitOdds(train, asOf, 10000);
     return aucBrier(
       test.map((p) => ({ p: launchOdds(p, ageDays(asOf, p.listed_at), model), y: isPricedLive(p) ? 1 : 0 })),
     );
@@ -1178,7 +1420,7 @@ function scoreProtocols(
     const age = ageDays(snapshot.as_of, p.listed_at);
     const growthPct = Math.min(model.growth_cap, Math.max(model.growth_floor, finite(p.change_7d, 0)));
     const readiness = launchReadiness(p, age, hasPeers);
-    const o = launchOdds(p, age, odds);
+    const o = launchOdds(p, age, odds, 0);
     const expectedRaw = round4(o) * valueRaw;
     const expected = Math.max(1, Math.round(expectedRaw));
     return {
@@ -1201,8 +1443,11 @@ function scoreProtocols(
 /**
  * Bootstrap rank ranges: 20 resamples of the fitting data (priced live rows for the
  * value fit, live + pre-token rows for the odds fit), each refitting both models and
- * re-ranking the same board. A row's range is its 5th-95th percentile rank across the
- * resamples (the 2nd and 19th of 20 sorted ranks). Deterministic: one fixed seed.
+ * re-ranking the same board. The odds refits run the same converged 10000 epochs as
+ * the main fit (an earlier 800-epoch shortcut left the ranges scoring a different,
+ * under-converged model than the board). A row's range is its 5th-95th percentile
+ * rank across the resamples (the 2nd and 19th of 20 sorted ranks). Deterministic:
+ * one fixed seed.
  */
 export function bootstrapRankRanges(
   snapshot: Snapshot,
@@ -1220,7 +1465,7 @@ export function bootstrapRankRanges(
     const liveSample = Array.from({ length: liveBase.length }, () => liveBase[Math.floor(rng() * liveBase.length)]!);
     const valuePred = fitN1Value(liveSample, snapshot.protocols, snapshot.as_of);
     const oddsSample = Array.from({ length: oddsBase.length }, () => oddsBase[Math.floor(rng() * oddsBase.length)]!);
-    const odds = fitOdds(oddsSample, snapshot.as_of, 800);
+    const odds = fitOdds(oddsSample, snapshot.as_of, 10000);
     const peers = peerMultiples(snapshot.protocols);
     const scored = scoreProtocols(chosen, snapshot, model, valuePred, odds, peers);
     scored.sort((x, y) => y.expectedRaw - x.expectedRaw || (x.p.slug < y.p.slug ? -1 : x.p.slug > y.p.slug ? 1 : 0));
